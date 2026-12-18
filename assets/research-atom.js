@@ -24,7 +24,7 @@
     chemistry: {
       kind: 'Current research · CMU Chemistry',
       title: 'Learning chemical Hamiltonians',
-      description: 'With Prof. David Yaron, I am extending DFTBML to a split-valence basis in PyTorch, enforcing symmetry constraints and checking numerical behavior against quantum-chemistry reference implementations.',
+      description: 'With Prof. David Yaron, I am extending DFTBML in PyTorch, testing symmetry constraints on shared Hamiltonian parameters, and calibrating PySCF integrals against reference Slater–Koster tables.',
       link: '#chemistry-research', label: 'Explore the chemistry work ↗', color: '#91ddc2'
     },
     algorithms: {
