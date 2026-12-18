@@ -10,9 +10,9 @@
   "summary": "Per-pair guarantees need a model; hidden random tests can certify the average quality of kept pairs without one.",
   "cover": "images/two-layer-certification.png",
   "cover_alt": "Diagram of a model-based delivery guard, random tests, a model-free certificate, and feedback to the guard",
-  "source_url": "https://github.com/tanishsinghrajpal1029/safe-entanglement-delivery",
-  "source_label": "Code and evidence",
+  "source_url": "https://arxiv.org/abs/2611.29730",
+  "source_label": "Read the arXiv preprint",
   "published": true,
   "location": "Location-independent",
-  "updated": "2026-11-02"
+  "updated": "2026-12-18"
 }

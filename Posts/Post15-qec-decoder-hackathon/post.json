@@ -1,0 +1,15 @@
+{
+  "title": "Second place at the Quantum Error Correction Decoder Hackathon",
+  "summary": "Abhinaya Nagalla and I built and benchmarked a decoder for an [[18,4,4]] qLDPC code in 12 hours. Team Popeyes finished second out of 91 teams.",
+  "date": "2026-11-13",
+  "category": "Projects",
+  "tags": [
+    "Quantum error correction",
+    "qLDPC",
+    "Hackathon"
+  ],
+  "location": "Online",
+  "source_url": "https://github.com/tanishsinghrajpal1029/QuantumErrorCorrection-DecoderHackathon-Popeyes",
+  "source_label": "Code and benchmark",
+  "published": true
+}
