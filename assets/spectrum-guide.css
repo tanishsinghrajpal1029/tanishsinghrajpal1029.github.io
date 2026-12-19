@@ -299,3 +299,46 @@ body > canvas.spectrum-flight {
   pointer-events: none;
   z-index: 9999;
 }
+
+/* The title doubles as a quiet entrance to the visitor's collection. */
+.site-guide #site-guide-panel { position:relative }
+.site-guide .guide-album-toggle {
+  background:none; color:inherit; border:0; padding:0; text-align:left;
+  font:inherit; letter-spacing:inherit; line-height:1.45;
+}
+.guide-album-toggle:is(.has-stars,:hover,:focus-visible)::after {
+  content:'✦'; color:#ffe3a0; font-size:.75em; margin-left:.38em;
+  text-shadow:0 0 10px #ffbe6180;
+}
+.site-guide .guide-album {
+  position:absolute; inset:0; z-index:5; padding:18px; overflow:auto;
+  overscroll-behavior:contain; color:#f5f7ff;
+  background:radial-gradient(ellipse at top right,#202749,transparent 65%),#090e1a;
+}
+.guide-album .guide-back {
+  color:#93e9de; background:none; padding:7px 0; border:0; font-size:13px;
+}
+.guide-album .guide-album-name {
+  margin:14px 0 2px; font-size:24px; letter-spacing:-.04em; font-weight:600;
+}
+.guide-count { color:#f7d598; font-size:13px; margin-bottom:16px }
+.guide-shelf { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.site-guide .guide-tile {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-width:0; padding:8px 2px; gap:6px; border:1px dashed #38435d; border-radius:14px;
+  background:#090f1f80; color:#9daac6; font-size:12px; line-height:1.5;
+}
+.site-guide button.guide-tile {
+  border:1px solid #425274; background:radial-gradient(circle at 50% 40%,#222444,#0b1221 75%);
+  color:#edf6ff;
+}
+.guide-tile :is(canvas,i) { width:100%; max-width:78px; height:auto; aspect-ratio:1 }
+.guide-tile i { display:grid; place-items:center; font:26px system-ui; color:#7786a6 }
+.site-guide button.guide-tile:is(:hover,:focus-visible) { border-color:#73efdc; color:#73efdc }
+.guide-album .guide-help { font-size:13px; color:#b3c2db; margin-top:18px; line-height:1.6 }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) .guide-tile canvas { transition:transform .3s ease }
+  body:not(.quiet) .guide-tile:is(:hover,:focus-visible) canvas { transform:scale(1.12) rotate(-6deg) }
+}
+
+.site-guide .guide-tile canvas { position:static; inset:auto; pointer-events:none }

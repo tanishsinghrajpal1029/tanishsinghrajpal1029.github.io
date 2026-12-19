@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=atom5');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom8');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -36,7 +36,7 @@
           <circle class="atom-core" r="3.2" fill="white"/>
         </svg>
         </button>
-        <div class="site-guide__identity"><strong>Ask Spectrum</strong><span>Explore Tanish’s work and writing</span></div>
+        <div class="site-guide__identity"><strong><button type="button" class="guide-album-toggle" aria-controls="guide-collection" aria-expanded="false" aria-label="Ask Spectrum collection" title="View collection">Ask Spectrum</button></strong><span>Explore Tanish’s work and writing</span></div>
         <button class="site-guide__close" type="button" aria-label="Close site guide"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5L15 15M5 15L15 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       </div>
       <div class="site-guide__messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
@@ -53,6 +53,13 @@
         <button type="submit">Ask</button>
       </form>
       <p class="site-guide__note">Uses published content and selected linked sources. No AI service or chat history storage.</p>
+      <div id="guide-collection" class="guide-album" role="region" aria-label="Star collection" hidden>
+        <button type="button" class="guide-back">← Back to chat</button>
+        <div class="guide-album-name" role="heading" aria-level="2">Star collection</div>
+        <div class="guide-count"></div>
+        <div class="guide-shelf"></div>
+        <div class="guide-help">Tap the atom five times quickly to discover a scene. Select a discovery here to replay it.</div>
+      </div>
     </section>
     <button class="site-guide__launcher" type="button" aria-controls="site-guide-panel" aria-expanded="false" aria-label="Open website guide">
       <span class="site-guide__mascot" aria-hidden="true"></span><span>Ask about this site</span>
@@ -476,20 +483,30 @@
   const rareScene=['A black hole erupts into a phoenix of starlight',rebirth,9.6]
   const collectionKey='spectrum.scenes.v1'
   const complete=(1<<scenes.length)-1
-  let discovered=0
+  let discovered=0,onDiscovery
+  const bonusBit=1<<scenes.length
+  function readCollection(){
+    try{discovered|=Number(localStorage.getItem(collectionKey))&(complete|bonusBit)}catch{}
+  }
+  readCollection()
   function rememberScene(scene){
-    // Only a five-bit collection mask is saved. Storage may be unavailable.
-    const index=scenes.indexOf(scene)
+    const index=scene===rareScene?scenes.length:scenes.indexOf(scene)
     if(index<0)return
-    try{discovered|=Number(localStorage.getItem(collectionKey))&complete}catch{}
+    readCollection()
     if(discovered&(1<<index))return
     discovered|=1<<index
     try{localStorage.setItem(collectionKey,String(discovered))}catch{}
+    onDiscovery?.()
   }
-  try{discovered=Number(localStorage.getItem(collectionKey))&complete}catch{}
+  function collectionItems(){
+    const names=['Butterfly','Galaxy','Saturn','Jellyfish','Bloom']
+    const items=scenes.map((scene,i)=>discovered&(1<<i)?{scene,name:names[i]}:{})
+    if(discovered&bonusBit)items.push({scene:rareScene,name:'Phoenix'})
+    return items
+  }
   let bag=[],previousScene
   function nextScene(){
-    if(discovered===complete&&previousScene!==rareScene&&Math.random()<.02){
+    if((discovered&complete)===complete&&previousScene!==rareScene&&Math.random()<.02){
       previousScene=rareScene
       return rareScene
     }
@@ -504,11 +521,14 @@
     lastTap=now
     if(streak<5)return
     streak=0
+    startFlight(now)
+  }
+  function startFlight(now,replay){
     const canvas=document.createElement('canvas')
     const ctx=canvas.getContext('2d')
     if(!ctx)return
     endFlight()
-    const scene=nextScene()
+    const scene=replay||nextScene()
     const [label,create,duration=5.6]=scene
     canvas.className='spectrum-flight'
     canvas.setAttribute('role','img')
@@ -567,7 +587,7 @@
       }
     })
     ctx.globalCompositeOperation='source-over'
-    if(!flight.seen&&p>.05&&w&&h){
+    if(!flight.seen&&p>.05&&w&&h&&(scene!==rareScene||still||t>=5.6)){
       rememberScene(scene)
       flight.seen=true
     }
@@ -590,6 +610,76 @@
       delete atomButton.dataset.reaction
     },1050)
   })
+  const albumButton=guide.querySelector('.guide-album-toggle')
+  const album=guide.querySelector('.guide-album')
+  const backToChat=album.querySelector('button')
+  const shelf=album.querySelector('.guide-shelf')
+  function showStar(){
+    albumButton.classList.toggle('has-stars',!!discovered)
+  }
+  onDiscovery=showStar
+  showStar()
+  function hideAlbum(focus=false){
+    if(album.hidden)return
+    album.hidden=true
+    for(const child of panel.children)if(child!==album)child.inert=false
+    albumButton.setAttribute('aria-expanded','false')
+    if(focus)albumButton.focus()
+  }
+  function miniature(scene){
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=144
+    canvas.setAttribute('aria-hidden','true')
+    const c=canvas.getContext('2d')
+    if(c){
+      c.globalCompositeOperation='lighter'
+      c.globalAlpha=.65
+      scene[1]()(0,(x,y,r,color)=>{
+        c.fillStyle=color
+        c.fillRect(72+x*60,72+y*60,Math.max(1,r*.72),Math.max(1,r*.72))
+      })
+    }
+    return canvas
+  }
+  function openAlbum(){
+    endFlight()
+    readCollection()
+    showStar()
+    const items=collectionItems()
+    const found=items.filter(item=>item.scene).length
+    album.querySelector('.guide-count').textContent=found+' of '+items.length+' discovered'
+    shelf.replaceChildren()
+    items.forEach(({name,scene},i)=>{
+      const tile=document.createElement(scene?'button':'div')
+      const label=document.createElement('span')
+      tile.className='guide-tile'
+      if(scene){
+        tile.type='button'
+        tile.setAttribute('aria-label','Replay '+name)
+        tile.append(miniature(scene))
+        label.textContent=name
+        tile.onclick=()=>{
+          hideAlbum(true)
+          startFlight(performance.now(),scene)
+        }
+      }else{
+        const star=document.createElement('i')
+        star.setAttribute('aria-hidden','true')
+        star.textContent='✧'
+        tile.append(star)
+        label.textContent='Unfound '+(i+1)
+      }
+      tile.append(label)
+      shelf.append(tile)
+    })
+    albumButton.setAttribute('aria-expanded','true')
+    album.hidden=false
+    for(const child of panel.children)if(child!==album)child.inert=true
+    album.scrollTop=0
+    backToChat.focus()
+  }
+  albumButton.onclick=openAlbum
+  backToChat.onclick=()=>hideAlbum(true)
   function welcomeWave(){
     const button=document.createElement('button')
     button.type='button'
@@ -729,6 +819,7 @@
     catch{note.textContent='Memory is limited to this page. Answers come from the site and linked sources.'}
   }
   reset.onclick=()=>{
+    hideAlbum()
     endFlight()
     epoch++
     atomState('idle')
@@ -1458,6 +1549,7 @@
       if(next&&initialized&&!panel.hidden&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
       return
     }
+    hideAlbum()
     endFlight()
     epoch++
     atomState('idle')
@@ -1604,7 +1696,7 @@
   choices()
 
   function toggle(open) {
-    if(!open)endFlight()
+    if(!open){hideAlbum();endFlight()}
     panel.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
     launcher.setAttribute('aria-label', open ? 'Hide website guide' : 'Open website guide');
@@ -1618,7 +1710,10 @@
   launcher.addEventListener('click', () => toggle(panel.hidden));
   close.addEventListener('click', () => toggle(false));
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !panel.hidden) toggle(false);
+    if (event.key === 'Escape' && !panel.hidden){
+      if(!album.hidden)hideAlbum(true)
+      else toggle(false)
+    }
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
