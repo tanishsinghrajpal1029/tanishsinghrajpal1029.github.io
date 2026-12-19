@@ -293,10 +293,13 @@ function loopStep() {
   bridge.timer = setTimeout(loopStep, 80)
 }
 track.addEventListener('timeupdate', loopStep)
-track.addEventListener('seeked', syncWave)
+track.addEventListener('seeked', () => {
+  if (track.readyState >= 3) playing()
+  syncWave()
+})
 track.addEventListener('playing', playing)
 track.addEventListener('waiting', () => {
-  if (requested && !track.paused && !bridge) update('loading')
+  if (requested && !track.paused && !track.seeking && !bridge) update('loading')
 })
 track.addEventListener('pause', () => {
   if (track.paused && state !== 'error') resetPlayback()

@@ -586,12 +586,14 @@ async function run(){
       await page.waitForFunction(()=>Math.abs(document.querySelector('canvas.spectrum-flight')?.paintRatio-26*1.45/260)<.0001,null,{timeout:3000})
       console.log('Discovery, replay lighting, audio pause, collection privacy and reduced motion verified')
       await page.emulateMedia({reducedMotion:'no-preference'})
+      console.log('Starting mobile playback')
       const loopPage=await browser.newPage({viewport:{width:375,height:760}})
       const server=await rangeServer(origin)
       try {
         const local='http://127.0.0.1:'+server.address().port
         await loopPage.route('**/*',r=>r.request().url().startsWith(local+'/') ? r.continue() : r.abort())
-        await loopPage.goto(local+'/?test=1')
+        loopPage.setDefaultTimeout(10000)
+        await loopPage.goto(local+'/?test=1',{waitUntil:'domcontentloaded'})
         await loopPage.evaluate(observe)
         await loopPage.locator('#menu').click()
         await loopPage.locator('#contents [data-simran]').click()
@@ -600,7 +602,7 @@ async function run(){
         await loopPage.locator('.simran-mobile').click()
         await loopPage.waitForFunction(()=>document.querySelector('audio').paused)
         console.log('Two Simran audio and glow transitions passed at 375px')
-      } finally { server.close() }
+      } finally { await loopPage.close();server.close();server.closeAllConnections() }
       return result
     } finally {await browser.close()}
   }
@@ -609,7 +611,10 @@ async function run(){
   const builder=new Builder().forBrowser(engine)
   if(engine==='firefox'){
     const firefox=await import('selenium-webdriver/firefox.js')
-    builder.setFirefoxOptions(new firefox.Options().addArguments('-headless'))
+    // Headless Linux has no speakers. Route Firefox's Web Audio graph
+    // to its test output device and measure samples before the destination.
+    builder.setFirefoxOptions(new firefox.Options().addArguments('-headless')
+      .setPreference('media.cubeb_force_mock_context', true))
   }
   const driver=await builder.build()
   try {

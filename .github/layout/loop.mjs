@@ -28,6 +28,10 @@ export async function rangeServer(origin){
 
 // Install only in the test page, before the real click.
 export function observe(){
+  window.trace=[]
+  for(const ev of ['seeked','playing','waiting','pause','canplay','seeking']){
+    document.querySelector('audio').addEventListener(ev,()=>window.trace.push(ev))
+  }
   const original=AudioContext.prototype.createGain
   const nodes=[]
   AudioContext.prototype.createGain=function(){
@@ -45,12 +49,15 @@ export async function repeat(){
   const audio=document.querySelector('audio')
   const delay=()=>new Promise(resolve=>setTimeout(resolve,50))
   const describe=()=>JSON.stringify([audio.currentTime,audio.duration,audio.readyState,audio.error?.message,
-    window.monitor?.context.state,channels.map(n=>n.gain.value),document.querySelector('.simran-wash')?.style.opacity])
+    window.monitor?.context.state,document.visibilityState,document.body.className,
+    matchMedia('(prefers-reduced-motion:reduce)').matches,document.querySelector('[data-simran]').dataset.simran,window.trace,
+    channels.map(n=>n.gain.value),document.querySelector('.simran-wash')?.style.opacity])
   const until=performance.now()+15000
   while(!Number.isFinite(audio.duration)||audio.currentTime<2 || channels[0]?.gain.value!==1){
     if(performance.now()>until)throw Error('Playback failed '+describe())
     await delay()
   }
+  if(!Number(document.querySelector('.simran-wash').style.opacity)) throw Error('No glow before seek '+describe())
   for(let i=0;i<2;i++){
     const count=channels.length
     audio.currentTime=audio.duration-11.3
