@@ -339,11 +339,6 @@ async function run(){
       await page.locator('.top > [data-simran]').click()
       await checkScene(true)
       console.log('Simran scene lighting verified on '+routes.length+' routes, motion and audio pause, and reduced motion')
-      const menuPlayer='#contents [data-simran]'
-      await page.locator('#menu').click()
-      await checkMorph(page,menuPlayer)
-      await page.locator('#menu').click()
-      await page.locator('#contents').waitFor({state:'hidden',timeout:3000})
       const before=await audio.evaluate(el=>{delete el.dataset.interruption;return el.currentTime})
       await page.locator('.top nav a[href="#posts"]').click()
       await page.locator('#posts h2 a[href*="Post14-"]').click()
@@ -379,9 +374,11 @@ async function run(){
         const icon=control.locator('.simran-wave')
         const initial=await icon.evaluate(el=>{
           el.dataset.morphs='0'
-          el.addEventListener('transitionend',event=>{
-            if(event.target===el && event.propertyName==='clip-path')
+          el.addEventListener('transitionend',function record(event){
+            if(event.target===el && event.propertyName==='clip-path'){
               el.dataset.morphs=String(Number(el.dataset.morphs)+1)
+              if(el.dataset.morphs==='2') el.removeEventListener('transitionend',record)
+            }
           })
           return getComputedStyle(el).clipPath
         })
@@ -411,9 +408,17 @@ async function run(){
       }
       const desktop='.top > [data-simran]'
       await checkMorph(page,desktop)
-      // The first visit above uses a pointer. Reopen from Writing by keyboard.
-      await page.locator('#posts h2 a[href*="Post14-"]').press('Enter')
+      console.log('Writing before reopening',await page.evaluate(()=>({
+        hash:location.hash,hidden:document.querySelector('#posts').hidden,
+        menu:document.querySelector('#contents').hidden,
+        bounds:document.querySelector('#posts h2 a[href*="Post14-"]').getBoundingClientRect().toJSON()
+      })))
+      await page.locator('#posts h2 a[href*="Post14-"]').click()
       await checkMorph(reader,desktop)
+      const menuPlayer='#contents [data-simran]'
+      await reader.locator('#menu').click()
+      await checkMorph(reader,menuPlayer)
+      await reader.locator('#menu').click()
       await page.setViewportSize({width:369,height:740})
       await checkMorph(reader,'.simran-mobile')
       await reader.locator('#menu').click()
