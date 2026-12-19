@@ -405,19 +405,155 @@
     }
     messages.scrollTop=messages.scrollHeight
   }
+  // A question is available only if its answer exists in the current source
+  // or in a closely related story. The patterns match prose, not catalog positions.
+  const questionBank=[
+    [/^My path into quantum/i,'How did he get into quantum computing?'],
+    [/^I.m applying to PhD/i,'What does he want to study next?'],
+    [/^I.m a graduate student/i,'Where does he study?'],
+    [/^Quantum chemistry independent study/i,'Who advises the chemistry project?'],
+    [/^Built a randomized-perturbation/i,'How did he test the model?'],
+    [/^Developed trainable Hamiltonian/i,'What did he build in PyTorch?'],
+    [/^Calibrated PySCF/i,'How did he check the calculations?'],
+    [/^I.m extending DFTBML/i,'What is he changing in DFTBML?'],
+    [/^Carnegie Mellon describes Prof. David/i,'What does Prof. Yaron study?'],
+    [/^In 50 preregistered jobs/i,'What did the IonQ tests show?'],
+    [/^I separate two guarantees/i,'How do the two guarantees differ?'],
+    [/^The topology simulations/i,'How large were the networks?'],
+    [/^I brought an egg carton/i,'Why bring an egg carton?'],
+    [/^Checking the fidelity/i,'Why can’t you check every pair?'],
+    [/^The model-free certificate/i,'How do hidden tests work?'],
+    [/^The model-based guard/i,'How does the guard work?'],
+    [/^The distinction has a cost/i,'What does testing cost?'],
+    [/^I began with reinforcement/i,'Why did he move beyond routing?'],
+    [/^The companion Zenodo/i,'Where is the research code?'],
+    [/^Independent Study,.*with Prof/i,'Who advised the network study?'],
+    [/^The proposed fix combines/i,'How does the proxy help?'],
+    [/^Handshake latency/i,'What speedup is he targeting?'],
+    [/^Post-quantum cryptographic certificates/i,'Why are large certificates a problem?'],
+    [/^Master.s Thesis,.*Advisors/i,'Who advises the thesis?'],
+    [/^Thesis defense and final/i,'When is the defense planned?'],
+    [/^His advice changed/i,'What was Amit’s interview advice?'],
+    [/^I recently had.*visit Google/i,'Who showed him around Google?'],
+    [/^The campus is designed/i,'What was the Google campus like?'],
+    [/^That perspective makes/i,'How did his interview prep change?'],
+    [/^As impressive as the building/i,'What mattered most on the visit?'],
+    [/^At DuQuantum at Duke/i,'What did Team Popeyes win?'],
+    [/^The moment I remember most/i,'What happened at 5:30 a.m.?'],
+    [/^We had 24 hours/i,'What was the 24-hour challenge?'],
+    [/^I rebuilt the textbook/i,'How did he adapt the circuit for Willow?'],
+    [/^I tested and merged/i,'How did the team combine its work?'],
+    [/^Gate count mattered/i,'Why wasn’t gate count enough?'],
+    [/^The game.s central mechanic/i,'How does the game use interference?'],
+    [/^The Last Call received/i,'What did The Last Call win?'],
+    [/^The Last Call, which I built/i,'Who built The Last Call?'],
+    [/^Someone is outside/i,'How does the game start?'],
+    [/^Listen: recombine/i,'What happens if you listen?'],
+    [/^Trace: record/i,'What happens if you trace the call?'],
+    [/^Erase: read/i,'What does Erase do?'],
+    [/^The AR version/i,'How was AR tested?'],
+    [/^The game is the front end/i,'What runs behind Phase Hunter?'],
+    [/^The team name has a history/i,'Where did the team name come from?'],
+    [/^The three certificates/i,'Which Q-SITE awards did they earn?'],
+    [/^Our decoder used/i,'How did the decoder work?'],
+    [/^Team Popeyes placed second/i,'How did the decoder team place?'],
+    [/^We started with a classical/i,'How did they model the portfolio?'],
+    [/^My contribution focused/i,'What was Tanish’s role?'],
+    [/^My team placed third/i,'How did they place at YQuantum?'],
+    [/^The quantum chemistry portion/i,'Which lab stood out?'],
+    [/^I.m excited to share.*Quantum Excellence/i,'How did he earn the badge?'],
+    [/^What stayed with me was the set/i,'Which trade-offs stood out?'],
+    [/^The best part of the visit.*Zhou/i,'What did he discuss with Prof. Zhou?'],
+    [/^Stanford Q-FARM describes/i,'What was Zhou’s seminar about?'],
+    [/^I attended Stanford DEFCON/i,'What stood out at DEFCON?'],
+    [/^Stanford DEFCON lists/i,'Who gave the keynote?'],
+    [/^Standard active quantum/i,'How does active correction work?'],
+    [/^The framework begins/i,'How does AutoQEC work?'],
+    [/^This talk gave me/i,'What did he take away from the talk?'],
+    [/^I also asked her what skills/i,'What skills do tech companies value?'],
+    [/^She spoke about the importance/i,'What did Arushi say about connections?'],
+    [/^The connection to AI/i,'How did the seminar connect to AI?'],
+    [/^I last studied biology/i,'What was his biology background?'],
+    [/^Anthony Chen from/i,'What did Anthony Chen present?'],
+    [/^The poster session/i,'What did he see at the poster session?'],
+    [/^Ran penetration testing/i,'What did he do in his security internship?'],
+    [/^Supported content strategy/i,'How did he use AI in his internship?'],
+    [/^On the practicum team/i,'What is Cyber SimLab?']
+  ]
+  const relatedTopics=[
+    /entangled pair|delivered entanglement|quantum network promise/i,
+    /chemical Hamiltonians|David Yaron/i,/DuQuantum|Dicke-state circuits/i,
+    /The Last Call|Best of Quantum Playground/i,/Phase Hunter|Q-SITE Hacks/i,
+    /portfolio|YQuantum/i,/Stanford DEFCON/i,/Q-FARM|Harry.*Zhou/i,
+    /Cyber SimLab|Cybersecurity Competition|Penetration Testing|SEO & AI Intern/i,
+    /Student Ambassador|^About$/i
+  ]
+  function followUps(){
+    const t=thread.topic,entry=catalog[t?.id]
+    if(thread.list.length)return []
+    // Contact and document requests don't replace the active story, but the
+    // next suggestions should reflect the document the visitor just requested.
+    const links=thread.turns.at(-1)?.links||[]
+    const documents=links.map(i=>catalog[i]).filter(e=>e&&Object.values(direct).includes(e))
+    if(documents.length){
+      return [
+        ['How can I reach Tanish?',direct.contact],
+        ['Can I see his résumé?',direct.resume],
+        ['Where is his academic CV?',direct.cv]
+      ].filter(([,doc])=>!documents.includes(doc)).map(([question,doc])=>({question,doc}))
+    }
+    if(!entry)return []
+    const recent=thread.turns.slice(-8)
+    const asked=new Set(recent.map(turn=>turn.ask.toLowerCase()))
+    const focus=keywords((thread.turns.at(-1)?.ask||'')+' '+(t.text||''))
+    const focusNames=keywords(t.text||'').filter(w=>w.length>=5)
+    const choices=[]
+    const group=relatedTopics.find(re=>re.test(entry.title))
+    function scan(doc,id){
+      const same=id===t.id
+      for(const [index,{text}] of (doc.passages||[]).entries()){
+        if(same&&t.seen.includes(index))continue
+        if(recent.some(turn=>turn.text.includes(text)||turn.quote&&text.includes(turn.quote)))continue
+        let question=questionBank.find(([pattern])=>pattern.test(text))?.[1]
+        if(!question&&same&&doc.kind==='publication'&&index===2)question='What approach did the paper take?'
+        if(!question&&same&&doc.kind==='publication'&&index===0)question='Who wrote the paper?'
+        if(!question||asked.has(question.toLowerCase()))continue
+        if(question==='Who built The Last Call?'&&recent.some(turn=>turn.text.includes('Abhinaya Nagalla')))continue
+        if(question==='What did Team Popeyes win?'&&recent.some(turn=>turn.text.includes('Best Use of Gemini')))continue
+        if(question==='What did The Last Call win?'&&recent.some(turn=>turn.text.includes('Best of Quantum Playground')))continue
+        const namedLink=!same&&doc.kind==='linked-source'&&matches(focusNames,doc.title)
+        const score=(namedLink?16:same?10:0)+Math.min(5,matches(focus,text))
+        choices.push({question,id,index,score})
+      }
+    }
+    scan(entry,t.id)
+    if(group)catalog.forEach((doc,id)=>{
+      if(id!==t.id&&group.test(doc.title))scan(doc,id)
+    })
+    return choices.sort((a,b)=>b.score-a.score)
+      .filter((item,i,all)=>all.findIndex(other=>other.question===item.question)===i).slice(0,2)
+  }
+  function choiceLabel(entry){
+    const areas={'entanglement-research':'Networks','chemistry-research':'Chemistry','security-research':'Security'}
+    const name=areas[entry.href.split('#')[1]]||entry.title.split(/ — | · /)[0]
+    return excerpt(name,32)
+  }
   function nextQuestions(){
     prompts.replaceChildren()
-    const t=thread.topic,entry=catalog[t?.id]
     if(thread.list.length){
-      thread.list.slice(0,3).forEach((id,i)=>{
-        const label=['First','Second','Third'][i]+' one'
+      thread.list.slice(0,3).forEach(id=>{
+        const label=choiceLabel(catalog[id])
         suggest(label,()=>answer(label))
       })
-    }else if(entry){
-      const more=entry.passages?.some((p,i)=>!t.seen.includes(i)&&useful(p))
-      if(more)suggest('Tell me more',()=>answer('Tell me more'))
-      suggest('Sum it up',()=>answer('Sum it up'))
-      if(thread.previous)suggest('Previous topic',()=>answer('Previous topic'))
+    }else{
+      const items=followUps()
+      for(const {question} of items)suggest(question,()=>answer(question))
+      if(!items.length){
+        const kind=catalog[thread.topic?.id]?.kind
+        const browse={publication:'Publications',projects:'Projects',experience:'Experience',recognition:'Awards',post:'Latest posts'}[kind]||'Current research'
+        suggest(browse,()=>answer(browse))
+      }
+      if(thread.previous&&items.length<2)suggest('Previous topic',()=>answer('Previous topic'))
     }
     suggest('✧ Another find',()=>answer('Another find'))
     messages.scrollTop=messages.scrollHeight
@@ -488,6 +624,7 @@
   async function respond(raw){
     let query=conversationalQuery(raw)
     const old=thread.topic, current=catalog[old?.id]
+    const follow=followUps().find(item=>item.question.toLowerCase()===compact(raw).toLowerCase())
     const pendingAdvisor=thread.askAdvisor
     thread.askAdvisor=false
     const list=thread.list
@@ -500,12 +637,21 @@
       paintTurn(turn)
       nextQuestions()
     }
+    if(follow){
+      if(follow.doc)return reply(follow.doc===direct.contact?'Here’s how to reach Tanish.':'Here’s the document.',[catalog.indexOf(follow.doc)])
+      const entry=catalog[follow.id]
+      const text=entry.passages[follow.index].text
+      remember(follow.id,follow.index,text)
+      return reply(text,[follow.id],entry.kind==='linked-source'?'From the linked source':'From Tanish’s site')
+    }
     const showList=(title,ids)=>{
       thread.options=ids
       thread.list=ids
       reply(title,ids)
     }
     const ids=catalog.map((_,i)=>i)
+    const selected=list.findIndex(id=>choiceLabel(catalog[id]).toLowerCase()===compact(raw).toLowerCase())
+    if(selected>=0)query=String(selected+1)
     const page=ids.find(i=>catalog[i].kind==='post'&&new URL(catalog[i].href).pathname===location.pathname)
     const typed=section.finds().find(f=>compact(f.title).toLowerCase()===query)
     if(typed||/\b(surprise|random (?:find|post|story|fact|project)|another find|one more find|something interesting|something new|pick for me|show me something|fun fact|feeling lucky)\b|^another( one)?[!.?]*$/i.test(query)){
