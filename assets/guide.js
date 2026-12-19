@@ -104,7 +104,7 @@
           title,
           summary: excerpt(item.querySelector('p:not(.kicker):not(.research-dek)')?.textContent || item.textContent),
           search: item.textContent,
-          href: asset(`index.html#${id}`),
+          href: asset(`index.html#${id==='research'&&item.id?item.id:id}`),
           kind: citation ? 'publication' : id,
           links: linkedSources(item),
           passages: passagesFrom(item, 'p, li')
@@ -438,6 +438,13 @@
     t.index=index
     if(index>=0&&!t.seen.includes(index))t.seen.push(index)
   }
+  function overviewIntent(query){
+    const topic=query.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' ]/g,' ')
+      .replace(/\b(?:sorry|oops|actually|no|meant|mean|rather|please|can|could|you|i|want|to|see|give|show|tell|me|about|what|which|is|are|does|do|all|of|the|his|your|he|tanish(?:'s)?|rajpal(?:'s)?|list|an|overview|summary|current|ongoing|different|has|done|on|and|past)\b/g,' ')
+      .replace(/\s+/g,' ').trim()
+    if(/^(?:research(?:es)?|reserach|reasearch)(?: (?:areas?|topics?|projects?|work|interests?|directions?))?$/.test(topic))return 'research'
+    if(/^(?:resources?|resourses?|links?|materials?)$/.test(topic))return 'resources'
+  }
   async function respond(raw){
     const query=compact(raw).toLowerCase()
     const old=thread.topic, current=catalog[old?.id]
@@ -477,7 +484,15 @@
     if(/my application|application status|track my|private records/.test(query))return reply('I only have published material. You can ask Tanish directly.',[catalog.indexOf(direct.contact)])
     const firstThree=kind=>ids.filter(i=>catalog[i].kind===kind).slice(0,3)
     if(/latest posts|recent posts|newest posts|what is new|all posts/.test(query))return showList('Here are three recent stories. Which one interests you?',firstThree('post'))
-    if(/current research|research projects|working on|research areas/.test(query))return showList('Which research question would you like to explore?',firstThree('research'))
+    const overview=overviewIntent(query)
+    if(overview==='resources'){
+      const sections=['research','publications','projects'].map(key=>ids.find(i=>catalog[i].kind==='section'&&catalog[i].href.endsWith('#'+key)))
+      return reply('Looking for research, papers, or projects? Here are those collections and his academic CV.',[...sections,catalog.indexOf(direct.cv)].filter(i=>i>=0))
+    }
+    if(overview==='research'||/^(?:what (?:is (?:tanish|he)|are you) )?working on[?.!]*$/.test(query)){
+      const research=ids.filter(i=>catalog[i].kind==='research')
+      return showList('Tanish studies how to verify entanglement in quantum networks, predict molecular energies, and authenticate networks with post-quantum certificates. Which project would you like to explore?',research)
+    }
     if(/^(?:what (?:were we|was i) (?:discussing|talking about)|what did i ask|what was my (?:last|previous) question)/.test(query)){
       const last=thread.turns.at(-1)
       return reply(last?'You asked “'+last.ask+'”'+(current?' We were discussing '+current.title+'.':''):'This is the start of our conversation.')
@@ -490,6 +505,13 @@
     }
     const pick=query.match(/\b(first|second|third|1st|2nd|3rd)\b/)
     let id=pick&&list.length?list[['first','second','third','1st','2nd','3rd'].indexOf(pick[1])%3]:undefined
+    if(id!==undefined&&catalog[id]?.kind==='research'&&/^(?:(?:tell me (?:more )?about|show me|the) )?(?:the )?(?:first|second|third|1st|2nd|3rd)(?: one| project)?[.!?]*$/.test(query)){
+      const entry=catalog[id]
+      const index=entry.passages.findIndex(p=>p.text.startsWith(entry.summary.slice(0,40)))
+      const text=entry.passages[index]?.text||entry.summary
+      remember(id,index,text)
+      return reply(text,[id],'From Tanish’s research notes')
+    }
     if(/previous topic|go back to (?:that|the previous|the last)/.test(query)){
       if(!thread.previous)return reply('We haven’t switched topics yet. What would you like to explore?')
       const prev=thread.previous
