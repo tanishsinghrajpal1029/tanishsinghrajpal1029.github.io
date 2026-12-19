@@ -373,3 +373,12 @@ body > canvas.spectrum-flight {
   55% { transform:scale(1.25) rotate(10deg) }
 }
 @keyframes discovery-leave { to { opacity:0; transform:translateY(-6px) } }
+
+.guide-tile .guide-tier {
+  color:#c3cde1; font-size:10px; font-weight:600; line-height:1.4;
+  letter-spacing:.06em; text-transform:uppercase; margin-top:-4px;
+}
+.guide-tier[data-rarity="Uncommon"] { color:#7ce8cc }
+.guide-tier[data-rarity="Rare"] { color:#91c8ff }
+.guide-tier[data-rarity="Epic"] { color:#d6afff }
+.guide-tier[data-rarity="Mythic"] { color:#ffda8c; text-shadow:0 0 8px #ffba4855 }

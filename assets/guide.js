@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=atom9');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom11');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -499,9 +499,16 @@
     try{localStorage.setItem(collectionKey,String(discovered))}catch{}
     onDiscovery?.(index)
   }
+  // Keep scene order stable: each index corresponds to a saved discovery bit.
+  const regularScenes=[
+    {name:'Butterfly',rarity:'Common',weight:40},
+    {name:'Galaxy',rarity:'Uncommon',weight:27},
+    {name:'Saturn',rarity:'Rare',weight:18},
+    {name:'Jellyfish',rarity:'Epic',weight:10},
+    {name:'Bloom',rarity:'Mythic',weight:5}
+  ].map((item,i)=>({...item,scene:scenes[i]}))
   function collectionItems(){
-    const names=['Butterfly','Galaxy','Saturn','Jellyfish','Bloom']
-    const items=scenes.map((scene,i)=>discovered&(1<<i)?{scene,name:names[i]}:{})
+    const items=regularScenes.map((item,i)=>discovered&(1<<i)?item:{})
     if(discovered&bonusBit)items.push({scene:rareScene,name:'Phoenix'})
     return items
   }
@@ -511,10 +518,16 @@
       previousScene=rareScene
       return rareScene
     }
-    // Each streak can rediscover any regular scene except the last draw.
-    const choices=scenes.filter(scene=>scene!==previousScene)
-    previousScene=choices[Math.floor(Math.random()*choices.length)]
-    return previousScene
+    // Draw proportionally from the remaining weights after excluding the last scene.
+    const choices=regularScenes.filter(item=>item.scene!==previousScene)
+    let roll=Math.random()*choices.reduce((total,item)=>total+item.weight,0)
+    for(const {scene,weight} of choices){
+      roll-=weight
+      if(roll<0){
+        previousScene=scene
+        return scene
+      }
+    }
   }
   function countTap(now){
     streak=now-lastTap<900?streak+1:1
@@ -683,13 +696,13 @@
     const found=items.filter(item=>item.scene).length
     album.querySelector('.guide-count').textContent=found+' of '+items.length+' discovered'
     shelf.replaceChildren()
-    items.forEach(({name,scene},i)=>{
+    items.forEach(({name,scene,rarity},i)=>{
       const tile=document.createElement(scene?'button':'div')
       const label=document.createElement('span')
       tile.className='guide-tile'
       if(scene){
         tile.type='button'
-        tile.setAttribute('aria-label','Replay '+name)
+        tile.setAttribute('aria-label','Replay '+name+(rarity?', '+rarity:''))
         tile.append(miniature(scene))
         label.textContent=name
         tile.onclick=()=>{
@@ -704,6 +717,13 @@
         label.textContent='Unfound '+(i+1)
       }
       tile.append(label)
+      if(rarity){
+        const tier=document.createElement('small')
+        tier.className='guide-tier'
+        tier.dataset.rarity=rarity
+        tier.textContent=rarity
+        tile.append(tier)
+      }
       shelf.append(tile)
     })
     albumButton.setAttribute('aria-expanded','true')
