@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=sync20');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=sync21');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');

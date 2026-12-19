@@ -239,7 +239,8 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
     animation: atom-split 940ms ease-in-out both;
   }
   body:not(.quiet) [data-reaction="twins"] .atom-twins g:last-child { --offset: 14px; }
-  body:not(.quiet) :is(.guide-atom,.ask-symbol):is([data-reaction="twins"],[data-reaction="heart"]) :is(.guide-mark,.nav-atom) > :is(.atom-orbits,.atom-core,.atom-electron,.nav-electrons,path) {
+  body:not(.quiet) :is([data-reaction="twins"],[data-reaction="heart"]) .guide-mark > :is(.atom-orbits,.atom-core,.atom-electron),
+  body:not(.quiet) :is([data-reaction="twins"],[data-reaction="heart"]) .nav-atom > :is(path,.atom-core,.nav-electrons) {
     animation: atom-dim 940ms ease-in-out;
   }
   body:not(.quiet) [data-reaction="echoes"] .atom-echoes circle { animation: atom-echo 740ms ease-out both; }
