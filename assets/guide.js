@@ -295,10 +295,10 @@
   })
   const reactions=['spin','bounce','twins','echoes','heart','stars']
   let remaining=[],lastReaction,tapTimer
-  // Five quick taps release a constellation. Both wings share one point cloud.
+  // Each five-tap streak draws a new scene from the shuffled set.
   let streak=0,lastTap=-Infinity,flight=null
-  function endFlight(){
-    streak=0
+  function endFlight(resetStreak=true){
+    if(resetStreak)streak=0
     flight?.canvas.remove()
     flight=null
   }
@@ -333,8 +333,95 @@
     }
     return points
   }
+  function wings(){
+    const points=butterfly()
+    return (time,plot)=>{
+      const flap=time ? .54+.5*Math.sin(time*6):0
+      const tilt=.16*Math.sin(time*3)
+      for(const side of [-1,1]){
+        const angle=flap+side*tilt,cos=Math.cos(angle),sin=Math.sin(angle)
+        for(const {x,y,r,color,phase} of points){
+          const z=x*sin,k=1/(1-.32*z)
+          plot(side*x*cos*k,(y-z*.19+side*x*tilt)*k,r,color,phase)
+        }
+      }
+    }
+  }
+  function galaxy(){
+    const dust=Array.from({length:5200},(_,i)=>{
+      const d=Math.random()**1.4
+      const a=i%3*2.0944+5*d+(Math.random()-.5)*(.55+Math.random()**5*5)
+      const color=d<.19?'#ffd493':d<.44?'#ff95c0':i%2?'#87e1ff':'#af91ff'
+      return {d,a,color,r:i%89?Math.random()*1.65:3,phase:Math.random()*6.28}
+    })
+    return (time,plot)=>{
+      for(const {d,a,color,r,phase} of dust){
+        const angle=a+time*.64/(.7+d)
+        const x=d*Math.cos(angle),y=d*Math.sin(angle)*.58
+        plot(x-.29*y,y+.29*x,r,color,phase)
+      }
+    }
+  }
+  function saturn(time,plot){
+    for(let i=0;i<3600;i++){
+      const y=i/1800-1,a=i*2.39996+time*.55
+      const width=Math.sqrt(1-y*y),z=width*Math.sin(a)
+      if(z<0)continue
+      const x=width*Math.cos(a)
+      const band=Math.sin(24*y+.7*x)
+      plot(x*.51,y*.51,1.6-z*.5,band>.4?'#ffcc7e':band<-.6?'#ea79ae':'#ffa182',i)
+    }
+    for(let i=0;i<2700;i++){
+      const d=[.64,.71,.87,.97][i%4]+.035*Math.sin(i)
+      const a=i*2.39996+time/d
+      const x=d*Math.cos(a),y=d*.27*Math.sin(a)
+      if(y<0&&x*x+y*y<.26)continue
+      plot(x+.3*y,y-.3*x,i%137?1:3,i%4<2?'#ffe6ab':'#72e8ff',i)
+    }
+  }
+  function jelly(time,plot){
+    const beat=Math.sin(time*4),lift=-.08*beat
+    for(let i=0;i<2800;i++){
+      const a=i*2.39996,h=i%5?i/2800:1
+      const width=(.54+.07*beat)*Math.sqrt(1-h*h)
+      const rim=.04*Math.cos(10*a)*(1-h)
+      plot(width*Math.cos(a),lift-.09-.62*h+.27*width*Math.sin(a)+rim,
+        i%5?1:1.5,i%5?'#69edff':'#ffd2f9',i)
+    }
+    for(let j=-6;j<=6;j++)for(let i=0;i<135;i++){
+      const f=i/135
+      const wave=Math.sin(8*f-time*4+j*.4)
+      plot(j*.072+f*.14*wave,lift-.09+f*(.99-.011*j*j),
+        i===134?2.6:1.1,j%2?'#fe92ce':'#b39cff',i*.05+j)
+    }
+  }
+  function bloom(time,plot){
+    const colors=['#ff9773','#ff7ebd','#bf97ff','#79ffe2']
+    for(let layer=0;layer<4;layer++)for(let i=0;i<1500;i++){
+      const a=i/1500*2*Math.PI
+      const lobe=(1+Math.cos(a*9))*.5
+      const angle=a+layer*.35+time*(layer%2 ? .21 : -.21)
+      const d=(1-.21*layer)*(.22+.76*Math.sqrt(lobe))*(.92+.08*Math.sin(time*4-layer))
+      const radius=i%3?d:d*(.5+.45*Math.sin(i))
+      plot(radius*Math.cos(angle),radius*Math.sin(angle),i%167?1.15:3,colors[layer],i*.04)
+    }
+  }
+  const scenes=[
+    ['The butterfly effect — a butterfly made of stars',wings],
+    ['A spinning spiral galaxy',galaxy],
+    ['Saturn with shimmering rings',()=>saturn],
+    ['A luminous swimming jellyfish',()=>jelly],
+    ['A blooming flower of light',()=>bloom]
+  ]
+  let bag=[],previousScene
+  function nextScene(){
+    if(!bag.length)bag=scenes.slice()
+    const choices=bag.filter(scene=>scene!==previousScene)
+    previousScene=choices[Math.floor(Math.random()*choices.length)]
+    bag.splice(bag.indexOf(previousScene),1)
+    return previousScene
+  }
   function countTap(now){
-    if(flight)return
     streak=now-lastTap<900?streak+1:1
     lastTap=now
     if(streak<5)return
@@ -342,16 +429,18 @@
     const canvas=document.createElement('canvas')
     const ctx=canvas.getContext('2d')
     if(!ctx)return
+    endFlight()
+    const [label,create]=nextScene()
     canvas.className='spectrum-flight'
     canvas.setAttribute('role','img')
-    canvas.setAttribute('aria-label','The butterfly effect — a butterfly made of stars')
+    canvas.setAttribute('aria-label',label)
     document.body.append(canvas)
-    flight={canvas,ctx,start:now,points:butterfly()}
+    flight={canvas,ctx,start:now,render:create()}
   }
   function drawFlight(now,still){
-    const {canvas,ctx,start,points}=flight
+    const {canvas,ctx,start,render}=flight
     const t=Math.max(0,(now-start)/1000)
-    if(t>5.6)return endFlight()
+    if(t>5.6)return endFlight(false)
     if(still&&flight.still)return
     flight.still=still
     const w=canvas.clientWidth,h=canvas.clientHeight
@@ -379,26 +468,20 @@
     ctx.fillStyle=glow
     ctx.fillRect(0,0,w,h)
     ctx.globalCompositeOperation='lighter'
-    const flap=still?0:.54+.5*Math.sin(t*6)
-    const tilt=still?0:.16*Math.sin(t*3)
     const scale=size*p,scatter=curl*size*.67
-    for(const side of [-1,1]){
-      const angle=flap+side*tilt,cos=Math.cos(angle),sin=Math.sin(angle)
-      for(const {x,y,r,color,phase} of points){
-        const z=x*sin,k=scale/(1-.32*z)
-        const px=cx+side*x*cos*k+scatter*Math.sin(phase+t*5)
-        const py=cy+(y-z*.19+side*x*tilt)*k+scatter*Math.cos(phase+t*5)
-        const radius=Math.max(.45,r*size/220)
-        ctx.globalAlpha=still?.62:Math.min(1,p*6)*(.63+.36*Math.sin(phase+t*5))
-        ctx.fillStyle=color
-        ctx.fillRect(px-radius,py-radius,2*radius,2*radius)
-        if(r>2){
-          ctx.globalAlpha*=.16
-          ctx.fillRect(px-4*radius,py-radius/2,8*radius,radius)
-          ctx.fillRect(px-radius/2,py-4*radius,radius,8*radius)
-        }
+    render(still?0:t,(x,y,r,color,phase)=>{
+      const px=cx+x*scale+scatter*Math.sin(phase+t*5)
+      const py=cy+y*scale+scatter*Math.cos(phase+t*5)
+      const radius=Math.max(.45,r*size/220)
+      ctx.globalAlpha=still ? .62 : Math.min(1,p*6)*(.63+.36*Math.sin(phase+t*5))
+      ctx.fillStyle=color
+      ctx.fillRect(px-radius,py-radius,2*radius,2*radius)
+      if(r>2){
+        ctx.globalAlpha*=.16
+        ctx.fillRect(px-4*radius,py-radius/2,8*radius,radius)
+        ctx.fillRect(px-radius/2,py-4*radius,radius,8*radius)
       }
-    }
+    })
     ctx.globalCompositeOperation='source-over'
   }
   function drawReaction(){
