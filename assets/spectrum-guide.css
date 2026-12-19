@@ -376,6 +376,12 @@ body > canvas.spectrum-flight {
   position:absolute; z-index:3; top:calc(100% + 10px); left:12px; right:12px;
   display:flex; justify-content:center; pointer-events:none;
 }
+.site-guide > .guide-discovery {
+  position:fixed; top:auto; bottom:max(24px,env(safe-area-inset-bottom));
+}
+.top .ask[aria-expanded="false"] + .ask-play [data-reaction="bounce"] .nav-atom > path:first-child {
+  fill:#ffcf76; filter:drop-shadow(0 0 3px #ffcf76);
+}
 .site-guide [data-rarity="Common"] { --tier:#c3cde1; --spark:star-wake .55s }
 .site-guide [data-rarity="Uncommon"] { --tier:#7ce8cc; --spark:star-hop .8s }
 .site-guide [data-rarity="Rare"] { --tier:#91c8ff; --spark:star-orbit 1s }

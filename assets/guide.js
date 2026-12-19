@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=click22');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=spark23');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -59,7 +59,7 @@
         <div class="guide-album-name" role="heading" aria-level="2">Star collection</div>
         <div class="guide-count"></div>
         <div class="guide-shelf"></div>
-        <div class="guide-help">Tap the atom five times quickly to discover a scene. Select a discovery here to replay it.</div>
+        <div class="guide-help">Tap the sparkle or atom five times quickly to discover a scene. Select a discovery here to replay it.</div>
       </div>
     </section>
     <button class="site-guide__launcher" type="button" aria-controls="site-guide-panel" aria-expanded="false" aria-label="Open website guide">
@@ -563,7 +563,7 @@
       }
     }
   }
-  function drawFlight(now,still){
+  function drawFlight(now,still,origin=atomButton){
     const {canvas,ctx,start,render,duration,scene,mini}=flight
     const t=Math.max(0,(now-start)/1000)
     if(t>duration)return endFlight(false)
@@ -577,9 +577,9 @@
       ctx.scale(ratio,ratio)
     }
     ctx.clearRect(0,0,w,h)
-    const box=atomButton.getBoundingClientRect()
+    const box=origin.getBoundingClientRect()
     const ox=box.left+box.width/2,oy=box.top+box.height/2
-    const space=panel.getBoundingClientRect().left
+    const space=origin===atomButton?panel.getBoundingClientRect().left:w
     const span=space>330?space:w
     const size=still?26:Math.min(span*.36,h*.34,260)
     const progress=still?1:Math.min(1,t/1.45,(duration-t)/1.35)
@@ -650,6 +650,10 @@
   atomButton.addEventListener('click',playAtom)
   function playAtom(){
     countTap(performance.now())
+    if(!panelOpen&&flight&&streak===0){
+      cancelAnimationFrame(orbitId)
+      orbitId=requestAnimationFrame(orbitFrame)
+    }
     clearTap()
     const reaction=drawReaction()
     for(const target of [atomButton,navSymbol]){
@@ -667,6 +671,8 @@
     albumButton.classList.toggle('has-stars',!!discovered)
   }
   const discovery=guide.querySelector('.guide-discovery')
+  const discoveryHeader=discovery.parentNode
+  guide.append(discovery)
   let noticeTimer
   function clearNotice(){
     clearTimeout(noticeTimer)
@@ -700,7 +706,10 @@
         notice.append(spark)
       }
     }
-    notice.onclick=openAlbum
+    notice.onclick=()=>{
+      if(!panelOpen)toggle(true)
+      openAlbum()
+    }
     function pause(){
       clearTimeout(noticeTimer)
       notice.classList.remove('leaving')
@@ -896,8 +905,14 @@
     atomPhase+=dt*.0016*atomSpeed
   }
   function orbitFrame(now){
-    if(!panelOpen)return
+    if(!panelOpen&&!flight)return
     const still=document.body.classList.contains('quiet')||matchMedia('(prefers-reduced-motion: reduce)').matches
+    // A closed sparkle runs just the scene, stopping as soon as it finishes.
+    if(!panelOpen){
+      drawFlight(now,still,navPlay)
+      if(flight)orbitId=requestAnimationFrame(orbitFrame)
+      return
+    }
     // Only the highlighted miniature needs frames. Reuse the atom's animation loop.
     if(activeCard&&!still&&now-activeCard.last>=40){
       activeCard.last=now
@@ -1888,7 +1903,7 @@
   let navPlay
   function updatePlayLabel(open){
     if(!navPlay)return
-    navPlay.title=open?'Play with the navigation atom':'Open Ask Spectrum'
+    navPlay.title=open?'Play with the navigation atom':'Play with the sparkle'
     navPlay.setAttribute('aria-label',navPlay.title)
   }
   function makeAskIcon(button){
@@ -1907,8 +1922,7 @@
       if(panelOpen&&document.activeElement===input)e.preventDefault()
     })
     navPlay.addEventListener('click',()=>{
-      if(!panelOpen)return toggle(true)
-      hideAlbum()
+      if(panelOpen)hideAlbum()
       playAtom()
     })
     navPlay.innerHTML=`<span class="ask-symbol" aria-hidden="true"><span>✧</span><svg width="20" height="20" viewBox="-10 -10 20 20" fill="none" stroke-width="1.25" stroke-linejoin="round">
@@ -2018,6 +2032,8 @@
     launcher.setAttribute('aria-label',open?'Hide website guide':'Open website guide')
     askButton?.setAttribute('aria-expanded',String(open))
     updatePlayLabel(open)
+    const noticeHost=open?discoveryHeader:guide
+    noticeHost.append(discovery)
     if(open){
       if(document.body.classList.contains('landing'))changeSection(homeSection)
       panel.hidden=false
@@ -2038,6 +2054,11 @@
   launcher.addEventListener('click',()=>toggle(!panelOpen))
   close.addEventListener('click', () => toggle(false));
   document.addEventListener('keydown', event => {
+    if(event.key==='Escape'&&!panelOpen){
+      clearTap()
+      clearNotice()
+      endFlight()
+    }
     if (event.key === 'Escape' && panelOpen){
       if(!album.hidden)hideAlbum(true)
       else toggle(false)
