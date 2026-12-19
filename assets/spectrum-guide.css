@@ -164,7 +164,7 @@
 }
 
 /* Ask Spectrum reserves space for the atom even on compact screens. */
-body:not(.landing) .site-guide .site-guide__header .guide-mark {
+body .site-guide #site-guide-panel .site-guide__header .guide-mark {
   display: block; overflow: visible; color: var(--accent, #8ebfff);
 }
 @media (max-width: 390px) {

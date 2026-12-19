@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=atom1');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom2');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -264,6 +264,7 @@
     group.append(dot)
     return group
   })
+  mark.append(...satellites)
   let wave=null,energy=0,center=.5
   input.addEventListener('input',()=>{energy=1})
   function welcomeWave(){
@@ -312,11 +313,11 @@
     if(state==='answered')answerTime=performance.now()
     if(state==='idle')atomSpeed=1
   }
-  async function respondWithAtom(raw,starter){
+  async function respondWithAtom(raw,starter,handler=respond){
     const version=epoch
     atomState('thinking')
     try{
-      await respond(raw,starter)
+      await handler(raw,starter)
       if(version===epoch)atomState(panel.hidden?'idle':'answered')
     }catch(error){
       if(version===epoch)atomState('idle')
@@ -335,7 +336,7 @@
     atomPhase+=dt*.0016*atomSpeed
   }
   function orbitFrame(now){
-    if(panel.hidden||!section)return
+    if(panel.hidden)return
     const still=document.body.classList.contains('quiet')||matchMedia('(prefers-reduced-motion: reduce)').matches
     if(wave&&wave.canvas.isConnected)drawWave(still?0:now*.0014)
     advanceAtom(now,still)
@@ -350,7 +351,7 @@
   function animateMark(){
     cancelAnimationFrame(orbitId)
     atomTime=null
-    if(section&&!panel.hidden)orbitFrame(performance.now())
+    if(!panel.hidden)orbitFrame(performance.now())
   }
   function suggest(label,action){
     const b=document.createElement('button')
@@ -361,10 +362,11 @@
     prompts.append(b)
   }
   function choices(){
-    shuffle.hidden=true
+    shuffle.hidden=!!section
     prompts.replaceChildren()
     if(!section){
-      suggestions.forEach(text=>suggest(text,()=>answer(text)))
+      const items=rotatePrompts('home',suggestions.map(question=>({question})),4)
+      items.forEach(({question})=>suggest(question,()=>answer(question)))
       return
     }
   }
@@ -710,7 +712,7 @@
       .filter((item,i,all)=>all.findIndex(other=>other.question===item.question)===i).slice(0,limit)
   }
   function shuffleQuestions(){
-    if(shuffle.hidden||!section||!catalog.length)return
+    if(shuffle.hidden||(section&&!catalog.length))return
     const top=messages.scrollTop
     const reading=messages.scrollHeight-messages.clientHeight-top>4
     // Restart the feedback even for rapid clicks, without replacing the focused button.
@@ -719,7 +721,8 @@
       shuffle.classList.remove('is-shuffling')
       if(animate)void shuffle.offsetWidth
     }
-    refreshQuestions()
+    if(section)refreshQuestions()
+    else choices()
     if(animate){
       for(const chip of prompts.children)chip.classList.add('shuffled-question')
       shuffle.classList.add('is-shuffling')
@@ -1136,7 +1139,6 @@
     messages.replaceChildren()
     subtitle.textContent=next?'Exploring '+next.name:originalSubtitle
     input.placeholder=next?'Ask a question or say “surprise me”':originalPlaceholder
-    satellites.forEach(g=>next?mark.append(g):g.remove())
     choices()
     animateMark()
     if(!panel.hidden)welcome()
@@ -1185,6 +1187,10 @@
       runInThread(()=>respondWithAtom(raw,starter))
       return
     }
+    return respondWithAtom(raw,starter,homeAnswer)
+  }
+  async function homeAnswer(raw) {
+    const query=compact(raw).toLowerCase()
     message(raw, 'user');
     if (lastSource && summaryFollowUp(query)) {
       results(`In brief: ${shortSummary(lastSource)}`, [
@@ -1257,7 +1263,7 @@
     }
   }
 
-  const suggestions = ['Current research', 'Latest posts', 'Résumé', 'CV', 'Contact'];
+  const suggestions = ['Current research', 'Latest posts', 'Résumé', 'Contact', 'Academic CV', 'The Last Call', 'Phase Hunter', 'Google visit'];
   choices()
 
   function toggle(open) {
