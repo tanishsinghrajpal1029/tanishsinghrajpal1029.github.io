@@ -176,12 +176,12 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
   .site-guide .site-guide__header .site-guide__identity span { font-size: 11px; }
 }
 .guide-mark > circle { transform-box: view-box; transform-origin: center; }
-.guide-mark[data-state="thinking"] .atom-core { fill: currentColor; }
+:is(.guide-mark,.nav-atom)[data-state="thinking"] .atom-core { fill: currentColor; }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.quiet) .guide-mark[data-state="thinking"] { animation: spectrum-orbit 1.25s ease-in-out infinite alternate; }
-  body:not(.quiet) .guide-mark[data-state="thinking"] .atom-core { animation: spectrum-breathe 950ms ease-in-out infinite alternate; }
-  body:not(.quiet) .guide-mark[data-state="answered"] { animation: spectrum-answer 740ms ease-out; }
-  body:not(.quiet) .guide-mark[data-state="answered"] .atom-wave { animation: spectrum-ring 760ms ease-out; }
+  body:not(.quiet) :is(.guide-mark,.nav-atom)[data-state="thinking"] { animation: spectrum-orbit 1.25s ease-in-out infinite alternate; }
+  body:not(.quiet) :is(.guide-mark,.nav-atom)[data-state="thinking"] .atom-core { animation: spectrum-breathe 950ms ease-in-out infinite alternate; }
+  body:not(.quiet) :is(.guide-mark,.nav-atom)[data-state="answered"] { animation: spectrum-answer 740ms ease-out; }
+  body:not(.quiet) :is(.guide-mark,.nav-atom)[data-state="answered"] .atom-wave { animation: spectrum-ring 760ms ease-out; }
   @keyframes spectrum-orbit { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
   @keyframes spectrum-breathe { from { transform: scale(.85); } to { transform: scale(1.65); } }
   @keyframes spectrum-answer {
@@ -205,7 +205,7 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
 .site-guide .guide-atom:is(:hover,:focus-visible,.is-tapped) {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
-.guide-mark[data-state="listening"] .atom-core { fill: currentColor; }
+:is(.guide-mark,.nav-atom)[data-state="listening"] .atom-core { fill: currentColor; }
 .guide-atom.is-tapped .atom-core { fill: #fff; }
 /* Keep tap effects separate from the listening and answer states on the SVG. */
 .guide-atom[data-reaction="spin"] .atom-sparks,
@@ -221,10 +221,10 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
   transform-origin: center; transform-box: fill-box;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.quiet) .guide-mark[data-state="listening"] {
+  body:not(.quiet) :is(.guide-mark,.nav-atom)[data-state="listening"] {
     animation: spectrum-listen 820ms ease-in-out alternate infinite;
   }
-  body:not(.quiet) .guide-mark[data-state="listening"] .atom-core {
+  body:not(.quiet) :is(.guide-mark,.nav-atom)[data-state="listening"] .atom-core {
     transform: scale(var(--listen-scale, 1)); transition: transform 70ms linear;
   }
   body:not(.quiet) .guide-atom[data-reaction="spin"] {
@@ -504,3 +504,6 @@ body > canvas.spectrum-flight {
   width:1.42em; height:1.42em; max-width:none; overflow:visible;
 }
 .top .ask[aria-expanded="true"] .ask-symbol svg { filter:drop-shadow(0 0 4px #8ebfff77) }
+
+.top .nav-atom, .top .nav-atom > circle { transform-box:view-box; transform-origin:center }
+.top .ask[aria-expanded="true"] .nav-atom { color:var(--accent,#8ebfff) }

@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=morph18');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=sync19');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -815,6 +815,7 @@
   }
   // Use the existing orbit clock so changes of speed never jump the electrons.
   let atomPhase=0,atomTime=null,atomSpeed=1,answerTime=0
+  let navMark=null,navDots=[]
   let lastEdit=-Infinity
   function listenToEdit(hasText){
     lastEdit=hasText?performance.now():-Infinity
@@ -822,6 +823,7 @@
   }
   function atomState(state){
     mark.dataset.state=state
+    if(navMark&&panelOpen)navMark.dataset.state=state
     if(state==='answered')answerTime=performance.now()
     if(state==='idle'||state==='thinking')lastEdit=-Infinity
     if(state==='idle')atomSpeed=1
@@ -846,7 +848,11 @@
     if(mark.dataset.state==='answered'&&elapsed>=850)atomState(sinceEdit<1500?'listening':'idle')
     if(still)return
     const listening=mark.dataset.state==='listening'
-    if(listening)mark.style.setProperty('--listen-scale',String(1+0.65*Math.exp(-sinceEdit/210)))
+    if(listening){
+      const scale=String(1+0.65*Math.exp(-sinceEdit/210))
+      mark.style.setProperty('--listen-scale',scale)
+      navMark?.style.setProperty('--listen-scale',scale)
+    }
     const speed=mark.dataset.state==='thinking'?4.5:
       listening?1+1.9*Math.exp(-sinceEdit/530):
       mark.dataset.state==='answered'?1+5*Math.exp(-elapsed/230):1
@@ -866,8 +872,13 @@
     advanceAtom(now,still)
     satellites.forEach((group,i)=>{
       const a=atomPhase*(1+i*.28)+i*2.1
-      group.firstChild.setAttribute('cx',20*Math.cos(a))
-      group.firstChild.setAttribute('cy',8*Math.sin(a))
+      const x=Math.cos(a),y=Math.sin(a)
+      group.firstChild.setAttribute('cx',20*x)
+      group.firstChild.setAttribute('cy',8*y)
+      if(navDots[i]){
+        navDots[i].setAttribute('cx',9*x)
+        navDots[i].setAttribute('cy',3.7*y)
+      }
     })
     orbitId=requestAnimationFrame(orbitFrame)
   }
@@ -1840,11 +1851,24 @@
   function makeAskIcon(button){
     if(!button)return ()=>{}
     button.innerHTML=`Ask <span class="ask-symbol" aria-hidden="true"><span>✧</span><svg width="20" height="20" viewBox="-10 -10 20 20" fill="none" stroke-width="1.25" stroke-linejoin="round">
-      <path stroke="currentColor"/><path stroke="#c6a0ff"/><path stroke="#70f4d3"/>
-      <circle fill="currentColor" r="0"/>
+      <g class="nav-atom">
+        <path stroke="currentColor"/><path stroke="#c6a0ff"/><path stroke="#6beace"/>
+        <circle class="atom-core" fill="white" r="0"/>
+        <circle class="atom-wave" r="2.2" opacity="0" stroke="currentColor" stroke-width=".65"/>
+        <g class="nav-electrons" opacity="0"></g>
+      </g>
     </svg></span>`
     const paths=button.querySelectorAll('path')
-    const core=button.querySelector('circle')
+    navMark=button.querySelector('.nav-atom')
+    const core=navMark.querySelector('.atom-core')
+    const electrons=navMark.querySelector('.nav-electrons')
+    // Reuse the orbit angles and colors, with a single clock for both icons.
+    navDots=satellites.map(group=>{
+      const copy=group.cloneNode(true)
+      copy.firstChild.setAttribute('r','1.14')
+      electrons.append(copy)
+      return copy.firstChild
+    })
     return p=>{
       // Interpolate four concave sparkle edges into a single ellipse, then fan it out.
       const x=6.5+2.5*p,y=6.5-2.8*p
@@ -1858,6 +1882,7 @@
       })
       paths[0].style.stroke='color-mix(in srgb, #8ebfff '+p*100+'%, currentColor)'
       core.setAttribute('r',1.52*p)
+      electrons.setAttribute('opacity',Math.max(0,3*p-2))
     }
   }
   const drawAskIcon=makeAskIcon(askButton)
@@ -1919,6 +1944,7 @@
   function toggle(open,restoreFocus=true) {
     if(panelOpen===open)return
     panelOpen=open
+    if(navMark)navMark.dataset.state=open?(mark.dataset.state||'idle'):'idle'
     panel.inert=!open
     launcher.setAttribute('aria-expanded',String(open))
     launcher.setAttribute('aria-label',open?'Hide website guide':'Open website guide')
