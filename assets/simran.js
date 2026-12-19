@@ -12,6 +12,28 @@ const status = document.getElementById('simran-status')
 // clock, so buffering, background tabs and story navigation cannot cause drift.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let levels, loadingLevels, waveTimer
+// Expand the middle of each band's range (12th–90th percentiles of this
+// recording). Keep a little of the original signal for softer passages.
+const floors = [110,173,208,171,182]
+const peaks = [231,221,237,218,226]
+function shapeSample(value, index) {
+  const i = index % 5
+  const level = Math.max(0, Math.min(1, (value-floors[i])/(peaks[i]-floors[i])))
+  return Math.round(.1*value + .9*255*level)
+}
+
+// Overlay the menu glyph without changing the width of the mobile header.
+function prepareHeader(doc) {
+  const header = doc.querySelector('.top')
+  const glyph = header?.querySelector('#menu b')
+  if (!glyph || glyph.querySelector('.simran-wave')) return
+  glyph.append(header.querySelector('.simran-wave').cloneNode(true))
+  const wash = doc.createElement('i')
+  wash.className = 'simran-wash'
+  wash.setAttribute('aria-hidden', 'true')
+  header.append(wash)
+}
+prepareHeader(document)
 // Soft low notes through bright overtones, with a little of the shared
 // vocal envelope to keep the cards in time with the rest of the site.
 const cardBands = ['Common','Uncommon','Rare','Epic','Mythic']
@@ -61,6 +83,8 @@ function sendLevels(detail) {
     if (light) icon.style.setProperty('--simran-light', (light*.24).toFixed(3))
     else icon.style.removeProperty('--simran-light')
   }
+  const wash = doc?.querySelector('.simran-wash')
+  if (wash) wash.style.opacity = detail ? (.08+.7*light).toFixed(3) : '0'
   lightCollection(doc, detail, light)
   const prism = !reader && document.body.classList.contains('landing')
   target.dispatchEvent(new CustomEvent(prism ? 'simranlevels' : 'scenelevels', {detail}))
@@ -79,7 +103,7 @@ function syncWave() {
       .then(data => {
         if (!data.byteLength || data.byteLength % 5) return
         if (Number.isFinite(track.duration) && Math.abs(data.byteLength/50-track.duration)>1) return
-        levels = new Uint8Array(data)
+        levels = new Uint8Array(data).map(shapeSample)
         syncWave()
       })
       .catch(() => {}) // The static indicator and audio work independently.
@@ -87,19 +111,24 @@ function syncWave() {
     return
   }
   const doc = reader?.contentDocument || document
-  if (doc.body && !doc.body.classList.contains('quiet')) {
+  if (doc.body?.classList.contains('quiet')) return sendLevels(null)
+  if (doc.body) {
     const offset = Math.min(levels.length-5, 5*Math.floor(track.currentTime*10))
     sendLevels(levels.subarray(offset, offset+5))
-    for (const wave of doc.querySelectorAll('[data-simran="playing"] .simran-wave')) {
+    for (const wave of doc.querySelectorAll('.simran-wave')) {
       if (!wave.getClientRects().length) continue
       Array.from(wave.children).forEach((bar, i) => {
-        const scale = .42 + .58*levels[offset+i]/255
+        const scale = .16 + 1.04*levels[offset+i]/255
         bar.style.setProperty('--simran-scale', scale.toFixed(3))
       })
     }
   }
   waveTimer = setTimeout(syncWave, 100)
 }
+function watchMotion(doc) {
+  new MutationObserver(syncWave).observe(doc.body, {attributes:true, attributeFilter:['class']})
+}
+watchMotion(document)
 document.addEventListener('visibilitychange', syncWave)
 reducedMotion.addEventListener('change', syncWave)
 track.addEventListener('seeked', syncWave)
@@ -188,7 +217,7 @@ function openStory(url) {
     target.target = '_top'
     const style = doc.createElement('link')
     style.rel = 'stylesheet'
-    style.href = new URL('./simran.css?v=7', import.meta.url).href
+    style.href = new URL('./simran.css?v=8', import.meta.url).href
     doc.head.append(target, style)
     for (const button of buttons) {
       const copy = doc.importNode(button, true)
@@ -196,6 +225,8 @@ function openStory(url) {
       if (button.closest('#contents')) menu.prepend(copy)
       else doc.querySelector('.monogram').after(copy)
     }
+    prepareHeader(doc)
+    watchMotion(doc)
     update(state)
     doc.addEventListener('click', follow)
     frame.focus()

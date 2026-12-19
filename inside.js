@@ -308,7 +308,7 @@ function setupScenes(){
  addEventListener('scenelevels',event=>{
   levels=paused||reduce.matches?null:event.detail
   if(key==='map'){
-   electrons.forEach((el,i)=>el.style.setProperty('--simran-halo',String(.1+.05*(levels?.[i]||0)/255)))
+   electrons.forEach((el,i)=>el.style.setProperty('--simran-halo',String(.1+.18*(levels?.[i]||0)/255)))
   }
  })
  addEventListener('viewchange',resetGlow)
@@ -457,8 +457,8 @@ function setupScenes(){
   if(!background){
    const bandX=max(0,min(4,x/110)),i=Math.floor(bandX)
    const light=glow[i]+(glow[min(4,i+1)]-glow[i])*(bandX-i)
-   alpha*=1+.08*light
-   r*=1+.03*light
+   alpha=min(1,alpha*(1+.32*light))
+   r*=1+.2*light
   }
   const l=g.createRadialGradient(x,y,0,x,y,r)
   l.addColorStop(0,c);l.addColorStop(.25,c+'66');l.addColorStop(1,c+'00')
@@ -503,7 +503,7 @@ function setupScenes(){
  }
  function field(){
   const average=glow.reduce((sum,v)=>sum+v,0)/glow.length
-  g.clearRect(0,0,440,200);halo(220,100,159,accent,.11+.025*average,true)
+  g.clearRect(0,0,440,200);halo(220,100,159+24*average,accent,.11+.13*average,true)
   stars.forEach(([u,v,s],i)=>{g.fillStyle=i%3?'#dce8ff55':accent+'99';g.fillRect((u+440+rx*8*s+sin(t*.3+i)*s*3)%440,v+ry*6*s,s,s)})
  }
  // Wide constellations share a pivot. Fit the vertical extent when pitched toward the viewer.

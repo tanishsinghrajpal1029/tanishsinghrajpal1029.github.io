@@ -45,8 +45,8 @@ function render(){
  g.clearRect(0,0,w,h)
  g.globalCompositeOperation='lighter'
  const warmth=(glow[0]+glow[1]+glow[2]+glow[3]+glow[4])/5
- light(x,y,r*2.5,'#4761bf',.19+.035*warmth)
- for(let [u,v,d] of stars){g.fillStyle='#bdcdff';g.globalAlpha=.33+.21*sin(35*u+time);g.fillRect(u*w,v*h,d,d)}
+ light(x,y,r*2.5,'#4761bf',.19+.15*warmth)
+ for(let [u,v,d] of stars){g.fillStyle='#bdcdff';g.globalAlpha=.33+.21*sin(35*u+time)+.26*warmth;g.fillRect(u*w,v*h,d,d)}
  g.globalAlpha=1
  const yaw=-.38+.16*sin(time*.56)+rx*.43,pitch=.16+.1*cos(time*.65)+ry*.29
  function project(X,Y,Z){
@@ -70,27 +70,27 @@ function render(){
  line([[0,y+.3*r],entry,exit],'#e3faffc5',1.3)
  targets.forEach(([ex,ey],i)=>{
  const col=colors[i],z=i-2,focus=active===i
- g.globalAlpha=active<0 ? .85+.065*glow[i] : focus?1:.19
+ g.globalAlpha=active<0 ? .85+.15*glow[i] : focus?1:.19
  function ray(k,off){
  const b=sin(PI*k)
- return [exit[0]+k*(ex-exit[0]),exit[1]+(ey-exit[1])*(k*k*(3-2*k)*.55+.45*k)+b*r*(off+.048*sin(time*1.2+i+k*6))]
+ return [exit[0]+k*(ex-exit[0]),exit[1]+(ey-exit[1])*(k*k*(3-2*k)*.55+.45*k)+b*r*(off*(1+.42*glow[i])+.048*sin(time*1.2+i+k*6))]
  }
  const center=Array.from({length:71},(_,j)=>ray(j/70,0))
- line(center,col+'11',focus?30:17)
+ line(center,col+'11',focus?30:17+12*glow[i])
  for(let j=0;j<19;j++){
  const ps=[]
  for(let k=0;k<=70;k++)ps.push(ray(k/70,(j-9)*.005+.035*sin(time+k*.08+j*.32)))
  line(ps,col+'38',focus?1.2:.65)
  }
- line(center,col+'b0',focus?2:.9)
+ line(center,col+'b0',focus?2:.9+.85*glow[i])
  for(let j=0;j<grains.length;j++){
  const [a,b,t,d]=grains[j],k=(a+time*(.035+d*.06))%1
  const [px,py]=ray(k,b*(.16+d*.38)+.04*sin(time+t))
  g.fillStyle=col+(d>.87?'cc':'55');g.fillRect(px,py,d*1.5+.2,d*1.5+.2)
  }
  const point=ray((time*.24+i*.23)%1,0)
- light(...point,focus?23:10,col,.8)
- light(ex,ey,focus?40:18,col,.66)
+ light(...point,focus?23:10+12*glow[i],col,.8)
+ light(ex,ey,focus?40:18+14*glow[i],col,.66)
  })
  g.globalAlpha=1
  g.globalCompositeOperation='source-over'
@@ -113,7 +113,7 @@ function render(){
  for(let i=0;i<6;i++)line([entry,[exit[0],exit[1]+(i-3)*r*.044]],colors[i%5]+'a0',1.6)
  g.restore()
  light(...A,r*.23,'#a2d4ff',.72);light(...B,r*.13,'#80caff',.75)
- light(...entry,r*.32,'#68b6ff');light(...exit,r*(.46+.034*warmth),colors[active]||'#ffc5df')
+ light(...entry,r*.32,'#68b6ff');light(...exit,r*(.46+.21*warmth),colors[active]||'#ffc5df')
  line([entry,exit],'#ffffffce',1.4)
 }
 function frame(now){

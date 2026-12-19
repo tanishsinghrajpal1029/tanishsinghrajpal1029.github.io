@@ -206,7 +206,7 @@ async function run(){
       })
       await page.goto(origin+'/?test=1')
       const checkHalo=active=>page.waitForFunction(active=>active
-        ? window.halo>.192 && window.halo<=.2251
+        ? window.halo>.192 && window.halo<=.3401
         : Math.abs(window.halo-.19)<.0001,active,{timeout:8000})
       await checkHalo(false)
       async function checkWave(scope, selector, moving) {
@@ -215,6 +215,12 @@ async function run(){
         // Compare two distinct sets of bar heights to the actual recording
         // at the current playback time. An unrelated looping animation fails.
         const data=readFileSync('assets/simran-levels.bin')
+        const floor=[110,173,208,171,182], peak=[231,221,237,218,226]
+        function expected(t,i){
+          const raw=data[5*t+i]
+          const fraction=Math.min(1,Math.max(0,(raw-floor[i])/(peak[i]-floor[i])))
+          return (.16+1.04*Math.round(.1*raw+.9*255*fraction)/255).toFixed(3)
+        }
         const seen=new Set()
         const deadline=Date.now()+5000
         while(Date.now()<deadline){
@@ -229,7 +235,7 @@ async function run(){
           } else {
             const tick=await page.locator('audio').evaluate(el=>Math.floor(el.currentTime*10))
             for(let t=Math.max(0,tick-4);t<=tick;t++){
-              if(bars.every((b,i)=>b.scale===(.42+.58*data[5*t+i]/255).toFixed(3)))
+              if(bars.every((b,i)=>b.scale===expected(t,i)))
                 seen.add(bars.map(b=>b.scale).join(','))
             }
             if(seen.size>=2) return
@@ -244,6 +250,8 @@ async function run(){
       await page.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
       await checkWave(page,'.top > [data-simran]',true)
       await checkHalo(true)
+      // Check for visible contrast, not just a nonzero playback signal.
+      await page.waitForFunction(()=>window.halo>.25,null,{timeout:8000})
       await page.locator('#stop').click()
       await checkHalo(false)
       await page.locator('#stop').click()
@@ -299,7 +307,7 @@ async function run(){
         }
       })
       const checkScene=active=>page.waitForFunction(active=>active
-        ? window.sceneHalo>.111 && window.sceneHalo<=.1351
+        ? window.sceneHalo>.111 && window.sceneHalo<=.2401
         : Math.abs(window.sceneHalo-.11)<.0001,active,{timeout:7000})
       const routes=await page.locator('.view:not(#intro),.research-card').evaluateAll(nodes=>nodes.map(n=>n.id))
       for(const id of routes){
@@ -346,13 +354,15 @@ async function run(){
         throw Error('Simran restarted or paused during navigation')
       console.log('Audio clock advanced through Writing, two stories, Back, Forward and return')
       await page.setViewportSize({width:369,height:740})
+      await checkWave(page,'#menu',true)
+      await page.waitForFunction(()=>Number(document.querySelector('.simran-wash').style.opacity)>.25)
       await page.locator('#menu').click()
       await checkWave(page,'#contents [data-simran]',true)
       await iconLight(page,'.top .ask-play')
       await page.locator('#contents [data-simran="playing"]').click()
       await page.locator('#contents [data-simran="paused"]').waitFor({timeout:5000})
       await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.ask-play'),'::before').opacity)===0,null,{timeout:3000})
-      if(await page.locator('#contents .simran-wave').isVisible()) throw Error('Wave visible while paused')
+      if(await page.locator('#menu .simran-wave').isVisible() || await page.locator('#contents .simran-wave').isVisible()) throw Error('Wave visible while paused')
       await page.locator('.monogram').click()
       await checkHalo(false)
       console.log('Prism light verified during playback, motion pause, reduced motion and audio pause')
