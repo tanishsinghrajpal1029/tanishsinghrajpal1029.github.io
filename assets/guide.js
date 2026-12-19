@@ -1278,7 +1278,6 @@
       const labels={
         carton:['How likely is one test to find a bad egg?','What does checking cost?','Can a good sample hide a bad egg?'],
         experience:['How did he use AI in his internship?','What did he do in security?'],
-        recognition:['What did The Last Call win?','What did he win at DuQuantum?','How did he place at Q-SITE?','Which IBM credential did he earn?','Where was he a student ambassador?','What was his Yale project?','Where did he win Crypto Quest?'],
         publications:[null,'What is NeuroCrypt?'],
         'entanglement-research':[null,'How close was the model’s prediction?'],
         'chemistry-research':[null,'Why share model parameters?'],
@@ -1288,7 +1287,7 @@
       const nodes=rows?visible('#'+key+' :is('+rows+')'):[]
       finds.forEach((find,i)=>{
         if(nodes[i]?.hidden)return
-        const question=labels[key]?.[i]||find.title
+        const question=nodes[i]?.dataset.question||labels[key]?.[i]||find.title
         if(question.endsWith('?'))add(question,{find})
         if(key==='projects'&&nodes.filter(n=>!n.hidden).length===1){
           const entry=catalog.filter(e=>e.kind==='projects')[i]
@@ -1316,14 +1315,15 @@
           if(papers[i].passages[2])add('What approach did the paper take?',{id,index:2})
         })
       }
-      if(key==='recognition'&&nodes[4]&&!nodes[4].hidden&&questions.length===1){
-        const role=nodes[4].textContent.replace(/\s+/g,' ').trim()
+      const leader=key==='recognition'&&nodes.find(n=>n.dataset.group==='Leadership'&&!n.hidden)
+      if(leader&&questions.length===1){
+        const role=leader.textContent.replace(/\s+/g,' ').trim()
         const entry=catalog.find(e=>e.kind==='recognition'&&e.title==='Student Ambassador')
         if(entry&&role){
           add('When did he become an ambassador?',{role,id:catalog.indexOf(entry)})
         }
       }
-      if(key==='recognition'&&questions.length===1&&nodes[3]&&!nodes[3].hidden){
+      if(key==='recognition'&&questions.length<3&&nodes.some(n=>n.classList.contains('credential-card')&&!n.hidden)){
         passages(catalog.find(e=>e.kind==='post'&&e.title.startsWith('Learning across the quantum stack')))
       }
     }

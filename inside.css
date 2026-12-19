@@ -260,3 +260,17 @@ body.page .site-guide__message--bot>.site-guide__result{font-size:12px;line-heig
 .site-guide__message details summary{cursor:pointer;color:var(--accent)}
 .site-guide__message details p{padding:9px 0 0;line-height:1.5}
 .site-guide .guide-thinking{font-size:13px;color:var(--accent)}
+
+#recognition .certificate-row { grid-template-columns:minmax(0,1fr) minmax(200px,26%) }
+.certificate-preview { text-align:right }
+.certificate-preview a { display:block; font-size:14px; line-height:1.45; margin-top:14px }
+.certificate-preview img { width:100%; border-radius:9px; margin-bottom:10px }
+.certificate-preview a:is(:hover,:focus-visible) img { box-shadow:0 0 18px color-mix(in srgb,var(--accent) 28%,transparent) }
+.lightbox a { display:inline-block; margin-top:10px; color:var(--accent); font-size:14px }
+@media (max-width:900px),(max-height:690px) {
+ .certificate-preview { text-align:left; width:min(100%,300px) }
+}
+@media (prefers-reduced-motion:no-preference) {
+ body:not(.quiet) .certificate-preview img { transition:transform .22s ease,box-shadow .22s ease }
+ body:not(.quiet) .certificate-preview a:is(:hover,:focus-visible) img { transform:translateY(-3px) }
+}

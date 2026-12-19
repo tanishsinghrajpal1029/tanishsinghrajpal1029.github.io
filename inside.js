@@ -57,13 +57,32 @@ const zoom=document.createElement('dialog')
 zoom.className='lightbox'
 zoom.innerHTML='<button aria-label="Close photograph">×</button><img alt=""><p></p>'
 document.body.append(zoom)
-zoom.onclick=()=>zoom.close()
+const original=document.createElement('a')
+original.target='_blank'
+original.rel='noopener'
+original.textContent='Open full resolution ↗'
+zoom.append(original)
+zoom.onclick=e=>{if(e.target!==original)zoom.close()}
+function showImage(img,certificate=false){
+ const full=q('img',zoom);full.src=img.src;full.alt=img.alt
+ q('p',zoom).textContent=img.alt
+ zoom.setAttribute('aria-label',img.alt)
+ q('button',zoom).setAttribute('aria-label',certificate?'Close certificate':'Close photograph')
+ original.hidden=!certificate
+ original.href=img.src
+ zoom.showModal()
+}
+all('.certificate-preview a').forEach(link=>{
+ link.setAttribute('aria-haspopup','dialog')
+ link.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!zoom.showModal)return
+  e.preventDefault()
+  showImage(q('img',link),true)
+ }
+})
 function enlarge(img){
  img.tabIndex=0;img.setAttribute('role','button');img.title='Enlarge image'
- img.onclick=()=>{
-  const full=q('img',zoom);full.src=img.src;full.alt=img.alt
-  q('p',zoom).textContent=img.alt;zoom.showModal()
- }
+ img.onclick=()=>showImage(img)
  img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
 }
 all('.project-visual img,.profile-feature img,.article-main img').filter(img=>!img.closest('a')).forEach(enlarge)
@@ -112,8 +131,9 @@ chooser(groups[0],['All papers','Preprints','Journal','Conference'],i=>{
  })
 })
 const honors=all('#recognition .row,#recognition .credential-card')
-chooser(honors[0],['All','Competitions','Credentials','Leadership'],i=>{
- honors.forEach((p,j)=>p.hidden=i!==0&&i!==[1,1,1,2,3,1,1][j])
+const categories=['All','Competitions','Credentials','Leadership']
+chooser(honors[0],categories,i=>{
+ honors.forEach(p=>p.hidden=i!==0&&p.dataset.group!==categories[i])
 })
 const diagrams=all('.research-visual')
 diagrams.forEach(fig=>{
