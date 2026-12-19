@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=atom12');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom13');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -685,12 +685,14 @@
   showStar()
   function hideAlbum(focus=false){
     if(album.hidden)return
+    activeCard=null
     album.hidden=true
     for(const child of panel.children)if(child!==album)child.inert=false
     albumButton.setAttribute('aria-expanded','false')
     if(focus)albumButton.focus()
   }
-  function miniature(scene){
+  let activeCard=null
+  function miniature(scene,tile){
     const canvas=document.createElement('canvas')
     canvas.width=canvas.height=144
     canvas.setAttribute('aria-hidden','true')
@@ -698,10 +700,26 @@
     if(c){
       c.globalCompositeOperation='lighter'
       c.globalAlpha=.65
-      scene[1]()(0,(x,y,r,color)=>{
+      const render=scene[1]()
+      const plot=(x,y,r,color)=>{
         c.fillStyle=color
         c.fillRect(72+x*60,72+y*60,Math.max(1,r*.72),Math.max(1,r*.72))
-      })
+      }
+      function draw(t){
+        c.clearRect(0,0,144,144)
+        render(t,plot)
+      }
+      draw(0)
+      tile.onpointerenter=tile.onfocus=()=>{
+        if(activeCard?.tile===tile)return
+        activeCard?.draw(0)
+        activeCard={tile,draw,start:performance.now(),last:-Infinity}
+      }
+      tile.onpointerleave=tile.onblur=()=>{
+        if(activeCard?.tile!==tile)return
+        activeCard=null
+        draw(0)
+      }
     }
     return canvas
   }
@@ -721,7 +739,7 @@
       if(scene){
         tile.type='button'
         tile.setAttribute('aria-label','Replay '+name+(rarity?', '+rarity:''))
-        tile.append(miniature(scene))
+        tile.append(miniature(scene,tile))
         label.textContent=name
         tile.onclick=()=>{
           hideAlbum(true)
@@ -738,6 +756,7 @@
       if(rarity){
         const tier=document.createElement('small')
         tier.className='guide-tier'
+        tile.dataset.rarity=rarity
         tier.dataset.rarity=rarity
         tier.textContent=rarity
         tile.append(tier)
@@ -834,6 +853,11 @@
   function orbitFrame(now){
     if(panel.hidden)return
     const still=document.body.classList.contains('quiet')||matchMedia('(prefers-reduced-motion: reduce)').matches
+    // Only the highlighted miniature needs frames. Reuse the atom's animation loop.
+    if(activeCard&&!still&&now-activeCard.last>=40){
+      activeCard.last=now
+      activeCard.draw((now-activeCard.start)/1000)
+    }
     if(flight)drawFlight(now,still)
     if(wave&&wave.canvas.isConnected)drawWave(still?0:now*.0014)
     advanceAtom(now,still)

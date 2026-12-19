@@ -329,18 +329,45 @@ body > canvas.spectrum-flight {
   background:#090f1f80; color:#9daac6; font-size:12px; line-height:1.5;
 }
 .site-guide button.guide-tile {
-  border:1px solid #425274; background:radial-gradient(circle at 50% 40%,#222444,#0b1221 75%);
+  --aura:12%; --lift:-2px; --zoom:1.05;
+  position:relative; isolation:isolate; overflow:hidden;
+  border:1px solid #425274;
+  border-color:color-mix(in srgb,var(--tier) 40%,#101426);
+  background:radial-gradient(circle at 50% 36%,#222444,#0b1221 75%);
+  background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--tier,#95ecde) var(--aura),#10142a),#0b1221 75%);
+  box-shadow:0 0 12px color-mix(in srgb,var(--tier,#95ecde) var(--aura),transparent);
   color:#edf6ff;
+}
+.site-guide .guide-tile[data-rarity="Uncommon"] { --aura:16%; --lift:-3px; --zoom:1.08 }
+.site-guide .guide-tile[data-rarity="Rare"] { --aura:20%; --lift:-4px; --zoom:1.1 }
+.site-guide .guide-tile[data-rarity="Epic"] { --aura:24%; --lift:-5px; --zoom:1.12 }
+.site-guide .guide-tile[data-rarity="Mythic"] {
+  --aura:29%; --lift:-6px; --zoom:1.15;
+  background:radial-gradient(ellipse at 50% 36%,#714829,#301f34 54%,#151427);
+  border-color:#eab362;
 }
 .guide-tile :is(canvas,i) { width:100%; max-width:78px; height:auto; aspect-ratio:1 }
 .guide-tile i { display:grid; place-items:center; font:26px system-ui; color:#7786a6 }
-.site-guide button.guide-tile:is(:hover,:focus-visible) { border-color:#73efdc; color:#73efdc }
+.site-guide button.guide-tile:is(:hover,:focus-visible,:active) {
+  z-index:1; border-color:var(--tier,#95ecde); color:var(--tier,#95ecde);
+  box-shadow:0 0 18px color-mix(in srgb,var(--tier,#95ecde) 36%,transparent),inset 0 0 15px color-mix(in srgb,var(--tier,#95ecde) 21%,transparent);
+}
+.site-guide .guide-tile:is(:hover,:focus-visible,:active) canvas {
+  filter:drop-shadow(0 0 5px var(--tier,#95ecde));
+}
 .guide-album .guide-help { font-size:13px; color:#b3c2db; margin-top:18px; line-height:1.6 }
 @media (prefers-reduced-motion:no-preference) {
-  body:not(.quiet) .guide-tile canvas { transition:transform .3s ease }
-  body:not(.quiet) .guide-tile:is(:hover,:focus-visible) canvas { transform:scale(1.12) rotate(-6deg) }
+  body:not(.quiet) button.guide-tile, body:not(.quiet) .guide-tile canvas {
+    transition:transform .32s ease,box-shadow .32s ease,filter .32s ease,border-color .32s ease;
+  }
+  body:not(.quiet) button.guide-tile:is(:hover,:focus-visible,:active) { transform:translateY(var(--lift)) }
+  body:not(.quiet) .guide-tile:is(:hover,:focus-visible,:active) canvas { transform:scale(var(--zoom)) }
+  body:not(.quiet) .guide-tile[data-rarity="Mythic"]:is(:hover,:focus-visible,:active)::after {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(115deg,transparent 41%,#ffedaf52 50%,transparent 59%) 100% 0 / 300% 100%;
+    animation:gold-sweep 1.4s ease-in-out;
+  }
 }
-
 .site-guide .guide-tile canvas { position:static; inset:auto; pointer-events:none }
 
 .site-guide .site-guide__header { position:relative }
