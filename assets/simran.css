@@ -78,3 +78,23 @@ html:has(.simran-reader[open]) { overflow: hidden }
   background: #070910;
 }
 .simran-reader iframe { display: block; border: 0; width: 100%; height: 100%; }
+
+/* Behind the artwork, leaving the icon's shape and hit area alone.
+   The unread star already owns its button's ::before layer. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.quiet) .top .ask-play:not([data-unseen]):not([aria-expanded="true"])::before,
+  body:not(.quiet) .site-guide .guide-atom::before {
+    content: "";
+    position: absolute;
+    inset: -18%;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent, #8ebfff), transparent 70%);
+    opacity: var(--simran-light, 0);
+    transition: opacity 220ms ease-out;
+  }
+  body:not(.quiet) .top .ask-play:not([data-unseen]):has(.ask-symbol:is([data-reaction],[data-rarity],.is-discovery))::before,
+  body:not(.quiet) .site-guide .guide-atom[data-reaction]::before {
+    opacity: 0;
+  }
+}

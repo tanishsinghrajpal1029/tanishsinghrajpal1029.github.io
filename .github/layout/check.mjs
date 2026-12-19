@@ -243,7 +243,45 @@ async function run(){
       await page.emulateMedia({reducedMotion:'reduce'})
       await checkHalo(false)
       await checkWave(page,'.top > [data-simran]',false)
+      await page.waitForFunction(()=>!document.querySelector('.ask-play').style.getPropertyValue('--simran-light'),null,{timeout:3000})
       await page.emulateMedia({reducedMotion:'no-preference'})
+      // Check actual painted halos and the shared, bounded audio signal.
+      async function iconLight(scope,selector){
+        const icon=scope.locator(selector)
+        await icon.waitFor({state:'visible',timeout:5000})
+        const seen=new Set()
+        const deadline=Date.now()+5000
+        while(Date.now()<deadline){
+          const sample=await icon.evaluate(el=>{
+            const doc=el.ownerDocument
+            const signal=node=>node.style.getPropertyValue('--simran-light')
+            return {opacity:Number(getComputedStyle(el,'::before').opacity),
+              value:signal(el), synced:signal(doc.querySelector('.guide-atom'))===signal(doc.querySelector('.ask-play'))}
+          })
+          if(!sample.synced || sample.opacity>.241) throw Error('Icon lights out of sync or too bright')
+          if(sample.opacity>0 && sample.value) seen.add(sample.value)
+          if(seen.size>=2) return
+          await new Promise(resolve=>setTimeout(resolve,100))
+        }
+        throw Error('No changing Simran glow on '+selector)
+      }
+      await iconLight(page,'.top .ask-play')
+      await page.locator('.top .ask').click()
+      await iconLight(page,'.site-guide .guide-atom')
+      const input=page.locator('.site-guide__form input')
+      await input.fill('Surprise me')
+      for(const state of ['listening','answered']){
+        if(state==='answered') await input.press('Enter')
+        await page.waitForFunction(s=>['.guide-mark','.nav-atom'].every(selector=>
+          document.querySelector(selector)?.dataset.state===s),state,{timeout:4000})
+      }
+      await page.locator('.guide-atom').click()
+      await page.waitForFunction(()=>{
+        const reaction=document.querySelector('.guide-atom').dataset.reaction
+        return reaction && reaction===document.querySelector('.ask-symbol').dataset.reaction
+      },null,{timeout:3000})
+      await page.locator('.site-guide__close').click()
+      console.log('Simran glow, listening, reply and tap reactions verified together')
       const reader = page.frameLocator('.simran-reader iframe')
       const audio = await page.locator('audio').elementHandle()
       await page.waitForFunction(el=>el.currentTime>0.1,audio)
@@ -282,6 +320,7 @@ async function run(){
       await page.locator('#posts h2 a[href*="Post14-"]').click()
       await reader.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
       await checkWave(reader,'.top > [data-simran]',true)
+      await iconLight(reader,'.top .ask-play')
       await page.waitForFunction(()=>document.querySelector('.simran-reader iframe')?.contentWindow.sceneHalo>.111,null,{timeout:7000})
       console.log('Story lighting verified')
       await reader.locator('a[href*="../Post9-"]').click()
@@ -301,8 +340,10 @@ async function run(){
       await page.setViewportSize({width:369,height:740})
       await page.locator('#menu').click()
       await checkWave(page,'#contents [data-simran]',true)
+      await iconLight(page,'.top .ask-play')
       await page.locator('#contents [data-simran="playing"]').click()
       await page.locator('#contents [data-simran="paused"]').waitFor({timeout:5000})
+      await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.ask-play'),'::before').opacity)===0,null,{timeout:3000})
       if(await page.locator('#contents .simran-wave').isVisible()) throw Error('Wave visible while paused')
       await page.locator('.monogram').click()
       await checkHalo(false)

@@ -17,6 +17,14 @@ let levels, loadingLevels, waveTimer
 function sendLevels(detail) {
   const target = reader ? reader.contentWindow : window
   if (!target) return
+  // Let the vocal range lead both small halos. Keep the existing SVG
+  // animations and the Star Collection's rarity colors independent.
+  const doc = reader ? reader.contentDocument : document
+  const light = detail ? (detail[0]+2*detail[1]+3*detail[2]+2*detail[3]+detail[4])/(9*255) : 0
+  for (const icon of doc?.querySelectorAll('.top .ask-play, .site-guide .guide-atom') || []) {
+    if (light) icon.style.setProperty('--simran-light', (light*.24).toFixed(3))
+    else icon.style.removeProperty('--simran-light')
+  }
   const prism = !reader && document.body.classList.contains('landing')
   target.dispatchEvent(new CustomEvent(prism ? 'simranlevels' : 'scenelevels', {detail}))
 }
@@ -143,7 +151,7 @@ function openStory(url) {
     target.target = '_top'
     const style = doc.createElement('link')
     style.rel = 'stylesheet'
-    style.href = new URL('./simran.css?v=4', import.meta.url).href
+    style.href = new URL('./simran.css?v=5', import.meta.url).href
     doc.head.append(target, style)
     for (const button of buttons) {
       const copy = doc.importNode(button, true)
