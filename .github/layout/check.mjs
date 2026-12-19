@@ -178,6 +178,14 @@ async function run(){
       await page.addInitScript(()=>{
         const context=CanvasRenderingContext2D.prototype
         const clear=context.clearRect, fill=context.fillRect
+        const radial=context.createRadialGradient
+        context.createRadialGradient=function(...args){
+          if(this.canvas.classList.contains('spectrum-flight')){
+            const {clientWidth:w,clientHeight:h}=this.canvas
+            this.canvas.paintRatio=args[5]/Math.min(w*.36,h*.34,260)
+          }
+          return radial.apply(this,args)
+        }
         let prism,scene
         context.clearRect=function(...args){
           if(this.canvas.matches('.optics canvas')) prism=this
@@ -387,6 +395,42 @@ async function run(){
       await player.click()
       await dark()
       console.log('Recording-driven card glow, locked cards, rarity differences, hover, reduced motion and pause verified')
+
+      // Check the canvas rather than a CSS flag. Nothing here names a scene.
+      const flight=page.locator('canvas.spectrum-flight')
+      const checkLight=active=>page.waitForFunction(active=>{
+        const ratio=document.querySelector('canvas.spectrum-flight')?.paintRatio
+        return active ? ratio>1.451 && ratio<=1.4951 : Math.abs(ratio-1.45)<.0005
+      },active,{timeout:4500})
+      await player.click()
+      await page.locator('.top > [data-simran="playing"]').waitFor()
+      for(let i=0;i<6;i++){
+        if(i)await sparkle.press('ArrowDown')
+        await cards.nth(i).click()
+        await checkLight(true)
+        await page.keyboard.press('Escape')
+        await flight.waitFor({state:'detached',timeout:2000})
+      }
+      // Start with a fresh collection in this throwaway browser.
+      await page.evaluate(()=>localStorage.removeItem('spectrum.scenes.v1'))
+      await page.reload()
+      await player.click()
+      await page.locator('.top > [data-simran="playing"]').waitFor()
+      await sparkle.click({clickCount:5})
+      await checkLight(true)
+      await page.waitForFunction(()=>Number(localStorage.getItem('spectrum.scenes.v1'))>0,null,{timeout:3000})
+      await player.click()
+      await checkLight(false)
+      await page.keyboard.press('Escape')
+      await sparkle.press('ArrowDown')
+      await cards.first().waitFor({state:'visible'})
+      if(await cards.count()!==5 || await page.locator('button.guide-tile').count()!==1)
+        throw Error('Unexpected discovery in a new collection')
+      await page.emulateMedia({reducedMotion:'reduce'})
+      await player.click()
+      await page.locator('button.guide-tile').click()
+      await page.waitForFunction(()=>Math.abs(document.querySelector('canvas.spectrum-flight')?.paintRatio-26*1.45/260)<.0001,null,{timeout:3000})
+      console.log('Discovery, replay lighting, audio pause, collection privacy and reduced motion verified')
       return result
     } finally {await browser.close()}
   }
