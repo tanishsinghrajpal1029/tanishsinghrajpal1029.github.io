@@ -552,3 +552,9 @@ body > canvas.spectrum-flight {
   from { transform:scale(.55); opacity:0 }
   to { transform:scale(1.08); opacity:1 }
 }
+
+/* The star's halo follows the same eased progress as the standalone collection. */
+.top .ask-play[aria-expanded] .ask-symbol svg {
+  filter:drop-shadow(0 0 2px rgb(255 222 127 / var(--starlight,0)))
+         drop-shadow(0 0 6px rgb(255 170 56 / calc(.85 * var(--starlight,0))));
+}

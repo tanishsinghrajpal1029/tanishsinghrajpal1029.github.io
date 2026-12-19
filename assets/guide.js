@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=orbit25');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=star26');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -726,6 +726,7 @@
   function settleAlbum(){
     albumMotion?.cancel()
     albumMotion=null
+    syncIcon()
     if(!albumOpen){
       album.hidden=true
       if(album.parentNode===guide)panel.append(album)
@@ -734,6 +735,7 @@
   function moveAlbum(){
     albumMotion=surfaceMotion(album,navPlay,albumOpen,albumMotion)
     if(!albumMotion)return settleAlbum()
+    syncIcon()
     albumMotion.onfinish=event=>{
       if(event.target===albumMotion&&albumMotion.playState==='finished')settleAlbum()
     }
@@ -745,7 +747,7 @@
     album.inert=true
     const standalone=album.parentNode===guide
     if(standalone){
-      navPlay?.setAttribute('aria-expanded','false')
+      updatePlayLabel(false)
       moveAlbum()
     }else{
       for(const child of panel.children)if(child!==album)child.inert=false
@@ -842,7 +844,7 @@
     }else{
       // Keep the collection outside the hidden, inert conversation.
       if(album.parentNode!==guide)guide.append(album)
-      navPlay?.setAttribute('aria-expanded','true')
+      updatePlayLabel(false)
     }
     album.hidden=false
     album.inert=false
@@ -1935,6 +1937,13 @@
   let navPlay
   function updatePlayLabel(open){
     if(!navPlay)return
+    if(!open&&albumOpen&&album.parentNode===guide){
+      navPlay.title='Close Star Collection'
+      navPlay.setAttribute('aria-label',navPlay.title)
+      navPlay.setAttribute('aria-expanded','true')
+      navPlay.removeAttribute('aria-description')
+      return
+    }
     const label=open?'Play with the navigation atom':'Play with the sparkle'
     navPlay.title=open?label:'Tap for a surprise. Hold for Star Collection.'
     navPlay.setAttribute('aria-label',label)
@@ -1972,7 +1981,7 @@
     function beginHold(id,x,y){
       cancelHold()
       skipClick=false
-      if(panelOpen)return
+      if(panelOpen||albumOpen)return
       navPlay.classList.add('is-holding')
       press={id,x,y,timer:setTimeout(()=>{
         cancelHold()
@@ -2015,10 +2024,14 @@
     addEventListener('blur',cancelHold)
     navPlay.addEventListener('click',()=>{
       if(skipClick){skipClick=false;return}
+      if(!panelOpen&&albumOpen)return hideAlbum(true)
       hideAlbum()
       playAtom()
     })
     navPlay.innerHTML=`<span class="ask-symbol" aria-hidden="true"><span>✧</span><svg width="20" height="20" viewBox="-10 -10 20 20" fill="none" stroke-width="1.25" stroke-linejoin="round">
+      <defs><radialGradient id="spectrum-gold" cx="43%" cy="38%" r="62%">
+        <stop stop-color="#fffef4"/><stop offset=".48" stop-color="#ffe68a"/><stop offset="1" stop-color="#ffab42"/>
+      </radialGradient></defs>
       <g class="nav-atom">
         <path stroke="currentColor"/><path stroke="#c6a0ff"/><path stroke="#6beace"/>
         <circle class="atom-core" fill="white" r="0"/>
@@ -2044,7 +2057,14 @@
       electrons.append(copy)
       return copy.firstChild
     })
-    return p=>{
+    // Match ten samples on each curved edge to four per edge of the gold star.
+    const starPoints=Array.from({length:40},(_,i)=>{
+      const j=Math.floor(i/4),f=i%4/4
+      const r=j%2?4.2:9,s=j%2?9:4.2
+      const a=j*Math.PI/5,b=(j+1)*Math.PI/5
+      return [(1-f)*r*Math.sin(a)+f*s*Math.sin(b),-(1-f)*r*Math.cos(a)-f*s*Math.cos(b)]
+    })
+    return (p,star=0)=>{
       // Interpolate four concave sparkle edges into a single ellipse, then fan it out.
       const x=6.5+2.5*p,y=6.5-2.8*p
       const a=1.8+(x-1.8)*p,b=1+(.5523*y-1)*p
@@ -2055,7 +2075,27 @@
         path.setAttribute('transform','rotate('+[0,60,-60][i]*p+')')
         if(i)path.setAttribute('opacity',p)
       })
-      paths[0].style.stroke='color-mix(in srgb, #8ebfff '+p*100+'%, currentColor)'
+      const face=paths[0]
+      if(star>0){
+        // Use the current curve even when the atom is already forming.
+        const points=starPoints.map(([sx,sy],i)=>{
+          const edge=Math.floor(i/10)
+          const t=edge%2?1-i%10/10:i%10/10,u=1-t
+          const px=(edge<2?1:-1)*(3*u*u*t*a+3*u*t*t*c+t*t*t*x)
+          const py=(edge===0||edge===3?-1:1)*(u*u*u*y+3*u*u*t*d+3*u*t*t*b)
+          return (px+(sx-px)*star)+' '+(py+(sy-py)*star)
+        })
+        face.setAttribute('d','M'+points.join('L')+'Z')
+        face.setAttribute('fill','url(#spectrum-gold)')
+        face.setAttribute('fill-opacity',star)
+        face.style.stroke='color-mix(in srgb, #fff2b0 '+star*100+'%, currentColor)'
+        navSymbol.style.setProperty('--starlight',String(star))
+      }else{
+        face.removeAttribute('fill')
+        face.removeAttribute('fill-opacity')
+        face.style.stroke='color-mix(in srgb, #8ebfff '+p*100+'%, currentColor)'
+        navSymbol.style.removeProperty('--starlight')
+      }
       core.setAttribute('r',1.52*p)
       electrons.setAttribute('opacity',Math.max(0,3*p-2))
     }
@@ -2063,18 +2103,18 @@
   const drawAskIcon=makeAskIcon(askButton)
   drawAskIcon(0)
   let iconFrame=0
-  function followPanel(){
-    // Use the panel's eased progress so reversals never restart the icon.
-    const progress=panelMotion?.effect?.getComputedTiming().progress
-    if(progress==null)return
-    drawAskIcon(progress)
-    iconFrame=requestAnimationFrame(followPanel)
+  function syncIcon(){
+    // Sample both eased timelines so a quick switch to Ask has a single writer.
+    cancelAnimationFrame(iconFrame)
+    const chat=panelMotion?.effect?.getComputedTiming().progress??Number(panelOpen)
+    const collection=albumMotion?.effect?.getComputedTiming().progress??Number(albumOpen&&album.parentNode===guide)
+    drawAskIcon(chat,collection*(1-chat))
+    if(panelMotion||albumMotion)iconFrame=requestAnimationFrame(syncIcon)
   }
   function settlePanel(){
-    cancelAnimationFrame(iconFrame)
-    drawAskIcon(panelOpen?1:0)
     panelMotion?.cancel()
     panelMotion=null
+    syncIcon()
     if(panelOpen)return
     panel.hidden=true
     if(album.parentNode===panel)hideAlbum()
@@ -2117,8 +2157,7 @@
     panelMotion.onfinish=event=>{
       if(event.target===panelMotion&&panelMotion.playState==='finished')settlePanel()
     }
-    cancelAnimationFrame(iconFrame)
-    followPanel()
+    syncIcon()
   }
   reducedMotion.addEventListener?.('change',()=>{
     if(!reducedMotion.matches)return
