@@ -595,6 +595,7 @@
       .brand span, .rail-foot { display: none; }
 
       .menu-button {
+        flex: none;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -642,6 +643,8 @@
     }
 
     @media (max-width: 420px) {
+      .rail-top { gap: 6px; }
+      .rail { padding-inline: 10px; }
       .contact-item { grid-template-columns: minmax(0, 1fr); gap: 6px; }
       .contact-icon { display: none; }
       .copy-email { justify-self: start; }

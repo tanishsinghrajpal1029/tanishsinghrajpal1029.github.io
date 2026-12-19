@@ -212,6 +212,7 @@ body:not(.landing) .wrap .contact-item a{overflow-wrap:anywhere;min-width:0}
 .scene-tip{min-height:2em}
 @media(max-width:670px){
  .scene-art{width:min(98vw,510px);left:50%;transform:translateX(-50%);margin:0}
+ .article-main .scene-art{width:min(100%,510px);left:auto;transform:none;margin-inline:auto}
  .scene-tools{font-size:11px}
 }
 

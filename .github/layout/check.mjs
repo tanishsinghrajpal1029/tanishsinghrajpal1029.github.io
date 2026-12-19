@@ -90,7 +90,7 @@ async function scan({pages,widths}){
       count++
       if(doc.documentElement.scrollWidth>width+1) issue('horizontal overflow')
       let right=0
-      for(const n of doc.querySelectorAll('.top>.monogram,.top>nav>*')){
+      for(const n of doc.querySelectorAll('.top>.monogram,.top>[data-simran],.top>nav>*')){
         const b=n.getBoundingClientRect()
         if(!b.width)continue
         if(b.left<right-1||b.right>width||b.height>55)issue('navigation '+n.textContent.trim().slice(0,15))
@@ -172,7 +172,17 @@ async function run(){
       const page=await browser.newPage({reducedMotion:'reduce'})
       await page.route('**/*',route=>route.request().url().startsWith(origin+'/') ? route.continue() : route.abort())
       await page.goto(url)
-      return await page.evaluate(scan,input)
+      const result=await page.evaluate(scan,input)
+      await page.goto(origin+'/?test=1')
+      if(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('.mp3'))))
+        throw Error('Audio loaded before opt-in')
+      await page.locator('.top > [data-simran]').click()
+      await page.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
+      await page.locator('#menu').click()
+      await page.locator('#contents [data-simran="playing"]').click()
+      await page.locator('#contents [data-simran="paused"]').waitFor({timeout:5000})
+      console.log('Simran stays unloaded until Play and pauses from Menu')
+      return result
     } finally {await browser.close()}
   }
   if(!['firefox','safari'].includes(engine)) throw Error('Unknown browser '+engine)
