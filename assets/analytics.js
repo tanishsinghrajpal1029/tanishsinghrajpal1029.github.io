@@ -42,11 +42,16 @@
     const hash = location.hash.slice(1);
     const page = post ? post[1] : location.pathname.startsWith('/Posts/') ? 'posts' :
       location.pathname === '/contact.html' ? 'contact' : allowed.has(hash) ? hash : 'home';
-    let entry = true, from = '';
+    let entry = true, from = '', visit;
     try {
       if (localStorage.getItem('tsr.excludeAnalytics') === '1') return;
       const now = Date.now();
       entry = now - Number(sessionStorage.getItem('tsr.lastView') || 0) >= 1800000;
+      visit = entry ? null : sessionStorage.getItem('tsr.tabVisit');
+      if (!visit) {
+        visit = crypto.randomUUID();
+        sessionStorage.setItem('tsr.tabVisit', visit);
+      }
       sessionStorage.setItem('tsr.lastView', String(now));
     } catch { /* Without storage each load stands alone. */ }
     if (entry && document.referrer) {
@@ -57,7 +62,7 @@
     }
     fetch('https://spectrum-observatory.tanishsinghrajpal.workers.dev/view', {
       method:'POST', mode:'no-cors', credentials:'omit', referrerPolicy:'strict-origin',
-      keepalive:true, body:JSON.stringify({page, entry, from})
+      keepalive:true, body:JSON.stringify({page, entry, from, visit})
     }).catch(()=>{});
   }
   count();
