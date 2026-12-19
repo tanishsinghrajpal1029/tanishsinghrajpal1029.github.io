@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=shuffle2');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom1');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -17,7 +17,8 @@
       <div class="site-guide__header">
         <svg class="guide-mark" viewBox="-24 -24 48 48" aria-hidden="true">
           <g fill="none" stroke-width="1.4"><ellipse rx="20" ry="8" stroke="#8ebfff"/><ellipse rx="20" ry="8" transform="rotate(60)" stroke="#c6a0ff"/><ellipse rx="20" ry="8" transform="rotate(-60)" stroke="#6beace"/></g>
-          <circle r="3.2" fill="white"/>
+          <circle class="atom-wave" r="5" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0"/>
+          <circle class="atom-core" r="3.2" fill="white"/>
         </svg>
         <div class="site-guide__identity"><strong>Ask Spectrum</strong><span>Explore Tanish’s work and writing</span></div>
         <button class="site-guide__close" type="button" aria-label="Close site guide"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5L15 15M5 15L15 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -28,7 +29,7 @@
         <button class="guide-shuffle" type="button" hidden aria-label="Shuffle suggested questions" title="Shuffle suggested questions" aria-controls="spectrum-questions">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 6h2c4 0 5 12 12 12h4m-3-3 3 3-3 3M3 18h2c2 0 3.3-1.6 4.5-3.6M14 8c1-1.4 2-2 3.5-2H21m-3-3 3 3-3 3"/>
-          </svg>
+          </svg><span>Shuffle</span>
         </button>
       </div>
       <form class="site-guide__form">
@@ -304,12 +305,42 @@
     }
     energy*=.94
   }
+  // Use the existing orbit clock so changes of speed never jump the electrons.
+  let atomPhase=0,atomTime=null,atomSpeed=1,answerTime=0
+  function atomState(state){
+    mark.dataset.state=state
+    if(state==='answered')answerTime=performance.now()
+    if(state==='idle')atomSpeed=1
+  }
+  async function respondWithAtom(raw,starter){
+    const version=epoch
+    atomState('thinking')
+    try{
+      await respond(raw,starter)
+      if(version===epoch)atomState(panel.hidden?'idle':'answered')
+    }catch(error){
+      if(version===epoch)atomState('idle')
+      throw error
+    }
+  }
+  function advanceAtom(now,still){
+    const dt=atomTime===null?0:Math.min(64,Math.max(0,now-atomTime))
+    atomTime=now
+    const elapsed=now-answerTime
+    if(mark.dataset.state==='answered'&&elapsed>=850)atomState('idle')
+    if(still)return
+    const speed=mark.dataset.state==='thinking'?4.5:
+      mark.dataset.state==='answered'?1+5*Math.exp(-elapsed/230):1
+    atomSpeed+=(speed-atomSpeed)*(1-Math.exp(-dt/95))
+    atomPhase+=dt*.0016*atomSpeed
+  }
   function orbitFrame(now){
     if(panel.hidden||!section)return
     const still=document.body.classList.contains('quiet')||matchMedia('(prefers-reduced-motion: reduce)').matches
     if(wave&&wave.canvas.isConnected)drawWave(still?0:now*.0014)
+    advanceAtom(now,still)
     satellites.forEach((group,i)=>{
-      const a=(still?0:now*.0016)*(1+i*.28)+i*2.1
+      const a=atomPhase*(1+i*.28)+i*2.1
       group.firstChild.setAttribute('cx',20*Math.cos(a))
       group.firstChild.setAttribute('cy',8*Math.sin(a))
     })
@@ -318,6 +349,7 @@
   let orbitId=0
   function animateMark(){
     cancelAnimationFrame(orbitId)
+    atomTime=null
     if(section&&!panel.hidden)orbitFrame(performance.now())
   }
   function suggest(label,action){
@@ -361,6 +393,7 @@
   }
   reset.onclick=()=>{
     epoch++
+    atomState('idle')
     thread=blankThread()
     try{sessionStorage.removeItem(threadKey)}catch{}
     messages.replaceChildren()
@@ -1087,6 +1120,7 @@
       return
     }
     epoch++
+    atomState('idle')
     section=next
     input.value=''
     if(next){
@@ -1148,7 +1182,7 @@
       wave=null
     }
     if(section){
-      runInThread(()=>respond(raw,starter))
+      runInThread(()=>respondWithAtom(raw,starter))
       return
     }
     message(raw, 'user');

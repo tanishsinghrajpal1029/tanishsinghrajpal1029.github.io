@@ -118,15 +118,20 @@
 .guide-suggestions .site-guide__prompts { min-width: 0; flex: 1; }
 .guide-suggestions:has(.guide-shuffle:not([hidden])) .site-guide__prompts { padding-right: 6px; }
 .site-guide .guide-shuffle {
-  position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px;
-  padding: 0; margin: 0 14px 10px 0; border-radius: 50%;
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; flex: none; height: 36px;
+  padding: 0 10px; margin: 0 14px 10px 0; border-radius: 18px;
   color: var(--accent, var(--guide-accent)); border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
   background: color-mix(in srgb, currentColor 7%, transparent);
 }
 .site-guide .guide-shuffle:is(:hover,:focus-visible) {
   border-color: currentColor; background: color-mix(in srgb, currentColor 16%, transparent);
 }
-@media (pointer: coarse) { .site-guide .guide-shuffle { width: 44px; height: 44px; } }
+.site-guide .guide-shuffle span { font-size: 12px; font-weight: 600; }
+@media (pointer: coarse) { .site-guide .guide-shuffle { height: 44px; border-radius: 22px; } }
+@media (max-width: 420px) {
+  .site-guide .guide-shuffle { flex-direction: column; gap: 1px; height: 50px; padding: 0 7px; border-radius: 14px; }
+  .site-guide .guide-shuffle span { font-size: 10px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   body:not(.quiet) .guide-shuffle svg { transition: transform .16s ease-out; }
   body:not(.quiet) .guide-shuffle:active svg { transform: scale(.82) rotate(-12deg); }
@@ -150,10 +155,44 @@
   }
   @keyframes spectrum-pulse {
     from { opacity: .8; transform: scale(1); }
-    to { opacity: 0; transform: scale(1.38); }
+    to { opacity: 0; transform: scale(1.18,1.32); }
   }
   @keyframes spectrum-question {
     from { opacity: 0; transform: translate(10px,4px) scale(.98); }
     to { opacity: 1; transform: none; }
+  }
+}
+
+/* Ask Spectrum reserves space for the atom even on compact screens. */
+body:not(.landing) .site-guide .site-guide__header .guide-mark {
+  display: block; overflow: visible; color: var(--accent, #8ebfff);
+}
+@media (max-width: 390px) {
+  body:not(.landing) .site-guide #site-guide-panel .site-guide__header {
+    grid-template-columns: 28px minmax(0,1fr) auto 34px;
+  }
+  body:not(.landing) .site-guide .site-guide__header .guide-mark { width: 28px; }
+  .site-guide .site-guide__header .site-guide__identity strong { font-size: 14px; }
+  .site-guide .site-guide__header .site-guide__identity span { font-size: 11px; }
+}
+.guide-mark > circle { transform-box: view-box; transform-origin: center; }
+.guide-mark[data-state="thinking"] .atom-core { fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.quiet) .guide-mark[data-state="thinking"] { animation: spectrum-orbit 1.25s ease-in-out infinite alternate; }
+  body:not(.quiet) .guide-mark[data-state="thinking"] .atom-core { animation: spectrum-breathe 950ms ease-in-out infinite alternate; }
+  body:not(.quiet) .guide-mark[data-state="answered"] { animation: spectrum-answer 740ms ease-out; }
+  body:not(.quiet) .guide-mark[data-state="answered"] .atom-wave { animation: spectrum-ring 760ms ease-out; }
+  @keyframes spectrum-orbit { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+  @keyframes spectrum-breathe { from { transform: scale(.85); } to { transform: scale(1.65); } }
+  @keyframes spectrum-answer {
+    0% { transform: scale(1); }
+    16% { transform: scale(.84); }
+    45% { transform: scale(1.16); filter: drop-shadow(0 0 6px currentColor); }
+    100% { transform: scale(1); }
+  }
+  @keyframes spectrum-ring {
+    0%, 15% { opacity: 0; transform: scale(.7); }
+    25% { opacity: .95; }
+    100% { opacity: 0; transform: scale(5.8); }
   }
 }
