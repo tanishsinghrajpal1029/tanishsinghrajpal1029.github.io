@@ -411,7 +411,8 @@ async function run(){
       }
       const desktop='.top > [data-simran]'
       await checkMorph(page,desktop)
-      await page.locator('#posts h2 a[href*="Post14-"]').click()
+      // The first visit above uses a pointer. Reopen from Writing by keyboard.
+      await page.locator('#posts h2 a[href*="Post14-"]').press('Enter')
       await checkMorph(reader,desktop)
       await page.setViewportSize({width:369,height:740})
       await checkMorph(reader,'.simran-mobile')
