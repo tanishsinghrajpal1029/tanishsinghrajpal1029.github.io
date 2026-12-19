@@ -61,8 +61,10 @@ const original=document.createElement('a')
 original.target='_blank'
 original.rel='noopener'
 original.textContent='Open full resolution ↗'
-zoom.append(original)
-zoom.onclick=e=>{if(e.target!==original)zoom.close()}
+const pdf=original.cloneNode()
+pdf.textContent='Open original PDF ↗'
+zoom.append(original,pdf)
+zoom.onclick=e=>{if(!e.target.closest('a'))zoom.close()}
 function showImage(img,certificate=false){
  const full=q('img',zoom);full.src=img.src;full.alt=img.alt
  q('p',zoom).textContent=img.alt
@@ -70,6 +72,9 @@ function showImage(img,certificate=false){
  q('button',zoom).setAttribute('aria-label',certificate?'Close certificate':'Close photograph')
  original.hidden=!certificate
  original.href=img.src
+ const source=certificate&&img.closest('a[href$=".pdf"]')
+ pdf.hidden=!source
+ if(source)pdf.href=source.href
  zoom.showModal()
 }
 all('.certificate-preview a').forEach(link=>{

@@ -274,3 +274,18 @@ body.page .site-guide__message--bot>.site-guide__result{font-size:12px;line-heig
  body:not(.quiet) .certificate-preview img { transition:transform .22s ease,box-shadow .22s ease }
  body:not(.quiet) .certificate-preview a:is(:hover,:focus-visible) img { transform:translateY(-3px) }
 }
+
+.lightbox a + a { margin-left:18px }
+#recognition .credential-badge img { width:64px; height:auto }
+#recognition .certificate-preview img { max-width:100%; max-height:none }
+.certificate-trio {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px;
+  grid-column:1/-1; width:100%; text-align:left;
+}
+#recognition .row:has(.certificate-trio) { row-gap:10px }
+@media (max-width:900px),(max-height:690px) {
+  #recognition .credential-card { display:flex; flex-direction:column; gap:14px }
+}
+@media (max-width:600px) {
+  .certificate-trio { grid-template-columns:1fr; max-width:300px; gap:8px }
+}
