@@ -559,8 +559,9 @@ body > canvas.spectrum-flight {
          drop-shadow(0 0 6px rgb(255 170 56 / calc(.85 * var(--starlight,0))));
 }
 
-/* Only discovered cards supply a tier. Unfound slots keep the original gold. */
-.top .ask-play[aria-expanded="true"] .ask-symbol[data-rarity] svg {
+/* Card previews and new discoveries share the same palette and motion. */
+.top .ask-play[aria-expanded="true"] .ask-symbol[data-rarity] svg,
+.top .ask-play .ask-symbol.is-discovery[data-rarity] svg {
   filter:drop-shadow(0 0 2px var(--tier)) drop-shadow(0 0 6px var(--tier));
 }
 .top .ask-symbol[data-rarity] stop:nth-child(2) { stop-color:var(--tier) }
@@ -603,4 +604,26 @@ body > canvas.spectrum-flight {
   from { transform:rotate(0deg) scale(.8); opacity:.35 }
   50% { transform:rotate(180deg) scale(1.1); opacity:1 }
   to { transform:rotate(360deg) scale(.8); opacity:.35 }
+}
+
+/* Keep the sparkle visible above the miniature while the discovery is announced. */
+.top .ask-symbol.is-discovery svg { opacity:1 }
+.top .ask-symbol.is-discovery canvas { opacity:0 }
+.top .ask-symbol.is-discovery .nav-atom { color:var(--tier) }
+.top .ask[aria-expanded="false"] + .ask-play .is-discovery .nav-atom > path:first-child {
+  fill:var(--tier); fill-opacity:.75;
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) .ask-symbol.is-discovery[data-rarity] .nav-atom {
+    animation-duration:1.5s; animation-iteration-count:1;
+  }
+  body:not(.quiet) .ask-symbol.is-discovery::before {
+    content:""; position:absolute; left:50%; top:50%; width:22px; height:22px;
+    border-radius:50%; border:1px solid var(--tier); box-shadow:0 0 6px var(--tier);
+    animation:discovery-ripple 1s ease-out both;
+  }
+}
+@keyframes discovery-ripple {
+  from { transform:translate(-50%,-50%) scale(.55); opacity:.9 }
+  to { transform:translate(-50%,-50%) scale(1.9); opacity:0 }
 }

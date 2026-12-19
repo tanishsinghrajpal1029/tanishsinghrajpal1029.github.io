@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=tiers27');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=find28');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -649,6 +649,7 @@
   }
   atomButton.addEventListener('click',playAtom)
   function playAtom(){
+    clearDiscoveryGlow()
     countTap(performance.now())
     if(!panelOpen&&flight&&streak===0)animateMark()
     clearTap()
@@ -670,8 +671,23 @@
   const discovery=guide.querySelector('.guide-discovery')
   const discoveryHeader=discovery.parentNode
   guide.append(discovery)
-  let noticeTimer
+  let noticeTimer,glowTimer
+  function clearDiscoveryGlow(){
+    clearTimeout(glowTimer)
+    if(!navSymbol?.classList.contains('is-discovery'))return
+    navSymbol.classList.remove('is-discovery')
+    delete navSymbol.dataset.rarity
+  }
+  function celebrateDiscovery(rarity){
+    if(!navSymbol)return
+    // Let the discovery take over from the fifth tap, then reveal the miniature.
+    clearTap()
+    navSymbol.dataset.rarity=rarity
+    navSymbol.classList.add('is-discovery')
+    glowTimer=setTimeout(clearDiscoveryGlow,1600)
+  }
   function clearNotice(){
+    clearDiscoveryGlow()
     clearTimeout(noticeTimer)
     discovery.replaceChildren()
   }
@@ -688,6 +704,7 @@
     const title=notice.querySelector('strong')
     title.textContent=name
     if(rarity){
+      celebrateDiscovery(rarity)
       notice.dataset.rarity=rarity
       const badge=document.createElement('em')
       badge.textContent=rarity
