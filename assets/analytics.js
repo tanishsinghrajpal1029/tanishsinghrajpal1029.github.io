@@ -60,11 +60,52 @@
         if (!['tanishsinghrajpal.com','www.tanishsinghrajpal.com'].includes(ref.hostname)) from = ref.origin;
       } catch { /* No usable referral. */ }
     }
+    current = {page,visit};
+    send({page, entry, from, visit});
+    resume();
+  }
+  function send(payload) {
     fetch('https://spectrum-observatory.tanishsinghrajpal.workers.dev/view', {
       method:'POST', mode:'no-cors', credentials:'omit', referrerPolicy:'strict-origin',
-      keepalive:true, body:JSON.stringify({page, entry, from, visit})
+      keepalive:true, body:JSON.stringify(payload)
     }).catch(()=>{});
   }
+  let current, started=null, timer, lastActivity=Date.now();
+  function pause(){
+    clearTimeout(timer);
+    if(started===null)return;
+    const ms=Math.round(performance.now()-started);
+    started=null;
+    if(ms<1||ms>65000)return;
+    try {
+      if(localStorage.getItem('tsr.excludeAnalytics')==='1')return;
+      if(current.visit && current.visit!==sessionStorage.getItem('tsr.tabVisit'))return;
+      sessionStorage.setItem('tsr.lastView',String(Date.now()));
+    }catch{}
+    send({...current,entry:false,from:'',ms});
+  }
+  function resume(){
+    if(started!==null||document.visibilityState!=='visible'||!document.hasFocus())return;
+    const left=1800000-(Date.now()-lastActivity);
+    if(left<=0)return;
+    started=performance.now();
+    timer=setTimeout(()=>{pause();resume()},Math.min(60000,left));
+  }
+  function activity(){
+    lastActivity=Date.now();
+    if(started===null){
+      try{
+        if(Date.now()-Number(sessionStorage.getItem('tsr.lastView')||0)>=1800000){count();return}
+      }catch{}
+      resume();
+    }
+  }
+  addEventListener('blur',pause);
+  addEventListener('pagehide',pause);
+  addEventListener('focus',activity);
+  addEventListener('pageshow',resume);
+  for(const name of ['pointerdown','keydown','scroll'])addEventListener(name,activity,{passive:true});
+  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
   count();
-  if (['/', '/index.html'].includes(location.pathname)) addEventListener('hashchange', count);
+  if (['/', '/index.html'].includes(location.pathname)) addEventListener('hashchange', ()=>{pause();lastActivity=Date.now();count()});
 })();
