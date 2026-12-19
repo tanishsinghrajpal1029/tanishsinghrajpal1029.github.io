@@ -614,7 +614,7 @@ async function run(){
     // Headless Linux has no speakers. Route Firefox's Web Audio graph
     // to its test output device and measure samples before the destination.
     builder.setFirefoxOptions(new firefox.Options().addArguments('-headless')
-      .setPreference('media.cubeb_force_mock_context', true))
+      .setPreference('media.cubeb.force_mock_context', true))
   }
   const driver=await builder.build()
   try {
