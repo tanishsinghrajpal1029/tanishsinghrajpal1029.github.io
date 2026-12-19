@@ -1,5 +1,6 @@
 // The track is mastered quietly so playback also starts softly on mobile Safari.
-const track = new Audio()
+let track = new Audio()
+track.loop = true // Native fallback if a second stream cannot start.
 track.preload = 'none'
 track.hidden = true
 document.body.append(track)
@@ -122,7 +123,13 @@ function syncWave() {
     // Read the audio ramp directly, including when a tap reverses it.
     // Keep the recording samples intact for subsequent plays.
     const volume = gain?.value ?? 1
-    const sample = levels.subarray(offset, offset+5)
+    let sample = levels.subarray(offset, offset+5)
+    if (tail) {
+      // Equal-power gains squared give complementary weights for the glow.
+      const old = Math.min(levels.length-5, 5*Math.floor(tail.currentTime*10))
+      const weight = channels.get(tail).value ** 2
+      sample = Float32Array.from(sample, (v,i) => v + weight*(levels[old+i]-v))
+    }
     const bands = volume === 1 ? sample : Float32Array.from(sample, value => value*volume)
     sendLevels(bands, volume)
     for (const wave of doc.querySelectorAll('.simran-wave')) {
@@ -141,7 +148,7 @@ function watchMotion(doc) {
 watchMotion(document)
 document.addEventListener('visibilitychange', syncWave)
 reducedMotion.addEventListener('change', syncWave)
-track.addEventListener('seeked', syncWave)
+
 
 function update(next) {
   state = next
@@ -174,7 +181,8 @@ function enableGain() {
       const node = ctx.createGain()
       node.gain.value = 0
       node.connect(ctx.destination)
-      ctx.createMediaElementSource(track).connect(node)
+      connectStream(ctx, node, track, 1)
+      master = node
       context = ctx
       gain = node.gain
     } catch {
@@ -205,6 +213,7 @@ function ramp(target, seconds) {
 }
 
 function resetPlayback(next = 'paused') {
+  finishMix()
   requested = false
   clearTimeout(pauseTimer)
   pauseTimer = null
@@ -220,15 +229,93 @@ function playing() {
   update('playing')
 }
 
-track.addEventListener('playing', playing)
-track.addEventListener('waiting', () => {
-  if (requested && !track.paused) update('loading')
-})
-track.addEventListener('pause', () => {
-  if (track.paused && state !== 'error') resetPlayback()
-})
-track.addEventListener('ended', () => resetPlayback())
-track.addEventListener('error', () => resetPlayback('error'))
+// The master handles user fades. Two reusable inputs overlap the music
+// before its quiet outro, without decoding an hour of audio into memory.
+const channels = new WeakMap()
+let master, spare, pending, tail, mixEnd, nativeOnly = false
+const overlap = 4
+const rise = Float32Array.from({length:65}, (_,i)=>Math.sin(Math.PI*i/128))
+const fall = rise.slice().reverse()
+function connectStream(ctx, output, media, level) {
+  const input = ctx.createGain()
+  input.gain.value = level
+  input.connect(output)
+  ctx.createMediaElementSource(media).connect(input)
+  channels.set(media, input.gain)
+}
+function finishMix() {
+  if (pending) {
+    pending.pause()
+    pending = null
+  }
+  if (!tail) return
+  for (const media of [tail, track]) {
+    const level = channels.get(media)
+    level.cancelScheduledValues(0)
+    level.setValueAtTime(media === track ? 1 : 0, context.currentTime)
+  }
+  tail.pause()
+  tail.remove()
+  tail = null
+}
+async function loopStep() {
+  if (tail && context.currentTime >= mixEnd) finishMix()
+  if (nativeOnly || !master || !requested || pending || tail || track.paused ||
+      !Number.isFinite(track.duration) || track.duration-track.currentTime > 11) return
+  const from = track
+  const next = spare || new Audio()
+  pending = next
+  try {
+    if (!spare) {
+      next.hidden = next.loop = true
+      connectStream(context, master, next, 0)
+      bindPlayer(next)
+      next.src = from.src
+      spare = next
+    }
+    // Leave the original opening intact on first play only.
+    next.currentTime = 3.8
+    await next.play()
+    if (pending !== next) return
+    if (!requested || from.paused || from.duration-from.currentTime > 11) {
+      finishMix()
+      return
+    }
+    const now = context.currentTime
+    const duration = Math.min(overlap, Math.max(.1, from.duration-from.currentTime-.2))
+    channels.get(next).setValueCurveAtTime(rise, now, duration)
+    channels.get(from).setValueCurveAtTime(fall, now, duration)
+    mixEnd = now + duration
+    tail = spare = from
+    track = next
+    pending = null
+    from.before(next)
+    syncWave()
+  } catch {
+    // Some mobile browsers restrict a second media element. Keep native repeat.
+    if (pending === next) {
+      nativeOnly = true
+      finishMix()
+    }
+  }
+}
+function bindPlayer(media) {
+  const on = (name, handler) => media.addEventListener(name, () => {
+    if (media === track) handler()
+  })
+  on('timeupdate', loopStep)
+  on('seeked', syncWave)
+  on('playing', playing)
+  on('waiting', () => {
+    if (requested && !track.paused && !tail) update('loading')
+  })
+  on('pause', () => {
+    if (track.paused && state !== 'error') resetPlayback()
+  })
+  on('ended', () => resetPlayback())
+  on('error', () => resetPlayback('error'))
+}
+bindPlayer(track)
 for (const button of buttons) button.addEventListener('click', toggle)
 async function toggle(event) {
   // Change the icon immediately, but let the last note settle before pausing.

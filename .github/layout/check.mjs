@@ -188,7 +188,11 @@ async function run(){
         const createGain=AudioContext.prototype.createGain
         AudioContext.prototype.createGain=function(){
           const node=createGain.call(this)
-          window.simranGain=node.gain
+          if(!window.simranGain){
+            window.simranGain=node.gain
+            window.simranMonitor=this.createAnalyser()
+            node.connect(window.simranMonitor)
+          }
           return node
         }
         const context=CanvasRenderingContext2D.prototype
@@ -581,6 +585,47 @@ async function run(){
       await page.locator('button.guide-tile').click()
       await page.waitForFunction(()=>Math.abs(document.querySelector('canvas.spectrum-flight')?.paintRatio-26*1.45/260)<.0001,null,{timeout:3000})
       console.log('Discovery, replay lighting, audio pause, collection privacy and reduced motion verified')
+      // Supply byte ranges like Pages so Chromium can seek to the outro
+      // even when the local Python test server lacks Range support.
+      const mp3=readFileSync('assets/waheguru-simran.mp3')
+      await page.route('**/waheguru-simran.mp3',route=>{
+        const range=route.request().headers().range
+        const start=Number(range?.match(/bytes=(\d+)/)?.[1] || 0)
+        return route.fulfill({status:206,contentType:'audio/mpeg',headers:{
+          'Accept-Ranges':'bytes','Content-Range':'bytes '+start+'-'+(mp3.length-1)+'/'+mp3.length
+        },body:mp3.subarray(start)})
+      })
+      await page.emulateMedia({reducedMotion:'no-preference'})
+      await page.goto(origin+'/?test=1')
+      await player.click()
+      await checkGain(()=>window.simranGain?.value===1)
+      for(let cycle=0;cycle<2;cycle++){
+        await page.evaluate(()=>{
+          const audio=document.querySelector('audio')
+          window.outgoing=audio
+          audio.currentTime=audio.duration-11.3
+        })
+        await page.waitForFunction(()=>document.querySelectorAll('audio').length===2,null,{timeout:12000})
+        await page.evaluate(async()=>{
+          const output=new Float32Array(window.simranMonitor.fftSize)
+          const start=performance.now()
+          while(document.querySelectorAll('audio').length===2){
+            if(performance.now()-start>6500) throw Error('Overlap failed to finish')
+            window.simranMonitor.getFloatTimeDomainData(output)
+            if(!output.some(x=>Math.abs(x)>.000001) || window.outgoing.paused ||
+               document.querySelector('audio').paused || window.simranGain.value!==1 ||
+               !(Number(document.querySelector('.simran-wash').style.opacity)>.07))
+              throw Error('Audio or glow dropped during the loop')
+            await new Promise(resolve=>setTimeout(resolve,50))
+          }
+          const next=document.querySelector('audio')
+          if(!window.outgoing.paused || next.paused || next.currentTime<7 || next.currentTime>10)
+            throw Error('Loop did not transfer playback cleanly')
+        })
+      }
+      await player.click()
+      await checkGain(()=>document.querySelector('audio').paused)
+      console.log('Two consecutive Simran overlaps maintained audio output and glow')
       return result
     } finally {await browser.close()}
   }
