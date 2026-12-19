@@ -1,1 +1,1 @@
-{"private":true,"dependencies":{"playwright":"1.66.1"}}
+{"private":true,"dependencies":{"playwright":"1.66.1","selenium-webdriver":"4.55.0"}}

@@ -15,13 +15,13 @@ for(const path of files.filter(p=>p.endsWith('.css')||p.endsWith('.html'))){
     if(n>=240 && n<=5120) for(const delta of [-1,0,1]) widths.add(+n+delta)
   }
 }
-const browser=await chromium.launch()
-try {
-  const page=await browser.newPage({reducedMotion:'reduce'})
-  const origin='http://127.0.0.1:8845'
-  await page.route('**/*',route=>route.request().url().startsWith(origin+'/') ? route.continue() : route.abort())
-  await page.goto(origin+'/.github/layout/frame.html')
-  const result=await page.evaluate(async ({pages,widths})=>{
+const engine=process.argv[2] || 'chromium'
+const input={pages,widths:[...widths].sort((a,b)=>a-b)}
+const origin='http://127.0.0.1:8845'
+const url=origin+'/.github/layout/frame.html'
+
+// This function runs inside each browser. Keep it independent of Node.
+async function scan({pages,widths}){
     const frame=document.querySelector('iframe')
     let doc, route, width, count=0
     const issues=new Map()
@@ -40,6 +40,8 @@ try {
       width=x
       frame.width=x
       frame.height=h || (x<=430?760:x<=900?880:960)
+      // Flush the parent layout before measuring the child viewport.
+      if(frame.offsetWidth!==x || frame.contentWindow.innerWidth!==x) throw Error('Viewport did not resize to '+x)
     }
     async function load(path){
       route=path
@@ -161,9 +163,42 @@ try {
       for(const x of widths){size(x);check(doc.body)}
     }
     return {count,errors:[...issues].map(([key,x])=>key+' at '+[...x].join(', ')+'px')}
-  },{pages,widths:[...widths].sort((a,b)=>a-b)})
-  const report=[result.count+' layout checks across '+widths.size+' widths',...result.errors].join('\n')
-  console.log(report)
-  if(process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,'    '+report.replaceAll('\n','\n    ')+'\n')
-  if(result.errors.length) process.exitCode=1
-} finally {await browser.close()}
+}
+
+async function run(){
+  if(engine==='chromium'){
+    const browser=await chromium.launch()
+    try {
+      const page=await browser.newPage({reducedMotion:'reduce'})
+      await page.route('**/*',route=>route.request().url().startsWith(origin+'/') ? route.continue() : route.abort())
+      await page.goto(url)
+      return await page.evaluate(scan,input)
+    } finally {await browser.close()}
+  }
+  if(!['firefox','safari'].includes(engine)) throw Error('Unknown browser '+engine)
+  const {Builder}=await import('selenium-webdriver')
+  const builder=new Builder().forBrowser(engine)
+  if(engine==='firefox'){
+    const firefox=await import('selenium-webdriver/firefox.js')
+    builder.setFirefoxOptions(new firefox.Options().addArguments('-headless'))
+  }
+  const driver=await builder.build()
+  try {
+    const caps=await driver.getCapabilities()
+    console.log(caps.getBrowserName(),caps.getBrowserVersion())
+    await driver.manage().setTimeouts({script:420000,pageLoad:30000})
+    await driver.get(url)
+    const result=await driver.executeAsyncScript(`
+      const done=arguments[arguments.length-1]
+      (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
+    `,input)
+    if(result.failure) throw Error(result.failure)
+    return result
+  } finally {await driver.quit()}
+}
+
+const result=await run()
+const report=[engine+': '+result.count+' layout checks across '+widths.size+' widths',...result.errors].join('\n')
+console.log(report)
+if(process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,'    '+report.replaceAll('\n','\n    ')+'\n')
+if(result.errors.length) process.exitCode=1
