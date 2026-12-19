@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=hold24');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=orbit25');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -722,15 +722,36 @@
     schedule()
   }
   showStar()
+  let albumOpen=false,albumMotion=null
+  function settleAlbum(){
+    albumMotion?.cancel()
+    albumMotion=null
+    if(!albumOpen){
+      album.hidden=true
+      if(album.parentNode===guide)panel.append(album)
+    }
+  }
+  function moveAlbum(){
+    albumMotion=surfaceMotion(album,navPlay,albumOpen,albumMotion)
+    if(!albumMotion)return settleAlbum()
+    albumMotion.onfinish=event=>{
+      if(event.target===albumMotion&&albumMotion.playState==='finished')settleAlbum()
+    }
+  }
   function hideAlbum(focus=false){
-    if(album.hidden)return
+    if(!albumOpen)return
+    albumOpen=false
     activeCard=null
-    album.hidden=true
-    for(const child of panel.children)if(child!==album)child.inert=false
-    albumButton.setAttribute('aria-expanded','false')
+    album.inert=true
     const standalone=album.parentNode===guide
-    if(standalone)panel.append(album)
-    if(standalone)navPlay?.setAttribute('aria-expanded','false')
+    if(standalone){
+      navPlay?.setAttribute('aria-expanded','false')
+      moveAlbum()
+    }else{
+      for(const child of panel.children)if(child!==album)child.inert=false
+      albumButton.setAttribute('aria-expanded','false')
+      settleAlbum()
+    }
     if(focus)(standalone?navPlay:albumButton)?.focus({preventScroll:true})
   }
   let activeCard=null
@@ -769,6 +790,10 @@
     return canvas
   }
   function openAlbum(){
+    if(albumOpen)return
+    // A new in-chat view can interrupt the standalone shelf's return flight.
+    if(panelOpen&&albumMotion)settleAlbum()
+    albumOpen=true
     clearTap()
     clearNotice()
     endFlight()
@@ -816,12 +841,14 @@
       for(const child of panel.children)if(child!==album)child.inert=true
     }else{
       // Keep the collection outside the hidden, inert conversation.
-      guide.append(album)
+      if(album.parentNode!==guide)guide.append(album)
       navPlay?.setAttribute('aria-expanded','true')
     }
     album.hidden=false
+    album.inert=false
     album.scrollTop=0
-    backToChat.focus()
+    if(!panelOpen)moveAlbum()
+    backToChat.focus({preventScroll:true})
   }
   albumButton.onclick=openAlbum
   backToChat.onclick=()=>hideAlbum(true)
@@ -2053,42 +2080,51 @@
     if(album.parentNode===panel)hideAlbum()
     if(document.body.classList.contains('landing'))changeSection(homeSection)
   }
-  function movePanel(){
-    if(!panel.animate||reducedMotion.matches||document.body.classList.contains('quiet')){
-      settlePanel()
-      return
+  // Both standalone surfaces use the same timing and travel from their own control.
+  function surfaceMotion(surface,anchor,opening,motion){
+    if(!surface.animate||reducedMotion.matches||document.body.classList.contains('quiet')){
+      motion?.cancel()
+      return null
     }
     const duration=420
-    if(panelMotion&&(panelOpen?panelMotion.currentTime>=duration:panelMotion.currentTime<=0)){
-      settlePanel()
-      return
+    if(motion&&(opening?motion.currentTime>=duration:motion.currentTime<=0)){
+      motion.cancel()
+      return null
     }
-    // Reverse the current animation in place if the visitor changes direction.
-    if(!panelMotion){
-      // Measure the rendered button each time, including after scrolling or resizing.
-      const trigger=askButton?.getBoundingClientRect?.()
-      const box=panel.getBoundingClientRect?.()
+    // Reverse in place on a quick second interaction. Measure fresh bounds otherwise.
+    if(!motion){
+      const trigger=anchor?.getBoundingClientRect?.()
+      const box=surface.getBoundingClientRect?.()
       let start='translateY(18px) scale(.94)'
       if(trigger?.width&&trigger.height&&box?.width&&box.height){
         const dx=trigger.left+trigger.width/2-box.left-box.width/2
         const dy=trigger.top+trigger.height/2-box.top-box.height/2
         start='translate('+dx+'px,'+dy+'px) scale('+(trigger.width/box.width)+','+(trigger.height/box.height)+')'
       }
-      panelMotion=panel.animate([
+      motion=surface.animate([
         {opacity:0,transform:start,transformOrigin:'center',borderRadius:'48px'},
         {opacity:1,transform:'translate(0px,0px) scale(1,1)',transformOrigin:'center',borderRadius:'18px'}
       ],{duration,easing:'cubic-bezier(.22,.68,.28,1)',fill:'both'})
-      panelMotion.onfinish=event=>{
-        if(event.target===panelMotion&&panelMotion.playState==='finished')settlePanel()
-      }
-      if(!panelOpen)panelMotion.currentTime=duration
+      if(!opening)motion.currentTime=duration
     }
-    panelMotion.playbackRate=panelOpen?1:-1.45
-    panelMotion.play()
+    motion.playbackRate=opening?1:-1.45
+    motion.play()
+    return motion
+  }
+  function movePanel(){
+    panelMotion=surfaceMotion(panel,askButton,panelOpen,panelMotion)
+    if(!panelMotion)return settlePanel()
+    panelMotion.onfinish=event=>{
+      if(event.target===panelMotion&&panelMotion.playState==='finished')settlePanel()
+    }
     cancelAnimationFrame(iconFrame)
     followPanel()
   }
-  reducedMotion.addEventListener?.('change',()=>{if(reducedMotion.matches)settlePanel()})
+  reducedMotion.addEventListener?.('change',()=>{
+    if(!reducedMotion.matches)return
+    if(panelMotion)settlePanel()
+    if(albumMotion)settleAlbum()
+  })
   function toggle(open,restoreFocus=true) {
     if(panelOpen===open)return
     if(open)hideAlbum()
@@ -2128,7 +2164,7 @@
       endFlight()
     }
     if (event.key === 'Escape' && panelOpen){
-      if(!album.hidden)hideAlbum(true)
+      if(albumOpen)hideAlbum(true)
       else toggle(false)
     }
   });
