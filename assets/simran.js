@@ -1,6 +1,6 @@
 // The track is mastered quietly so playback also starts softly on mobile Safari.
-let track = new Audio()
-track.loop = true // Native fallback if a second stream cannot start.
+const track = new Audio()
+track.loop = true // Native fallback if Web Audio is unavailable.
 track.preload = 'none'
 track.hidden = true
 document.body.append(track)
@@ -124,10 +124,10 @@ function syncWave() {
     // Keep the recording samples intact for subsequent plays.
     const volume = gain?.value ?? 1
     let sample = levels.subarray(offset, offset+5)
-    if (tail) {
+    if (bridge) {
       // Equal-power gains squared give complementary weights for the glow.
-      const old = Math.min(levels.length-5, 5*Math.floor(tail.currentTime*10))
-      const weight = channels.get(tail).value ** 2
+      const old = Math.min(levels.length-5, 5*Math.floor((introStart + context.currentTime - bridge.start)*10) % levels.length)
+      const weight = bridge.mix.gain.value ** 2
       sample = Float32Array.from(sample, (v,i) => v + weight*(levels[old+i]-v))
     }
     const bands = volume === 1 ? sample : Float32Array.from(sample, value => value*volume)
@@ -181,7 +181,10 @@ function enableGain() {
       const node = ctx.createGain()
       node.gain.value = 0
       node.connect(ctx.destination)
-      connectStream(ctx, node, track, 1)
+      const stream = ctx.createGain()
+      stream.connect(node)
+      ctx.createMediaElementSource(track).connect(stream)
+      streamGain = stream.gain
       master = node
       context = ctx
       gain = node.gain
@@ -227,95 +230,79 @@ function playing() {
   // Allow for the quiet lead-in at the start of the recording.
   ramp(1, track.currentTime < .1 ? 1.6 : .75)
   update('playing')
+  loopStep()
 }
 
-// The master handles user fades. Two reusable inputs overlap the music
-// before its quiet outro, without decoding an hour of audio into memory.
-const channels = new WeakMap()
-let master, spare, pending, tail, mixEnd, nativeOnly = false
-const overlap = 4
+// One gesture-authorized media element, even on phones. A 25.2s copy of
+// the opening (700 MP3 frames) covers the seek without a second play().
+let master, streamGain, intro, preparing, bridge
+const introStart = 3.8
 const rise = Float32Array.from({length:65}, (_,i)=>Math.sin(Math.PI*i/128))
 const fall = rise.slice().reverse()
-function connectStream(ctx, output, media, level) {
-  const input = ctx.createGain()
-  input.gain.value = level
-  input.connect(output)
-  ctx.createMediaElementSource(media).connect(input)
-  channels.set(media, input.gain)
+async function prepareIntro() {
+  if (!context || preparing || intro) return
+  preparing = true
+  try {
+    const response = await fetch(new URL('./simran-opening.mp3', import.meta.url))
+    if (response.ok) intro = await context.decodeAudioData(await response.arrayBuffer())
+  } catch { /* Native repeat remains available offline. */ }
+  finally { preparing = false }
 }
 function finishMix() {
-  if (pending) {
-    pending.pause()
-    pending = null
-  }
-  if (!tail) return
-  for (const media of [tail, track]) {
-    const level = channels.get(media)
-    level.cancelScheduledValues(0)
-    level.setValueAtTime(media === track ? 1 : 0, context.currentTime)
-  }
-  tail.pause()
-  tail.remove()
-  tail = null
+  if (!bridge) return
+  clearTimeout(bridge.timer)
+  bridge.source.stop()
+  bridge.source.disconnect()
+  bridge.mix.disconnect()
+  streamGain.cancelScheduledValues(0)
+  streamGain.setValueAtTime(1, context.currentTime)
+  bridge = null
 }
-async function loopStep() {
-  if (tail && context.currentTime >= mixEnd) finishMix()
-  if (nativeOnly || !master || !requested || pending || tail || track.paused ||
-      !Number.isFinite(track.duration) || track.duration-track.currentTime > 11) return
-  const from = track
-  const next = spare || new Audio()
-  pending = next
-  try {
-    if (!spare) {
-      next.hidden = next.loop = true
-      connectStream(context, master, next, 0)
-      bindPlayer(next)
-      next.src = from.src
-      spare = next
-    }
-    // Leave the original opening intact on first play only.
-    next.currentTime = 3.8
-    await next.play()
-    if (pending !== next) return
-    if (!requested || from.paused || from.duration-from.currentTime > 11) {
-      finishMix()
-      return
-    }
-    const now = context.currentTime
-    const duration = Math.min(overlap, Math.max(.1, from.duration-from.currentTime-.2))
-    channels.get(next).setValueCurveAtTime(rise, now, duration)
-    channels.get(from).setValueCurveAtTime(fall, now, duration)
-    mixEnd = now + duration
-    tail = spare = from
-    track = next
-    pending = null
-    from.before(next)
-    syncWave()
-  } catch {
-    // Some mobile browsers restrict a second media element. Keep native repeat.
-    if (pending === next) {
-      nativeOnly = true
-      finishMix()
+function loopStep() {
+  if (!requested || track.paused || !context || !Number.isFinite(track.duration)) return
+  const now = context.currentTime
+  if (!bridge) {
+    if (track.duration-track.currentTime > 11 || !intro || track.seeking) return
+    const source = context.createBufferSource()
+    source.buffer = intro
+    source.loop = true
+    source.loopStart = introStart
+    source.loopEnd = intro.duration
+    const mix = context.createGain()
+    source.connect(mix).connect(master)
+    const duration = Math.min(4, Math.max(.1, track.duration-track.currentTime-.2))
+    mix.gain.setValueCurveAtTime(rise, now, duration)
+    streamGain.setValueCurveAtTime(fall, now, duration)
+    source.start(now, introStart)
+    bridge = {source, mix, start:now, seekAt:now+duration}
+  }
+  clearTimeout(bridge.timer)
+  if (bridge.end) {
+    if (now >= bridge.end) return finishMix()
+  } else if (now >= bridge.seekAt) {
+    if (!bridge.seeking) {
+      bridge.seeking = true
+      // Blend back one musical phrase ahead, avoiding doubled identical audio.
+      track.currentTime = introStart + 8
+    } else if (!track.seeking && track.readyState >= 3 && track.currentTime < 60) {
+      bridge.mix.gain.setValueCurveAtTime(fall, now, 3)
+      streamGain.setValueCurveAtTime(rise, now, 3)
+      bridge.end = now + 3
     }
   }
+  bridge.timer = setTimeout(loopStep, 80)
 }
-function bindPlayer(media) {
-  const on = (name, handler) => media.addEventListener(name, () => {
-    if (media === track) handler()
-  })
-  on('timeupdate', loopStep)
-  on('seeked', syncWave)
-  on('playing', playing)
-  on('waiting', () => {
-    if (requested && !track.paused && !tail) update('loading')
-  })
-  on('pause', () => {
-    if (track.paused && state !== 'error') resetPlayback()
-  })
-  on('ended', () => resetPlayback())
-  on('error', () => resetPlayback('error'))
-}
-bindPlayer(track)
+track.addEventListener('timeupdate', loopStep)
+track.addEventListener('seeked', syncWave)
+track.addEventListener('playing', playing)
+track.addEventListener('waiting', () => {
+  if (requested && !track.paused && !bridge) update('loading')
+})
+track.addEventListener('pause', () => {
+  if (track.paused && state !== 'error') resetPlayback()
+})
+track.addEventListener('ended', () => resetPlayback())
+track.addEventListener('error', () => resetPlayback('error'))
 for (const button of buttons) button.addEventListener('click', toggle)
 async function toggle(event) {
   // Change the icon immediately, but let the last note settle before pausing.
@@ -339,6 +326,7 @@ async function toggle(event) {
   }
   requested = true
   enableGain()
+  prepareIntro()
   if (!track.src || track.error) track.src = new URL('./waheguru-simran.mp3', import.meta.url).href
   if (!track.paused && track.readyState >= 3) playing()
   else update('loading')

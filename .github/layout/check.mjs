@@ -1,3 +1,4 @@
+import {rangeServer, observe, repeat} from './loop.mjs'
 import {chromium} from 'playwright'
 import {readdirSync, readFileSync, appendFileSync} from 'node:fs'
 
@@ -188,11 +189,7 @@ async function run(){
         const createGain=AudioContext.prototype.createGain
         AudioContext.prototype.createGain=function(){
           const node=createGain.call(this)
-          if(!window.simranGain){
-            window.simranGain=node.gain
-            window.simranMonitor=this.createAnalyser()
-            node.connect(window.simranMonitor)
-          }
+          window.simranGain ??= node.gain
           return node
         }
         const context=CanvasRenderingContext2D.prototype
@@ -588,47 +585,22 @@ async function run(){
       await page.locator('button.guide-tile').click()
       await page.waitForFunction(()=>Math.abs(document.querySelector('canvas.spectrum-flight')?.paintRatio-26*1.45/260)<.0001,null,{timeout:3000})
       console.log('Discovery, replay lighting, audio pause, collection privacy and reduced motion verified')
-      // Supply byte ranges like Pages so Chromium can seek to the outro
-      // even when the local Python test server lacks Range support.
-      const mp3=readFileSync('assets/waheguru-simran.mp3')
-      await page.route('**/waheguru-simran.mp3',route=>{
-        const range=route.request().headers().range
-        const start=Number(range?.match(/bytes=(\d+)/)?.[1] || 0)
-        return route.fulfill({status:206,contentType:'audio/mpeg',headers:{
-          'Accept-Ranges':'bytes','Content-Range':'bytes '+start+'-'+(mp3.length-1)+'/'+mp3.length
-        },body:mp3.subarray(start)})
-      })
       await page.emulateMedia({reducedMotion:'no-preference'})
-      await page.goto(origin+'/?test=1')
-      await player.click()
-      await checkGain(()=>window.simranGain?.value===1)
-      for(let cycle=0;cycle<2;cycle++){
-        await page.evaluate(()=>{
-          const audio=document.querySelector('audio')
-          window.outgoing=audio
-          audio.currentTime=audio.duration-11.3
-        })
-        await page.waitForFunction(()=>document.querySelectorAll('audio').length===2,null,{timeout:12000})
-        await page.evaluate(async()=>{
-          const output=new Float32Array(window.simranMonitor.fftSize)
-          const start=performance.now()
-          while(document.querySelectorAll('audio').length===2){
-            if(performance.now()-start>6500) throw Error('Overlap failed to finish')
-            window.simranMonitor.getFloatTimeDomainData(output)
-            if(!output.some(x=>Math.abs(x)>.000001) || window.outgoing.paused ||
-               document.querySelector('audio').paused || window.simranGain.value!==1 ||
-               !(Number(document.querySelector('.simran-wash').style.opacity)>.07))
-              throw Error('Audio or glow dropped during the loop')
-            await new Promise(resolve=>setTimeout(resolve,50))
-          }
-          const next=document.querySelector('audio')
-          if(!window.outgoing.paused || next.paused || next.currentTime<7 || next.currentTime>10)
-            throw Error('Loop did not transfer playback cleanly')
-        })
-      }
-      await player.click()
-      await checkGain(()=>document.querySelector('audio').paused)
-      console.log('Two consecutive Simran overlaps maintained audio output and glow')
+      const loopPage=await browser.newPage({viewport:{width:375,height:760}})
+      const server=await rangeServer(origin)
+      try {
+        const local='http://127.0.0.1:'+server.address().port
+        await loopPage.route('**/*',r=>r.request().url().startsWith(local+'/') ? r.continue() : r.abort())
+        await loopPage.goto(local+'/?test=1')
+        await loopPage.evaluate(observe)
+        await loopPage.locator('#menu').click()
+        await loopPage.locator('#contents [data-simran]').click()
+        await loopPage.locator('#menu').click()
+        await loopPage.evaluate(repeat)
+        await loopPage.locator('.simran-mobile').click()
+        await loopPage.waitForFunction(()=>document.querySelector('audio').paused)
+        console.log('Two Simran audio and glow transitions passed at 375px')
+      } finally { server.close() }
       return result
     } finally {await browser.close()}
   }
@@ -650,6 +622,28 @@ async function run(){
       (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
     `,input)
     if(result.failure) throw Error(result.failure)
+    const server=await rangeServer(origin)
+    try {
+      const local='http://127.0.0.1:'+server.address().port
+      const {By}=await import('selenium-webdriver')
+      await driver.get(local+'/.github/layout/frame.html')
+      await driver.executeScript("document.querySelector('iframe').style='width:375px;height:640px;border:none';document.querySelector('iframe').src='/?test=1'")
+      await driver.switchTo().frame(0)
+      const click=async selector=>(await driver.findElement(By.css(selector))).click()
+      await driver.wait(()=>driver.executeScript("return !!document.querySelector('.simran-mobile')"),15000)
+      await driver.executeScript('('+observe+')()')
+      await click('#menu')
+      await click('#contents [data-simran]')
+      await click('#menu')
+      const failure=await driver.executeAsyncScript(`
+        const done=arguments[arguments.length-1];
+        (${repeat})().then(()=>done(null),err=>done(String(err)))
+      `)
+      if(failure) throw Error(failure)
+      await click('.simran-mobile')
+      await driver.wait(()=>driver.executeScript("return document.querySelector('audio').paused"),5000)
+      console.log('Two Simran audio and glow transitions passed at 375px')
+    } finally {server.close()}
     return result
   } finally {await driver.quit()}
 }
