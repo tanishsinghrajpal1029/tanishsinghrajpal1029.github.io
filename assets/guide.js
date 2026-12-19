@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=atom2');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom3');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -15,11 +15,14 @@
   guide.innerHTML = `
     <section class="site-guide__panel" id="site-guide-panel" aria-label="Website guide conversation" hidden>
       <div class="site-guide__header">
+        <button class="guide-atom" type="button" aria-label="Play with the atom" title="Play with the atom">
         <svg class="guide-mark" viewBox="-24 -24 48 48" aria-hidden="true">
           <g fill="none" stroke-width="1.4"><ellipse rx="20" ry="8" stroke="#8ebfff"/><ellipse rx="20" ry="8" transform="rotate(60)" stroke="#c6a0ff"/><ellipse rx="20" ry="8" transform="rotate(-60)" stroke="#6beace"/></g>
+          <path class="atom-sparks" d="M0 -17v-4 M0 17v4 M14.72 -8.5l3.46 -2 M-14.72 8.5l-3.46 2 M14.72 8.5l3.46 2 M-14.72 -8.5l-3.46 -2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0"/>
           <circle class="atom-wave" r="5" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0"/>
           <circle class="atom-core" r="3.2" fill="white"/>
         </svg>
+        </button>
         <div class="site-guide__identity"><strong>Ask Spectrum</strong><span>Explore Tanish’s work and writing</span></div>
         <button class="site-guide__close" type="button" aria-label="Close site guide"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5L15 15M5 15L15 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       </div>
@@ -266,7 +269,26 @@
   })
   mark.append(...satellites)
   let wave=null,energy=0,center=.5
-  input.addEventListener('input',()=>{energy=1})
+  const atomButton=guide.querySelector('.guide-atom')
+  input.addEventListener('input',()=>{
+    energy=1
+    // Only the timing of edits drives the animation. Drafts stay in the input.
+    listenToEdit(input.value.length>0)
+  })
+  // A tap plays a separate effect without interrupting the current reply.
+  atomButton.addEventListener('mousedown',e=>{
+    if(document.activeElement===input)e.preventDefault()
+  })
+  let tapTimer
+  atomButton.addEventListener('click',()=>{
+    clearTimeout(tapTimer)
+    if(atomButton.classList.contains('is-tapped')){
+      atomButton.classList.remove('is-tapped')
+      void atomButton.offsetWidth
+    }
+    atomButton.classList.add('is-tapped')
+    tapTimer=setTimeout(()=>atomButton.classList.remove('is-tapped'),720)
+  })
   function welcomeWave(){
     const button=document.createElement('button')
     button.type='button'
@@ -308,9 +330,15 @@
   }
   // Use the existing orbit clock so changes of speed never jump the electrons.
   let atomPhase=0,atomTime=null,atomSpeed=1,answerTime=0
+  let lastEdit=-Infinity
+  function listenToEdit(hasText){
+    lastEdit=hasText?performance.now():-Infinity
+    if(mark.dataset.state!=='thinking')atomState(hasText?'listening':'idle')
+  }
   function atomState(state){
     mark.dataset.state=state
     if(state==='answered')answerTime=performance.now()
+    if(state==='idle'||state==='thinking')lastEdit=-Infinity
     if(state==='idle')atomSpeed=1
   }
   async function respondWithAtom(raw,starter,handler=respond){
@@ -328,9 +356,14 @@
     const dt=atomTime===null?0:Math.min(64,Math.max(0,now-atomTime))
     atomTime=now
     const elapsed=now-answerTime
-    if(mark.dataset.state==='answered'&&elapsed>=850)atomState('idle')
+    const sinceEdit=Math.max(0,now-lastEdit)
+    if(mark.dataset.state==='listening'&&sinceEdit>=1500)atomState('idle')
+    if(mark.dataset.state==='answered'&&elapsed>=850)atomState(sinceEdit<1500?'listening':'idle')
     if(still)return
+    const listening=mark.dataset.state==='listening'
+    if(listening)mark.style.setProperty('--listen-scale',String(1+0.65*Math.exp(-sinceEdit/210)))
     const speed=mark.dataset.state==='thinking'?4.5:
+      listening?1+1.9*Math.exp(-sinceEdit/530):
       mark.dataset.state==='answered'?1+5*Math.exp(-elapsed/230):1
     atomSpeed+=(speed-atomSpeed)*(1-Math.exp(-dt/95))
     atomPhase+=dt*.0016*atomSpeed

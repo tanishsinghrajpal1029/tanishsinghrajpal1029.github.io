@@ -196,3 +196,45 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
     100% { opacity: 0; transform: scale(5.8); }
   }
 }
+
+.site-guide .guide-atom {
+  position: relative; display: grid; place-items: center; justify-self: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--accent, #8ebfff); touch-action: manipulation;
+}
+.site-guide .guide-atom:is(:hover,:focus-visible,.is-tapped) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.guide-mark[data-state="listening"] .atom-core { fill: currentColor; }
+.guide-atom.is-tapped .atom-core { fill: #fff; }
+.guide-atom.is-tapped .atom-sparks { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.quiet) .guide-mark[data-state="listening"] {
+    animation: spectrum-listen 820ms ease-in-out alternate infinite;
+  }
+  body:not(.quiet) .guide-mark[data-state="listening"] .atom-core {
+    transform: scale(var(--listen-scale, 1)); transition: transform 70ms linear;
+  }
+  body:not(.quiet) .guide-atom.is-tapped {
+    animation: spectrum-tap 680ms cubic-bezier(.22,.7,.25,1);
+  }
+  body:not(.quiet) .guide-atom.is-tapped .atom-sparks {
+    transform-box: view-box; transform-origin: center;
+    animation: spectrum-sparks 650ms ease-out both;
+  }
+  @keyframes spectrum-listen {
+    from { transform: scale(1) rotate(0); }
+    to { transform: scale(1.08) rotate(6deg); filter: drop-shadow(0 0 5px currentColor); }
+  }
+  @keyframes spectrum-tap {
+    0% { transform: scale(1); }
+    14% { transform: scale(.82) rotate(-14deg); }
+    64% { transform: scale(1.13) rotate(368deg); }
+    100% { transform: scale(1) rotate(360deg); }
+  }
+  @keyframes spectrum-sparks {
+    0%, 12% { opacity: 0; transform: scale(.4); }
+    33% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.48); }
+  }
+}
