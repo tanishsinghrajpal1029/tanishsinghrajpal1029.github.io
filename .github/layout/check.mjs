@@ -553,6 +553,9 @@ async function run(){
       await page.reload()
       await player.click()
       await page.locator('.top > [data-simran="playing"]').waitFor()
+      // Start the timed discovery after the quiet intro so the animation
+      // stays on screen through reduced motion and the complete pause fade.
+      await page.waitForFunction(()=>document.querySelector('audio').currentTime>=5)
       await sparkle.click({clickCount:5})
       await checkLight(true)
       await page.waitForFunction(()=>Number(localStorage.getItem('spectrum.scenes.v1'))>0,null,{timeout:3000})
