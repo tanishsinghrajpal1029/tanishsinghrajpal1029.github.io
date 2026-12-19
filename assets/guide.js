@@ -322,13 +322,6 @@
       suggestions.forEach(text=>suggest(text,()=>answer(text)))
       return
     }
-    const pool=section.finds().filter(f=>f.title.length<75)
-    if(pool.length){
-      const pick=pool[Math.floor(Math.random()*pool.length)]
-      suggest(pick.title,()=>answer(pick.title))
-    }
-    const topic=section.key==='posts'||section.key==='reader'?'Current research':'Latest posts'
-    suggest(topic,()=>answer(topic))
   }
   // Inner pages share a tab-local thread. Store plain text and catalog positions only.
   const threadKey='spectrum.chat.v1'
@@ -488,6 +481,94 @@
     /Cyber SimLab|Cybersecurity Competition|Penetration Testing|SEO & AI Intern/i,
     /Student Ambassador|^About$/i
   ]
+  // Build the first questions from the current view, before a topic exists.
+  // Each button carries a local passage, document, or interactive page action.
+  function pageQuestions(view,dom){
+    const key=view.key
+    const finds=view.finds()
+    const questions=[]
+    function add(question,target){
+      if(question&&!questions.some(q=>q.question===question))questions.push({question,...target})
+    }
+    function passages(entry){
+      if(!entry)return
+      entry.passages.forEach(({text},index)=>{
+        const question=questionBank.find(([pattern])=>pattern.test(text))?.[1]
+        if(question)add(question,{id:catalog.indexOf(entry),index})
+      })
+    }
+    const visible=selector=>[...dom.querySelectorAll(selector)]
+    if(key==='about'){
+      passages(catalog.find(e=>e.kind==='section'&&e.href.endsWith('#about')))
+    }else if(key==='map'){
+      add('How can a network verify entanglement?',{command:'Networks'})
+      add('What does he model in chemistry?',{command:'Chemistry'})
+      add('What is his thesis about?',{command:'Security'})
+    }else if(key==='posts'){
+      const cards=visible('#posts .post-card:not([hidden]) h2 a')
+      const stories=cards.map(a=>catalog.find(e=>e.kind==='post'&&new URL(e.href).pathname===new URL(a.href,location.href).pathname))
+      for(const story of stories){
+        const count=questions.length
+        passages(story)
+        if(stories.length>1)questions.splice(count+1)
+        if(questions.length===3)break
+      }
+      if(!questions.length)add('What are the latest posts?',{command:'Latest posts'})
+    }else if(key==='recruiters'){
+      add('Can I see his résumé?',{doc:direct.resume})
+      add('Where is his academic CV?',{doc:direct.cv})
+      add('How can I reach Tanish?',{doc:direct.contact})
+    }else if(key==='contact'||key==='reach'){
+      add('How can I reach Tanish?',{doc:direct.contact})
+      add('What could I ask about quantum games?',{find:finds[0]})
+      add('What could I ask about networks?',{find:finds[1]})
+    }else{
+      const labels={
+        carton:['How likely is one test to find a bad egg?','What does checking cost?','Can a good sample hide a bad egg?'],
+        experience:['How did he use AI in his internship?','What did he do in security?'],
+        recognition:['What did The Last Call win?','What did he win at DuQuantum?','How did he place at Q-SITE?','Which IBM credential did he earn?','Where was he a student ambassador?','What was his Yale project?','Where did he win Crypto Quest?'],
+        publications:[null,'What is NeuroCrypt?'],
+        'entanglement-research':[null,'How close was the model’s prediction?'],
+        'chemistry-research':[null,'Why share model parameters?'],
+        'security-research':[null,null,'Why compare IPv4 and IPv6?']
+      }
+      const rows={projects:'.row',publications:'.publication',recognition:'.row, .credential-card'}[key]
+      const nodes=rows?visible('#'+key+' :is('+rows+')'):[]
+      finds.forEach((find,i)=>{
+        if(nodes[i]?.hidden)return
+        const question=labels[key]?.[i]||find.title
+        if(question.endsWith('?'))add(question,{find})
+        if(key==='projects'&&nodes.filter(n=>!n.hidden).length===1){
+          const entry=catalog.filter(e=>e.kind==='projects')[i]
+          const detail=['Who built The Last Call?','What was his role at DuQuantum?','How can learners review AI decisions?','Who built Phase Hunter?','How did he model the portfolio?'][i]
+          if(entry?.passages.length)add(detail,{id:catalog.indexOf(entry),index:0})
+          if(i===0&&entry)passages(entry)
+        }
+      })
+      if(key==='reader'&&questions.length<2){
+        passages(catalog.find(e=>e.kind==='post'&&new URL(e.href).pathname===location.pathname))
+      }
+      if(key==='recognition'&&questions.length===1&&nodes[3]&&!nodes[3].hidden){
+        passages(catalog.find(e=>e.kind==='post'&&e.title.startsWith('Learning across the quantum stack')))
+      }
+    }
+    return questions.slice(0,3)
+  }
+  function pageScope(){
+    const key=section.key
+    const filter=document.querySelector('#'+key+' .picker [aria-pressed="true"]')?.textContent||''
+    const posts=key==='posts'?[...document.querySelectorAll('#posts .post-card:not([hidden]) h2 a')].map(a=>a.pathname).join(','):''
+    return [location.href,filter,posts].join('|')
+  }
+  let displayedScope=''
+  function showPageQuestions(){
+    displayedScope=pageScope()
+    prompts.replaceChildren()
+    const items=pageQuestions(section,document)
+    for(const item of items)suggest(item.question,()=>answer(item.question,item))
+    if(!items.length)suggest('Surprise me',()=>answer('Surprise me'))
+    messages.scrollTop=messages.scrollHeight
+  }
   function followUps(){
     const t=thread.topic,entry=catalog[t?.id]
     if(thread.list.length)return []
@@ -621,23 +702,24 @@
     if(/^(?:research(?:es|ing)?|reserach|reasearch)(?: (?:areas?|topics?|projects?|work|interests?|directions?))?$/.test(topic))return 'research'
     if(/^(?:resources?|resourses?|links?|materials?)$/.test(topic))return 'resources'
   }
-  async function respond(raw){
-    let query=conversationalQuery(raw)
+  async function respond(raw,starter){
+    let query=conversationalQuery(starter?.command||raw)
     const old=thread.topic, current=catalog[old?.id]
-    const follow=followUps().find(item=>item.question.toLowerCase()===compact(raw).toLowerCase())
+    const follow=starter||followUps().find(item=>item.question.toLowerCase()===compact(raw).toLowerCase())
     const pendingAdvisor=thread.askAdvisor
     thread.askAdvisor=false
     const list=thread.list
     thread.list=[]
     function reply(text,links=[],title='',find='',quote=''){
-      const turn={ask:raw,text,links,title,find,quote,page:location.href}
+      displayedScope=pageScope()
+      const turn={ask:raw,text,links,title,find,quote,page:location.href,scope:displayedScope}
       thread.turns.push(turn)
       thread.turns=thread.turns.slice(-12)
       saveThread()
       paintTurn(turn)
       nextQuestions()
     }
-    if(follow){
+    if(follow&&!follow.find&&!follow.command){
       if(follow.doc)return reply(follow.doc===direct.contact?'Here’s how to reach Tanish.':'Here’s the document.',[catalog.indexOf(follow.doc)])
       const entry=catalog[follow.id]
       const text=entry.passages[follow.index].text
@@ -650,16 +732,16 @@
       reply(title,ids)
     }
     const ids=catalog.map((_,i)=>i)
-    const selected=list.findIndex(id=>choiceLabel(catalog[id]).toLowerCase()===compact(raw).toLowerCase())
+    const selected=starter?-1:list.findIndex(id=>choiceLabel(catalog[id]).toLowerCase()===compact(raw).toLowerCase())
     if(selected>=0)query=String(selected+1)
     const page=ids.find(i=>catalog[i].kind==='post'&&new URL(catalog[i].href).pathname===location.pathname)
-    const typed=section.finds().find(f=>compact(f.title).toLowerCase()===query)
+    const typed=starter?.find||section.finds().find(f=>compact(f.title).toLowerCase()===query)
     if(typed||/\b(surprise|random (?:find|post|story|fact|project)|another find|one more find|something interesting|something new|pick for me|show me something|fun fact|feeling lucky)\b|^another( one)?[!.?]*$/i.test(query)){
       const f=typed||section.draw()
       const terms=keywords(f.body)
       const route=section.key
       const subject={'chemistry-research':'chemical hamiltonians','entanglement-research':'certifying delivered','security-research':'post-quantum network','carton':'carton'}[route]
-      const specific=subject&&ids.find(i=>catalog[i].title.toLowerCase().includes(subject))
+      const specific=route==='carton'?ids.find(i=>catalog[i].href.endsWith('#entanglement-research')):subject&&ids.find(i=>catalog[i].title.toLowerCase().includes(subject))
       const game=route==='projects'&&catalog.filter(e=>e.kind==='projects')[section.finds().findIndex(x=>x.title===f.title)]
       const id=page??specific??(game?catalog.indexOf(game):undefined)??ids.filter(i=>catalog[i].kind!=='section').map(i=>{
         const e=catalog[i]
@@ -901,7 +983,10 @@
     })
   }
   function changeSection(next){
-    if(next?.key===section?.key)return
+    if(next?.key===section?.key){
+      if(next&&initialized&&!panel.hidden&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
+      return
+    }
     epoch++
     section=next
     input.value=''
@@ -934,12 +1019,17 @@
     changeSection(active)
   })
   function welcome(){
-    if(initialized)return
+    if(initialized){
+      if(section&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
+      return
+    }
     if(section&&thread.turns.length){
       initialized=true
       runInThread(()=>{
         thread.turns.forEach(paintTurn)
-        nextQuestions()
+        displayedScope=pageScope()
+        if(thread.turns.at(-1).scope===displayedScope)nextQuestions()
+        else showPageQuestions()
       })
       return
     }
@@ -947,10 +1037,11 @@
       const title=document.querySelector('.article-header h1')?.textContent
       message(title?'Tap the wave to discover a passage from “'+title+'” or ask me a question.':'Tap the wave for a surprise from '+section.name+' or ask me a question.')
       welcomeWave()
+      runInThread(showPageQuestions)
     }else message('What would you like to explore? Try “How does the quantum horror game work?” or choose a topic below.')
     initialized=true
   }
-  async function answer(raw) {
+  async function answer(raw,starter) {
     const query = compact(raw).toLowerCase();
     if (!query) return;
     if(wave){
@@ -958,7 +1049,7 @@
       wave=null
     }
     if(section){
-      runInThread(()=>respond(raw))
+      runInThread(()=>respond(raw,starter))
       return
     }
     message(raw, 'user');
