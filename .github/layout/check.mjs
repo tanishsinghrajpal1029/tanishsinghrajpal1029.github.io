@@ -2,7 +2,13 @@ import {chromium} from 'playwright'
 import {readdirSync, readFileSync, appendFileSync} from 'node:fs'
 
 const files = readdirSync('.', {recursive:true}).filter(p=>!p.startsWith('.'))
-const pages = files.filter(p=>p.endsWith('.html') && p!=='index.html').sort()
+// Posts contain raw content.html fragments. Test them in the published story layout.
+const pages = files.filter(p=>p.endsWith('.html') && p!=='index.html' &&
+  !/^Posts\/[^/]+\/content\.html$/.test(p)).sort()
+for(const fragment of files.filter(p=>/^Posts\/[^/]+\/content\.html$/.test(p))){
+  if(!pages.includes(fragment.replace(/content\.html$/, 'index.html')))
+    throw Error('Missing story page for '+fragment)
+}
 const widths = new Set([240,260,280,300,320,340,360,369,375,393,412,430,480,568,640,768,800,812,1024,1152,1280,1366,1440,1536,1920,2560,3440,3840,5120])
 for(const path of files.filter(p=>p.endsWith('.css')||p.endsWith('.html'))){
   for(const [,n] of readFileSync(path,'utf8').matchAll(/(?:min|max)-width:\s*(\d+)px(?=[^{}]*\)\s*[^{}]*\{)/g)){
