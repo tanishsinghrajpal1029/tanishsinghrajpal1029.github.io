@@ -261,6 +261,18 @@ async function run(){
       }
       if(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('.mp3')||r.name.endsWith('simran-levels.bin'))))
         throw Error('Audio loaded before opt-in')
+      await page.evaluate(()=>{
+        window.fades={playing:0,paused:0}
+        window.addEventListener('simranlevels',({detail:b})=>{
+          const gain=window.simranGain?.value
+          if(!b || !(gain>.1 && gain<.9)) return
+          const light=(b[0]+2*b[1]+3*b[2]+2*b[3]+b[4])/(9*255)
+          const opacity=Number(document.querySelector('.simran-wash').style.opacity)
+          const state=document.querySelector('.top > [data-simran]').dataset.simran
+          if(Math.max(...b)<=255*(gain+.02) && Math.abs(opacity-(.08*gain+.7*light))<.003)
+            window.fades[state]++
+        })
+      })
       await page.locator('.top > [data-simran]').click()
       await page.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
       const checkGain=predicate=>page.waitForFunction(predicate,null,{timeout:3500})
@@ -273,7 +285,9 @@ async function run(){
       await checkGain(()=>window.simranGain.value>.1 && window.simranGain.value<.85)
       await toggleAudio.click()
       await checkGain(()=>window.simranGain.value===1 && !document.querySelector('audio').paused)
-      console.log('Simran fades in and reverses an interrupted fade without pausing')
+      if(!await page.evaluate(()=>window.fades.playing>=2 && window.fades.paused>=1))
+        throw Error('Scene levels and header glow did not follow the audio fades')
+      console.log('Simran audio, scene and glow fade together through a quick reversal')
       await checkHalo(true)
       // Check for visible contrast, not just a nonzero playback signal.
       await page.waitForFunction(()=>window.halo>.25,null,{timeout:8000})

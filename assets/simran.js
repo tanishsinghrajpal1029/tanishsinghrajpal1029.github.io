@@ -77,7 +77,7 @@ function lightCollection(doc, bands, voice) {
 
 // Send each sample only to the visible scene. The same player owns the
 // clock even when a story is displayed in its own document.
-function sendLevels(detail) {
+function sendLevels(detail, volume = 0) {
   const target = reader ? reader.contentWindow : window
   if (!target) return
   // Let the vocal range lead both small halos. Keep the existing SVG
@@ -89,14 +89,14 @@ function sendLevels(detail) {
     else icon.style.removeProperty('--simran-light')
   }
   const wash = doc?.querySelector('.simran-wash')
-  if (wash) wash.style.opacity = detail ? (.08+.7*light).toFixed(3) : '0'
+  if (wash) wash.style.opacity = detail ? (.08*volume+.7*light).toFixed(3) : '0'
   lightCollection(doc, detail, light)
   const prism = !reader && document.body.classList.contains('landing')
   target.dispatchEvent(new CustomEvent(prism ? 'simranlevels' : 'scenelevels', {detail}))
 }
 function syncWave() {
   clearTimeout(waveTimer)
-  if (state !== 'playing' || track.paused || document.hidden || reducedMotion.matches) return sendLevels(null)
+  if ((state !== 'playing' && !pauseTimer) || track.paused || document.hidden || reducedMotion.matches) return sendLevels(null)
   if (!levels) {
     if (loadingLevels) return
     loadingLevels = true
@@ -119,16 +119,21 @@ function syncWave() {
   if (doc.body?.classList.contains('quiet')) return sendLevels(null)
   if (doc.body) {
     const offset = Math.min(levels.length-5, 5*Math.floor(track.currentTime*10))
-    sendLevels(levels.subarray(offset, offset+5))
+    // Read the audio ramp directly, including when a tap reverses it.
+    // Keep the recording samples intact for subsequent plays.
+    const volume = gain?.value ?? 1
+    const sample = levels.subarray(offset, offset+5)
+    const bands = volume === 1 ? sample : Float32Array.from(sample, value => value*volume)
+    sendLevels(bands, volume)
     for (const wave of doc.querySelectorAll('.simran-wave')) {
       if (!wave.getClientRects().length) continue
       Array.from(wave.children).forEach((bar, i) => {
-        const scale = .16 + 1.04*levels[offset+i]/255
+        const scale = .16 + 1.04*bands[i]/255
         bar.style.setProperty('--simran-scale', scale.toFixed(3))
       })
     }
   }
-  waveTimer = setTimeout(syncWave, 100)
+  waveTimer = setTimeout(syncWave, pauseTimer || (gain && gain.value < 1) ? 32 : 100)
 }
 function watchMotion(doc) {
   new MutationObserver(syncWave).observe(doc.body, {attributes:true, attributeFilter:['class']})
@@ -202,6 +207,7 @@ function ramp(target, seconds) {
 function resetPlayback(next = 'paused') {
   requested = false
   clearTimeout(pauseTimer)
+  pauseTimer = null
   ramp(0, 0)
   if (context?.state === 'running') context.suspend().catch(() => {})
   update(next)
@@ -228,10 +234,10 @@ async function toggle(event) {
   // Change the icon immediately, but let the last note settle before pausing.
   event.stopPropagation()
   clearTimeout(pauseTimer)
+  pauseTimer = null
   if (requested) {
     requested = false
     const audible = context?.state === 'running' && !track.paused && gain.value > 0
-    update('paused')
     if (audible) {
       ramp(0, fadeOut)
       pauseTimer = setTimeout(() => {
@@ -241,12 +247,14 @@ async function toggle(event) {
       track.pause()
       ramp(0, 0)
     }
+    update('paused')
     return
   }
   requested = true
   enableGain()
   if (!track.src || track.error) track.src = new URL('./waheguru-simran.mp3', import.meta.url).href
-  update('loading')
+  if (!track.paused && track.readyState >= 3) playing()
+  else update('loading')
   try {
     await track.play()
     // Resuming mid-fade may not emit another playing event.
