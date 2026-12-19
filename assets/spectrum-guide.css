@@ -451,3 +451,47 @@ body > canvas.spectrum-flight {
   letter-spacing:.06em; text-transform:uppercase; margin-top:-4px;
 }
 .guide-tier[data-rarity="Mythic"] { text-shadow:0 0 8px #ffba4855 }
+
+/* This tier is only assigned to a revealed bonus. */
+.site-guide [data-rarity="Celestial"] {
+  --tier:#bafaff;
+  --spark:star-crown 1.65s;
+}
+.site-guide button.guide-tile[data-rarity="Celestial"] {
+  --lift:-6px; --zoom:1.08;
+  border:2px solid transparent;
+  background:radial-gradient(ellipse at 50% 35%,#63204f,#20133c 48%,#081228 80%) padding-box,
+    conic-gradient(from var(--sky-turn,0deg),#76ffef,#779aff,#eb83ff,#fff2bd,#ff7767,#b568ff,#76ffef) border-box;
+  box-shadow:-4px 0 15px #48d5ff55,4px 0 16px #f159c767,inset 0 0 14px #bc78ff50;
+}
+.site-guide .guide-tile[data-rarity="Celestial"] canvas {
+  filter:drop-shadow(0 0 4px #ff8875);
+}
+.site-guide .guide-tile[data-rarity="Celestial"]::before,
+.site-guide .guide-tile[data-rarity="Celestial"]::after {
+  content:''; position:absolute; top:34%; left:50%; width:4px; height:4px;
+  margin:-2px; border-radius:50%; pointer-events:none; z-index:-1;
+  box-shadow:0 -34px 1px #fff,0 -34px 7px 1px #62feff,0 34px 1px #ffdfa1,0 34px 7px 1px #ff7185;
+}
+.site-guide .guide-tile[data-rarity="Celestial"]::after {
+  transform:rotate(110deg) scale(.75);
+}
+.site-guide .guide-tier[data-rarity="Celestial"] {
+  font-weight:700; letter-spacing:.12em; text-shadow:0 0 8px #59e3ff;
+}
+.site-guide button.guide-tile[data-rarity="Celestial"]:is(:hover,:focus-visible,:active) {
+  box-shadow:-5px -2px 18px #3ceaff96,5px 3px 18px #ff65ce96,inset 0 0 20px #a453ff8c;
+}
+.site-guide .guide-discovery [data-rarity="Celestial"] {
+  background:linear-gradient(115deg,#124266,#391952,#622841);
+  box-shadow:0 0 20px #c05cff88,inset 0 0 15px #69faff40;
+}
+@property --sky-turn { syntax:"<angle>"; inherits:false; initial-value:0deg }
+@keyframes sky-arc { to { --sky-turn:360deg } }
+@keyframes sky-orbit { to { transform:rotate(360deg) } }
+@keyframes sky-counter { to { transform:rotate(-250deg) scale(.75) } }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) .guide-tile[data-rarity="Celestial"] { animation:sky-arc 6s linear infinite }
+  body:not(.quiet) .guide-tile[data-rarity="Celestial"]::before { animation:sky-orbit 4s linear infinite }
+  body:not(.quiet) .guide-tile[data-rarity="Celestial"]::after { animation:sky-counter 3s linear infinite }
+}

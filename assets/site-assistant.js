@@ -222,7 +222,7 @@
   }
 
   const direct = {
-    resume: { title: 'Download résumé', summary: 'One-page résumé for recruiters and industry opportunities.', href: asset('Tanish_Rajpal_Resume.pdf?v=efa3cbfab656') },
+    resume: { title: 'Download résumé', summary: 'One-page résumé for recruiters and industry opportunities.', href: asset('Tanish_Rajpal_Resume.pdf?v=39a60c806e19') },
     cv: { title: 'Download academic CV', summary: 'Full research experience, publications, and academic background.', href: asset('Tanish_Rajpal_CV.pdf?v=4f1fb7c5920d') },
     contact: { title: 'Reach out to Tanish', summary: 'Contact details and ways to start a conversation.', href: asset('contact.html') },
     posts: { title: 'Browse all posts', summary: 'Search and filter research notes, visits, and talks.', href: asset('Posts/index.html') }
