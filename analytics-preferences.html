@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Visit preferences · Tanish Singh Rajpal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#152a38,#080b12 65%);color:#eff4ff;font:17px/1.55 system-ui}main{max-width:32rem}small,a{color:#76e6cf}small{letter-spacing:.15em}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.08;letter-spacing:-.05em}p{color:#bbc6d8}button{font:inherit;font-weight:600;padding:.7em 1.25em;background:#76e6cf;border:0;border-radius:2em;color:#080b12;cursor:pointer}a{display:inline-block;margin-top:1.5em}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:5px}
+</style>
+<main>
+<small>TSR &nbsp; ✧ &nbsp; VISIT PREFERENCES</small>
+<h1 aria-live="polite">This browser</h1>
+<noscript>Analytics is inactive while JavaScript is off.</noscript>
+<p>Exclude your own visits to tanishsinghrajpal.com. This setting stays in this browser until you undo it or clear site data. Reload any site tabs already open.</p>
+<button hidden></button><br>
+<a href="/">Return to the website ↗</a>
+</main>
+<script>
+const key = 'tsr.excludeAnalytics';
+const button = document.querySelector('button');
+function update(toggle) {
+  const heading = document.querySelector('h1');
+  try {
+    if (toggle) {
+      if (localStorage.getItem(key) === '1') localStorage.removeItem(key);
+      else localStorage.setItem(key, '1');
+    }
+    const excluded = localStorage.getItem(key) === '1';
+    heading.textContent = excluded ? 'This browser is excluded.' : 'Visits can be counted.';
+    button.textContent = excluded ? 'Allow analytics again' : 'Exclude this browser';
+    button.hidden = false;
+  } catch {
+    heading.textContent = 'Enable site storage to save this setting.';
+    button.hidden = true;
+  }
+}
+button.onclick = () => update(true);
+window.addEventListener('storage', () => update(false));
+window.addEventListener('pageshow', () => update(false));
+update(false);
+</script>
+</html>
