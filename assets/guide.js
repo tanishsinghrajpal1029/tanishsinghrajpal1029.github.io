@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=atom3');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom4');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -17,8 +17,21 @@
       <div class="site-guide__header">
         <button class="guide-atom" type="button" aria-label="Play with the atom" title="Play with the atom">
         <svg class="guide-mark" viewBox="-24 -24 48 48" aria-hidden="true">
-          <g fill="none" stroke-width="1.4"><ellipse rx="20" ry="8" stroke="#8ebfff"/><ellipse rx="20" ry="8" transform="rotate(60)" stroke="#c6a0ff"/><ellipse rx="20" ry="8" transform="rotate(-60)" stroke="#6beace"/></g>
+          <g class="atom-orbits" fill="none" stroke-width="1.4"><ellipse rx="20" ry="8" stroke="#8ebfff"/><ellipse rx="20" ry="8" transform="rotate(60)" stroke="#c6a0ff"/><ellipse rx="20" ry="8" transform="rotate(-60)" stroke="#6beace"/></g>
           <path class="atom-sparks" d="M0 -17v-4 M0 17v4 M14.72 -8.5l3.46 -2 M-14.72 8.5l-3.46 2 M14.72 8.5l3.46 2 M-14.72 -8.5l-3.46 -2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0"/>
+          <g class="atom-echoes" fill="none" stroke-width="1.5" opacity="0">
+            <circle r="10" stroke="#72f8dc"/><circle r="10" stroke="#d7acff"/>
+          </g>
+          <g class="atom-twins" fill="none" stroke-width="1.6" opacity="0">
+            <g stroke="#70f4d3"><ellipse rx="11" ry="4" transform="rotate(40)"/><ellipse rx="11" ry="4" transform="rotate(-40)"/><circle r="1.4"/></g>
+            <g stroke="#ffb3e7"><ellipse rx="11" ry="4" transform="rotate(40)"/><ellipse rx="11" ry="4" transform="rotate(-40)"/><circle r="1.4"/></g>
+          </g>
+          <path class="atom-heart" d="M0 12C-3 9-14 2-14-5C-14-13-4-15 0-8C4-15 14-13 14-5C14 2 3 9 0 12Z" fill="#ff89bd" stroke="#ffdaed" opacity="0"/>
+          <g class="atom-stars" fill="#ffe49a" opacity="0">
+            <path d="M-14-22l1.6 4.4L-8-16l-4.4 1.6L-14-10l-1.6-4.4L-20-16l4.4-1.6Z"/>
+            <path d="M14-14l2.4 6.6L23-5l-6.6 2.4L14 4l-2.4-6.6L5-5l6.6-2.4Z"/>
+            <path d="M-6 7l1.8 5.2L1 14l-5.2 1.8L-6 21l-1.8-5.2L-13 14l5.2-1.8Z"/>
+          </g>
           <circle class="atom-wave" r="5" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0"/>
           <circle class="atom-core" r="3.2" fill="white"/>
         </svg>
@@ -258,8 +271,9 @@
   const originalPlaceholder=input.placeholder
   const mark=guide.querySelector('.guide-mark')
   const svgNS='http://www.w3.org/2000/svg'
-  const satellites=[...mark.querySelectorAll('ellipse')].map(orbit=>{
+  const satellites=[...mark.querySelectorAll('.atom-orbits ellipse')].map(orbit=>{
     const group=document.createElementNS(svgNS,'g')
+    group.setAttribute('class','atom-electron')
     group.setAttribute('transform',orbit.getAttribute('transform')||'rotate(0)')
     const dot=document.createElementNS(svgNS,'circle')
     dot.setAttribute('r','2.1')
@@ -279,15 +293,24 @@
   atomButton.addEventListener('mousedown',e=>{
     if(document.activeElement===input)e.preventDefault()
   })
-  let tapTimer
+  const reactions=['spin','bounce','twins','echoes','heart','stars']
+  let remaining=[],lastReaction,tapTimer
+  function drawReaction(){
+    if(!remaining.length)remaining=[...reactions]
+    // Draw without replacement, including across the boundary between rounds.
+    const options=remaining.filter(effect=>effect!==lastReaction)
+    lastReaction=options[Math.floor(Math.random()*options.length)]
+    remaining.splice(remaining.indexOf(lastReaction),1)
+    return lastReaction
+  }
   atomButton.addEventListener('click',()=>{
     clearTimeout(tapTimer)
-    if(atomButton.classList.contains('is-tapped')){
-      atomButton.classList.remove('is-tapped')
-      void atomButton.offsetWidth
-    }
+    atomButton.dataset.reaction=drawReaction()
     atomButton.classList.add('is-tapped')
-    tapTimer=setTimeout(()=>atomButton.classList.remove('is-tapped'),720)
+    tapTimer=setTimeout(()=>{
+      atomButton.classList.remove('is-tapped')
+      delete atomButton.dataset.reaction
+    },1050)
   })
   function welcomeWave(){
     const button=document.createElement('button')

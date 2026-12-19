@@ -207,7 +207,19 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
 }
 .guide-mark[data-state="listening"] .atom-core { fill: currentColor; }
 .guide-atom.is-tapped .atom-core { fill: #fff; }
-.guide-atom.is-tapped .atom-sparks { opacity: 1; }
+/* Keep tap effects separate from the listening and answer states on the SVG. */
+.guide-atom[data-reaction="spin"] .atom-sparks,
+.guide-atom[data-reaction="stars"] .atom-stars,
+.guide-atom[data-reaction="heart"] .atom-heart,
+.guide-atom[data-reaction="echoes"] .atom-echoes,
+.guide-atom[data-reaction="twins"] .atom-twins { opacity: 1; }
+.guide-atom[data-reaction="bounce"] .atom-core { fill: #ffcf76; }
+.guide-atom[data-reaction="twins"] .atom-twins g:first-child { transform: translateX(-12px); }
+.guide-atom[data-reaction="twins"] .atom-twins g:last-child { transform: translateX(12px); }
+.guide-atom[data-reaction="echoes"] .atom-echoes circle:last-child { r: 15px; }
+.guide-atom :is(.atom-heart,.atom-stars path,.atom-twins g,.atom-echoes circle) {
+  transform-origin: center; transform-box: fill-box;
+}
 @media (prefers-reduced-motion: no-preference) {
   body:not(.quiet) .guide-mark[data-state="listening"] {
     animation: spectrum-listen 820ms ease-in-out alternate infinite;
@@ -215,12 +227,51 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
   body:not(.quiet) .guide-mark[data-state="listening"] .atom-core {
     transform: scale(var(--listen-scale, 1)); transition: transform 70ms linear;
   }
-  body:not(.quiet) .guide-atom.is-tapped {
+  body:not(.quiet) .guide-atom[data-reaction="spin"] {
     animation: spectrum-tap 680ms cubic-bezier(.22,.7,.25,1);
   }
-  body:not(.quiet) .guide-atom.is-tapped .atom-sparks {
+  body:not(.quiet) .guide-atom[data-reaction="spin"] .atom-sparks {
     transform-box: view-box; transform-origin: center;
     animation: spectrum-sparks 650ms ease-out both;
+  }
+  body:not(.quiet) [data-reaction="bounce"] { animation: atom-hop 790ms ease-in-out; }
+  body:not(.quiet) [data-reaction="twins"] .atom-twins g {
+    animation: atom-split 940ms ease-in-out both;
+  }
+  body:not(.quiet) [data-reaction="twins"] .atom-twins g:last-child { --offset: 14px; }
+  body:not(.quiet) .guide-atom:is([data-reaction="twins"],[data-reaction="heart"]) .guide-mark > :is(.atom-orbits,.atom-core,.atom-electron) {
+    animation: atom-dim 940ms ease-in-out;
+  }
+  body:not(.quiet) [data-reaction="echoes"] .atom-echoes circle { animation: atom-echo 740ms ease-out both; }
+  body:not(.quiet) [data-reaction="echoes"] .atom-echoes circle:last-child { animation-delay: 210ms; }
+  body:not(.quiet) [data-reaction="heart"] .atom-heart { animation: atom-beat 940ms ease-out both; }
+  body:not(.quiet) [data-reaction="stars"] .atom-stars path { animation: atom-twinkle 690ms ease-in-out both; }
+  body:not(.quiet) [data-reaction="stars"] .atom-stars path:nth-child(2) { animation-delay: 125ms; }
+  body:not(.quiet) [data-reaction="stars"] .atom-stars path:nth-child(3) { animation-delay: 250ms; }
+  @keyframes atom-hop {
+    0%, 100% { transform: none; }
+    14%, 66% { transform: translateY(4px) scale(1.16,.76); }
+    38% { transform: translateY(-10px) scale(.9,1.14) rotate(-22deg); }
+    83% { transform: translateY(-3px) rotate(9deg); }
+  }
+  @keyframes atom-split {
+    0%, 100% { transform: scale(.35); opacity: 0; }
+    35%, 65% { transform: translateX(var(--offset,-14px)) rotate(90deg); opacity: 1; }
+  }
+  @keyframes atom-dim { 30%, 68% { opacity: .13; } }
+  @keyframes atom-echo {
+    0% { transform: scale(.35); opacity: 0; }
+    18% { opacity: 1; }
+    100% { transform: scale(2.1); opacity: 0; }
+  }
+  @keyframes atom-beat {
+    0%, 100% { opacity: 0; transform: scale(.2); }
+    26%, 62% { opacity: 1; transform: scale(1.22); }
+    43%, 78% { opacity: 1; transform: scale(.92); }
+  }
+  @keyframes atom-twinkle {
+    0%, 100% { opacity: 0; transform: scale(.1) rotate(-45deg); }
+    45% { opacity: 1; transform: scale(1.25) rotate(45deg); }
   }
   @keyframes spectrum-listen {
     from { transform: scale(1) rotate(0); }
