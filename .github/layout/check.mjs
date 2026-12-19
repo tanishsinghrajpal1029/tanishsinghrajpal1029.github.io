@@ -366,15 +366,32 @@ async function run(){
         const control=scope.locator('.simran-mobile')
         const menu=scope.locator('#menu')
         await checkWave(scope,'.simran-mobile',true)
+        const icon=control.locator('.simran-wave')
+        const initial=await icon.evaluate(el=>{
+          el.dataset.morphs='0'
+          el.addEventListener('transitionend',event=>{
+            if(event.target===el && event.propertyName==='clip-path')
+              el.dataset.morphs=String(Number(el.dataset.morphs)+1)
+          })
+          return getComputedStyle(el).clipPath
+        })
         const time=await audio.evaluate(el=>el.currentTime)
-        await control.locator('.simran-wave').click({timeout:5000})
+        await icon.click({timeout:5000})
         await scope.locator('.simran-mobile[data-simran="paused"]').waitFor({timeout:4000})
+        await control.locator('[data-morphs="1"]').waitFor({timeout:3000})
+        if(!await icon.evaluate((el,initial)=>getComputedStyle(el).clipPath!==initial &&
+          [...el.children].every(bar=>bar.offsetWidth===4 && bar.offsetHeight===18),initial))
+          throw Error('Mobile bars did not join into the play icon')
         const pausedAt=await audio.evaluate(el=>el.paused ? el.currentTime : -1)
         if(pausedAt<time || await menu.getAttribute('aria-expanded')!=='false' ||
            await control.getAttribute('aria-label')!=='Play Waheguru Simran')
           throw Error('Wave tap failed to pause in place')
         await control.click({timeout:5000})
         await scope.locator('.simran-mobile[data-simran="playing"]').waitFor({timeout:4000})
+        await control.locator('[data-morphs="2"]').waitFor({timeout:3000})
+        if(!await icon.evaluate((el,initial)=>getComputedStyle(el).clipPath===initial &&
+          [...el.children].every(bar=>bar.offsetWidth===2),initial))
+          throw Error('Play icon did not return to the live wave')
         await page.waitForFunction(t=>document.querySelector('audio').currentTime>t,pausedAt,{timeout:3000})
         if(await menu.getAttribute('aria-expanded')!=='false' ||
            await control.getAttribute('aria-label')!=='Pause Waheguru Simran')
@@ -393,7 +410,13 @@ async function run(){
       await page.locator('#contents [data-simran="playing"]').click()
       await page.locator('#contents [data-simran="paused"]').waitFor({timeout:5000})
       await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.ask-play'),'::before').opacity)===0,null,{timeout:3000})
-      if(await page.locator('.simran-mobile .simran-wave').isVisible() || await page.locator('#contents .simran-wave').isVisible()) throw Error('Wave visible while paused')
+      if(await page.locator('#contents .simran-wave').isVisible()) throw Error('Menu wave visible while paused')
+      await page.emulateMedia({reducedMotion:'reduce'})
+      const pausedIcon=page.locator('.simran-mobile[data-simran="paused"] .simran-wave')
+      if(!await pausedIcon.evaluate(el=>getComputedStyle(el).transitionDuration==='0s' &&
+          getComputedStyle(el).clipPath.includes('88% 50%') && el.firstElementChild.offsetWidth===4))
+        throw Error('Reduced motion must show the play icon immediately')
+      await page.emulateMedia({reducedMotion:'no-preference'})
       await page.locator('.monogram').click()
       await checkHalo(false)
       console.log('Prism light verified during playback, motion pause, reduced motion and audio pause')

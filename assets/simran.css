@@ -182,7 +182,28 @@ body.quiet .simran-wash { display: none }
     inset: -5px;
     border-radius: 50%;
   }
-  .top .simran-mobile[data-simran="playing"]::before,
+  /* Keep all five bars mounted. They join edge to edge as the outer
+     silhouette narrows to a triangle, so a second tap can reverse it. */
+  .top .simran-mobile .simran-wave {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-around;
+    width: 20px;
+    height: 18px;
+    gap: 0;
+    opacity: .95;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .top .simran-mobile:is([data-simran="paused"],[data-simran="error"]) .simran-wave {
+    clip-path: polygon(23% 8%, 88% 50%, 88% 50%, 23% 92%);
+  }
+  .top .simran-mobile:is([data-simran="paused"],[data-simran="error"]) .simran-wave i {
+    width: 4px;
+    height: 18px;
+    border-radius: 0;
+    transform: none;
+  }
+  .top .simran-mobile::before,
   .top .simran-mobile span { display: none }
   .top .simran-mobile:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
 }
@@ -194,4 +215,18 @@ body.quiet .simran-wash { display: none }
 }
 @media (max-width:279px) {
   .top:has(.simran-mobile:not([hidden])) .monogram strong { display: none }
+}
+
+@media (max-width:1120px) and (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) .simran-mobile {
+    --morph: 260ms cubic-bezier(.35,0,.2,1);
+    transition: background-color var(--morph), border-color var(--morph);
+  }
+  body:not(.quiet) .simran-mobile .simran-wave {
+    transition: clip-path var(--morph);
+  }
+  body:not(.quiet) .simran-mobile .simran-wave i {
+    transition: width var(--morph), height var(--morph), border-radius var(--morph),
+                transform 110ms linear;
+  }
 }
