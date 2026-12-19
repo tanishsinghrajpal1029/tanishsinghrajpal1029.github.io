@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=spark23');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=hold24');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -650,10 +650,7 @@
   atomButton.addEventListener('click',playAtom)
   function playAtom(){
     countTap(performance.now())
-    if(!panelOpen&&flight&&streak===0){
-      cancelAnimationFrame(orbitId)
-      orbitId=requestAnimationFrame(orbitFrame)
-    }
+    if(!panelOpen&&flight&&streak===0)animateMark()
     clearTap()
     const reaction=drawReaction()
     for(const target of [atomButton,navSymbol]){
@@ -706,10 +703,7 @@
         notice.append(spark)
       }
     }
-    notice.onclick=()=>{
-      if(!panelOpen)toggle(true)
-      openAlbum()
-    }
+    notice.onclick=openAlbum
     function pause(){
       clearTimeout(noticeTimer)
       notice.classList.remove('leaving')
@@ -734,7 +728,10 @@
     album.hidden=true
     for(const child of panel.children)if(child!==album)child.inert=false
     albumButton.setAttribute('aria-expanded','false')
-    if(focus)albumButton.focus()
+    const standalone=album.parentNode===guide
+    if(standalone)panel.append(album)
+    if(standalone)navPlay?.setAttribute('aria-expanded','false')
+    if(focus)(standalone?navPlay:albumButton)?.focus({preventScroll:true})
   }
   let activeCard=null
   function miniature(scene,tile){
@@ -761,6 +758,7 @@
         if(activeCard?.tile===tile)return
         activeCard?.draw(0)
         activeCard={tile,draw,start:performance.now(),last:-Infinity}
+        if(!panelOpen)animateMark()
       }
       tile.onpointerleave=tile.onblur=()=>{
         if(activeCard?.tile!==tile)return
@@ -792,6 +790,7 @@
         tile.onclick=()=>{
           hideAlbum(true)
           startFlight(performance.now(),scene)
+          if(!panelOpen)animateMark()
         }
       }else{
         const star=document.createElement('i')
@@ -811,9 +810,16 @@
       }
       shelf.append(tile)
     })
-    albumButton.setAttribute('aria-expanded','true')
+    backToChat.textContent=panelOpen?'← Back to chat':'✕ Close collection'
+    if(panelOpen){
+      albumButton.setAttribute('aria-expanded','true')
+      for(const child of panel.children)if(child!==album)child.inert=true
+    }else{
+      // Keep the collection outside the hidden, inert conversation.
+      guide.append(album)
+      navPlay?.setAttribute('aria-expanded','true')
+    }
     album.hidden=false
-    for(const child of panel.children)if(child!==album)child.inert=true
     album.scrollTop=0
     backToChat.focus()
   }
@@ -905,20 +911,18 @@
     atomPhase+=dt*.0016*atomSpeed
   }
   function orbitFrame(now){
-    if(!panelOpen&&!flight)return
+    if(!panelOpen&&!flight&&!activeCard)return
     const still=document.body.classList.contains('quiet')||matchMedia('(prefers-reduced-motion: reduce)').matches
-    // A closed sparkle runs just the scene, stopping as soon as it finishes.
-    if(!panelOpen){
-      drawFlight(now,still,navPlay)
-      if(flight)orbitId=requestAnimationFrame(orbitFrame)
-      return
-    }
     // Only the highlighted miniature needs frames. Reuse the atom's animation loop.
     if(activeCard&&!still&&now-activeCard.last>=40){
       activeCard.last=now
       activeCard.draw((now-activeCard.start)/1000)
     }
-    if(flight)drawFlight(now,still)
+    if(flight)drawFlight(now,still,panelOpen?atomButton:navPlay)
+    if(!panelOpen){
+      if(flight||(activeCard&&!still))orbitId=requestAnimationFrame(orbitFrame)
+      return
+    }
     if(wave&&wave.canvas.isConnected)drawWave(still?0:now*.0014)
     advanceAtom(now,still)
     satellites.forEach((group,i)=>{
@@ -938,6 +942,7 @@
     cancelAnimationFrame(orbitId)
     atomTime=null
     if(panelOpen)orbitFrame(performance.now())
+    else if(flight||activeCard)orbitId=requestAnimationFrame(orbitFrame)
   }
   function suggest(label,action){
     const b=document.createElement('button')
@@ -1903,8 +1908,16 @@
   let navPlay
   function updatePlayLabel(open){
     if(!navPlay)return
-    navPlay.title=open?'Play with the navigation atom':'Play with the sparkle'
-    navPlay.setAttribute('aria-label',navPlay.title)
+    const label=open?'Play with the navigation atom':'Play with the sparkle'
+    navPlay.title=open?label:'Tap for a surprise. Hold for Star Collection.'
+    navPlay.setAttribute('aria-label',label)
+    if(open){
+      navPlay.removeAttribute('aria-description')
+      navPlay.removeAttribute('aria-expanded')
+    }else{
+      navPlay.setAttribute('aria-description','Hold or press Down Arrow to open Star Collection')
+      navPlay.setAttribute('aria-expanded','false')
+    }
   }
   function makeAskIcon(button){
     if(!button)return ()=>{}
@@ -1921,8 +1934,61 @@
     navPlay.addEventListener('mousedown',e=>{
       if(panelOpen&&document.activeElement===input)e.preventDefault()
     })
+    navPlay.setAttribute('aria-controls',album.id)
+    let press=null,skipClick=false
+    function cancelHold(){
+      if(!press)return
+      clearTimeout(press.timer)
+      press=null
+      navPlay.classList.remove('is-holding')
+    }
+    function beginHold(id,x,y){
+      cancelHold()
+      skipClick=false
+      if(panelOpen)return
+      navPlay.classList.add('is-holding')
+      press={id,x,y,timer:setTimeout(()=>{
+        cancelHold()
+        skipClick=true
+        if(!panelOpen)openAlbum()
+      },600)}
+    }
+    navPlay.addEventListener('pointerdown',e=>{
+      if(e.button!==0||!e.isPrimary)return
+      beginHold(e.pointerId,e.clientX,e.clientY)
+      if(press)navPlay.setPointerCapture?.(e.pointerId)
+    })
+    navPlay.addEventListener('pointermove',e=>{
+      if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12){
+        skipClick=true
+        cancelHold()
+      }
+    })
+    for(const type of ['pointerup','pointercancel','lostpointercapture']){
+      navPlay.addEventListener(type,e=>{
+        if(press?.id===e.pointerId)cancelHold()
+      })
+    }
+    navPlay.addEventListener('contextmenu',e=>{
+      if(!panelOpen&&(press||skipClick))e.preventDefault()
+    })
+    navPlay.addEventListener('keydown',e=>{
+      if(e.repeat)return
+      if(e.key===' '||e.key==='Enter')skipClick=false
+      if(e.key===' ')beginHold('space')
+      if(e.key==='Escape')cancelHold()
+      if(e.key==='ArrowDown'&&!panelOpen){
+        e.preventDefault()
+        cancelHold()
+        openAlbum()
+      }
+    })
+    navPlay.addEventListener('keyup',e=>{if(e.key===' ')cancelHold()})
+    navPlay.addEventListener('blur',cancelHold)
+    addEventListener('blur',cancelHold)
     navPlay.addEventListener('click',()=>{
-      if(panelOpen)hideAlbum()
+      if(skipClick){skipClick=false;return}
+      hideAlbum()
       playAtom()
     })
     navPlay.innerHTML=`<span class="ask-symbol" aria-hidden="true"><span>✧</span><svg width="20" height="20" viewBox="-10 -10 20 20" fill="none" stroke-width="1.25" stroke-linejoin="round">
@@ -1984,7 +2050,7 @@
     panelMotion=null
     if(panelOpen)return
     panel.hidden=true
-    hideAlbum()
+    if(album.parentNode===panel)hideAlbum()
     if(document.body.classList.contains('landing'))changeSection(homeSection)
   }
   function movePanel(){
@@ -2025,6 +2091,7 @@
   reducedMotion.addEventListener?.('change',()=>{if(reducedMotion.matches)settlePanel()})
   function toggle(open,restoreFocus=true) {
     if(panelOpen===open)return
+    if(open)hideAlbum()
     panelOpen=open
     if(navMark)navMark.dataset.state=open?(mark.dataset.state||'idle'):'idle'
     panel.inert=!open
@@ -2055,6 +2122,7 @@
   close.addEventListener('click', () => toggle(false));
   document.addEventListener('keydown', event => {
     if(event.key==='Escape'&&!panelOpen){
+      hideAlbum(true)
       clearTap()
       clearNotice()
       endFlight()

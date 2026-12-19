@@ -533,3 +533,22 @@ body > canvas.spectrum-flight {
 @media (prefers-reduced-motion:no-preference) {
   body:not(.quiet) .ask-symbol:not(.is-tapped) :is(svg,canvas) { transition:opacity .14s ease-out }
 }
+
+/* The same shelf can be opened independently from the navigation sparkle. */
+.site-guide > .guide-album {
+  position:fixed; inset:auto max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) auto;
+  width:min(408px,calc(100vw - 28px)); max-height:calc(100dvh - 106px);
+  border:1px solid #ffffff30; border-radius:18px; box-shadow:0 22px 60px #03061788;
+}
+.top .ask-play { position:relative; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+.top .ask-play.is-holding::after {
+  content:""; position:absolute; inset:-2px; border-radius:50%; pointer-events:none;
+  box-shadow:0 0 10px #93e9de66; border:1px solid #93e9de;
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) .ask-play.is-holding::after { animation:sparkle-hold .6s ease-out both }
+}
+@keyframes sparkle-hold {
+  from { transform:scale(.55); opacity:0 }
+  to { transform:scale(1.08); opacity:1 }
+}
