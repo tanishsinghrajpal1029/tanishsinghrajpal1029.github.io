@@ -64,25 +64,77 @@ original.textContent='Open full resolution ↗'
 const pdf=original.cloneNode()
 pdf.textContent='Open original PDF ↗'
 zoom.append(original,pdf)
-zoom.onclick=e=>{if(!e.target.closest('a'))zoom.close()}
-function showImage(img,certificate=false){
- const full=q('img',zoom);full.src=img.src;full.alt=img.alt
- q('p',zoom).textContent=img.alt
- zoom.setAttribute('aria-label',img.alt)
- q('button',zoom).setAttribute('aria-label',certificate?'Close certificate':'Close photograph')
+const certificates=all('.certificate-preview a')
+const full=q('img',zoom),caption=q('p',zoom),dismiss=q('button',zoom)
+const gallery=document.createElement('div')
+gallery.className='certificate-browser'
+gallery.innerHTML='<button type="button" aria-label="Previous certificate">←</button><span></span><button type="button" aria-label="Next certificate">→</button>'
+zoom.insertBefore(gallery,full)
+let currentCertificate=-1,swipe=null
+zoom.onclick=e=>{
+ if(e.target===zoom||e.target===dismiss||(currentCertificate<0&&e.target===full))zoom.close()
+}
+function showImage(img,index=-1){
+ const certificate=index>=0
+ currentCertificate=index
+ swipe=null
+ zoom.classList.toggle('browsing',certificate)
+ gallery.hidden=!certificate
+ const position=certificate?(index+1)+' of '+certificates.length:''
+ q('span',gallery).textContent=position
+ full.src=img.src
+ full.alt=img.alt
+ caption.setAttribute('aria-live','polite')
+ caption.textContent=img.alt
+ zoom.setAttribute('aria-label',certificate?'Certificate '+position+' · '+img.alt:img.alt)
+ dismiss.setAttribute('aria-label',certificate?'Close certificate':'Close photograph')
  original.hidden=!certificate
  original.href=img.src
  const source=certificate&&img.closest('a[href$=".pdf"]')
+ if(!source&&document.activeElement===pdf)dismiss.focus()
  pdf.hidden=!source
  if(source)pdf.href=source.href
- zoom.showModal()
+ else pdf.removeAttribute('href')
+ if(!zoom.open)zoom.showModal()
 }
-all('.certificate-preview a').forEach(link=>{
+function browseCertificate(step){
+ if(currentCertificate<0)return
+ const next=(currentCertificate+step+certificates.length)%certificates.length
+ showImage(q('img',certificates[next]),next)
+ if(!paused&&full.animate){
+  full.getAnimations().forEach(animation=>animation.cancel())
+  full.animate([{opacity:.45,transform:'translateX('+step*20+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:190,easing:'ease-out'})
+ }
+}
+gallery.firstElementChild.onclick=()=>browseCertificate(-1)
+gallery.lastElementChild.onclick=()=>browseCertificate(1)
+zoom.onkeydown=e=>{
+ if(currentCertificate<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+ e.preventDefault()
+ browseCertificate(e.key==='ArrowLeft'?-1:1)
+}
+// Leave vertical scrolling and pinch gestures to the browser.
+full.draggable=false
+full.onpointerdown=e=>{
+ swipe=null
+ if(currentCertificate<0||!e.isPrimary||e.button!==0)return
+ swipe={id:e.pointerId,x:e.clientX,y:e.clientY}
+ full.setPointerCapture(e.pointerId)
+}
+full.onpointerup=e=>{
+ if(swipe?.id!==e.pointerId)return
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y
+ swipe=null
+ if(Math.abs(dx)>=45&&Math.abs(dx)>1.4*Math.abs(dy))browseCertificate(dx<0?1:-1)
+}
+full.onpointercancel=full.onlostpointercapture=()=>{swipe=null}
+certificates.forEach((link,index)=>{
  link.setAttribute('aria-haspopup','dialog')
  link.onclick=e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!zoom.showModal)return
   e.preventDefault()
-  showImage(q('img',link),true)
+  showImage(q('img',link),index)
  }
 })
 function enlarge(img){

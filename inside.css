@@ -289,3 +289,24 @@ body.page .site-guide__message--bot>.site-guide__result{font-size:12px;line-heig
 @media (max-width:600px) {
   .certificate-trio { grid-template-columns:1fr; max-width:300px; gap:8px }
 }
+
+.lightbox.browsing { padding:10px clamp(12px,3vw,32px) 20px; overflow-x:hidden }
+.lightbox.browsing > button { width:44px; height:44px; top:10px; right:10px }
+.certificate-browser { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:12px }
+.certificate-browser span { min-width:64px; text-align:center; font-size:14px; font-variant-numeric:tabular-nums; color:var(--muted) }
+.lightbox .certificate-browser button {
+ position:static; width:44px; height:44px; border-radius:50%; border:1px solid var(--line);
+ color:var(--accent); font-size:22px; line-height:1; touch-action:manipulation;
+}
+.lightbox .certificate-browser button:is(:hover,:focus-visible) { background:var(--accent); color:var(--paper) }
+.lightbox.browsing img {
+ width:100%; height:min(600px,60dvh); object-fit:contain; touch-action:pan-y pinch-zoom;
+ user-select:none; -webkit-user-select:none; cursor:grab;
+}
+.lightbox.browsing img:active { cursor:grabbing }
+.lightbox.browsing p { margin-top:12px; line-height:1.4 }
+@media (max-width:600px) and (orientation:portrait) {
+ .lightbox.browsing img { height:68vw }
+ .lightbox.browsing a { font-size:13px }
+ .lightbox.browsing a + a { margin-left:10px }
+}
