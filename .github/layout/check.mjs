@@ -361,11 +361,15 @@ async function run(){
       if(!await audio.evaluate((el,t)=>el.isConnected&&!el.paused&&!el.dataset.interruption&&el.currentTime>t,before))
         throw Error('Simran restarted or paused during navigation')
       console.log('Audio clock advanced through Writing, two stories, Back, Forward and return')
-      await page.setViewportSize({width:369,height:740})
-      async function checkMobile(scope) {
-        const control=scope.locator('.simran-mobile')
+      async function checkMorph(scope,selector) {
+        const control=scope.locator(selector)
         const menu=scope.locator('#menu')
-        await checkWave(scope,'.simran-mobile',true)
+        await checkWave(scope,selector,true)
+        const geometry=()=>control.evaluate(el=>{
+          const label=el.querySelector('span').getBoundingClientRect()
+          return [el.offsetWidth,el.offsetHeight,label.left,label.width].join(',')
+        })
+        const playingSize=await geometry()
         const icon=control.locator('.simran-wave')
         const initial=await icon.evaluate(el=>{
           el.dataset.morphs='0'
@@ -377,32 +381,38 @@ async function run(){
         })
         const time=await audio.evaluate(el=>el.currentTime)
         await icon.click({timeout:5000})
-        await scope.locator('.simran-mobile[data-simran="paused"]').waitFor({timeout:4000})
+        await scope.locator(selector+'[data-simran="paused"]').waitFor({timeout:4000})
         await control.locator('[data-morphs="1"]').waitFor({timeout:3000})
         if(!await icon.evaluate((el,initial)=>getComputedStyle(el).clipPath!==initial &&
           [...el.children].every(bar=>bar.offsetWidth===4 && bar.offsetHeight===18),initial))
-          throw Error('Mobile bars did not join into the play icon')
+          throw Error('Simran bars did not join into the play icon')
+        if(await geometry()!==playingSize) throw Error('Simran button shifted on pause')
         const pausedAt=await audio.evaluate(el=>el.paused ? el.currentTime : -1)
         if(pausedAt<time || await menu.getAttribute('aria-expanded')!=='false' ||
            await control.getAttribute('aria-label')!=='Play Waheguru Simran')
           throw Error('Wave tap failed to pause in place')
         await control.click({timeout:5000})
-        await scope.locator('.simran-mobile[data-simran="playing"]').waitFor({timeout:4000})
+        await scope.locator(selector+'[data-simran="playing"]').waitFor({timeout:4000})
         await control.locator('[data-morphs="2"]').waitFor({timeout:3000})
         if(!await icon.evaluate((el,initial)=>getComputedStyle(el).clipPath===initial &&
           [...el.children].every(bar=>bar.offsetWidth===2),initial))
           throw Error('Play icon did not return to the live wave')
         await page.waitForFunction(t=>document.querySelector('audio').currentTime>t,pausedAt,{timeout:3000})
+        if(await geometry()!==playingSize) throw Error('Simran button shifted on resume')
         if(await menu.getAttribute('aria-expanded')!=='false' ||
            await control.getAttribute('aria-label')!=='Pause Waheguru Simran')
           throw Error('Wave resume disturbed Menu')
       }
-      await checkMobile(page)
+      const desktop='.top > [data-simran]'
+      await checkMorph(page,desktop)
       await page.locator('#posts h2 a[href*="Post14-"]').click()
-      await checkMobile(reader)
+      await checkMorph(reader,desktop)
+      await page.setViewportSize({width:369,height:740})
+      await checkMorph(reader,'.simran-mobile')
       await reader.locator('.back').click()
       await page.locator('#posts').waitFor()
-      console.log('Mobile wave pauses and resumes in place on main and story headers with Menu closed')
+      await checkMorph(page,'.simran-mobile')
+      console.log('Desktop and mobile Simran morphs verified on main and story headers without shifting controls')
       await page.waitForFunction(()=>Number(document.querySelector('.simran-wash').style.opacity)>.25)
       await page.locator('#menu').click()
       await checkWave(page,'#contents [data-simran]',true)
