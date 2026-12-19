@@ -159,20 +159,39 @@ body.quiet .simran-wash { display: none }
 @media (prefers-reduced-motion: reduce) {
   .simran-wash { display: none }
 }
+/* After first play, the wave becomes a separate, stable tap target.
+   Reserve the same space for the play icon when the recording is paused. */
+.top .simran-mobile { display: none }
 @media (max-width:1120px) {
-  .top:has(> [data-simran="playing"]) #menu b {
-    position: relative;
-    color: transparent;
-  }
-  .top:has(> [data-simran="playing"]) #menu .simran-wave {
+  .top nav:has(.simran-mobile:not([hidden])) #menu b { display: none }
+  .top nav .simran-mobile:not([hidden]) {
     display: inline-flex;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%,-50%);
-    align-items: center;
-    gap: 1px;
-    color: var(--accent, #80ebd9);
-    pointer-events: none;
+    position: relative;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    touch-action: manipulation;
   }
+  .top .simran-mobile::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+  }
+  .top .simran-mobile[data-simran="playing"]::before,
+  .top .simran-mobile span { display: none }
+  .top .simran-mobile:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
+}
+@media (max-width:420px) {
+  .top nav:has(.simran-mobile:not([hidden])) { gap: 8px }
+}
+@media (max-width:349px) {
+  .top nav:has(.simran-mobile:not([hidden])) > a:nth-child(n) { display: none }
+}
+@media (max-width:279px) {
+  .top:has(.simran-mobile:not([hidden])) .monogram strong { display: none }
 }

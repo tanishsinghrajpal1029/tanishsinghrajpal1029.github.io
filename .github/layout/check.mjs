@@ -129,6 +129,14 @@ async function scan({pages,widths}){
         dialog.close()
       }
     }
+    // Exercise the opted-in header at every breakpoint without loading audio.
+    const mobileControl=required('.simran-mobile')
+    mobileControl.hidden=false
+    mobileControl.dataset.simran='playing'
+    route='mobile player'
+    for(const x of widths) if(x<=1120){size(x); check(required('.top'))}
+    mobileControl.hidden=true
+    mobileControl.dataset.simran='paused'
     await navigate('recognition')
     size(369)
     required('.certificate-preview a').click()
@@ -354,7 +362,30 @@ async function run(){
         throw Error('Simran restarted or paused during navigation')
       console.log('Audio clock advanced through Writing, two stories, Back, Forward and return')
       await page.setViewportSize({width:369,height:740})
-      await checkWave(page,'#menu',true)
+      async function checkMobile(scope) {
+        const control=scope.locator('.simran-mobile')
+        const menu=scope.locator('#menu')
+        await checkWave(scope,'.simran-mobile',true)
+        const time=await audio.evaluate(el=>el.currentTime)
+        await control.locator('.simran-wave').click({timeout:5000})
+        await scope.locator('.simran-mobile[data-simran="paused"]').waitFor({timeout:4000})
+        const pausedAt=await audio.evaluate(el=>el.paused ? el.currentTime : -1)
+        if(pausedAt<time || await menu.getAttribute('aria-expanded')!=='false' ||
+           await control.getAttribute('aria-label')!=='Play Waheguru Simran')
+          throw Error('Wave tap failed to pause in place')
+        await control.click({timeout:5000})
+        await scope.locator('.simran-mobile[data-simran="playing"]').waitFor({timeout:4000})
+        await page.waitForFunction(t=>document.querySelector('audio').currentTime>t,pausedAt,{timeout:3000})
+        if(await menu.getAttribute('aria-expanded')!=='false' ||
+           await control.getAttribute('aria-label')!=='Pause Waheguru Simran')
+          throw Error('Wave resume disturbed Menu')
+      }
+      await checkMobile(page)
+      await page.locator('#posts h2 a[href*="Post14-"]').click()
+      await checkMobile(reader)
+      await reader.locator('.back').click()
+      await page.locator('#posts').waitFor()
+      console.log('Mobile wave pauses and resumes in place on main and story headers with Menu closed')
       await page.waitForFunction(()=>Number(document.querySelector('.simran-wash').style.opacity)>.25)
       await page.locator('#menu').click()
       await checkWave(page,'#contents [data-simran]',true)
@@ -362,7 +393,7 @@ async function run(){
       await page.locator('#contents [data-simran="playing"]').click()
       await page.locator('#contents [data-simran="paused"]').waitFor({timeout:5000})
       await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.ask-play'),'::before').opacity)===0,null,{timeout:3000})
-      if(await page.locator('#menu .simran-wave').isVisible() || await page.locator('#contents .simran-wave').isVisible()) throw Error('Wave visible while paused')
+      if(await page.locator('.simran-mobile .simran-wave').isVisible() || await page.locator('#contents .simran-wave').isVisible()) throw Error('Wave visible while paused')
       await page.locator('.monogram').click()
       await checkHalo(false)
       console.log('Prism light verified during playback, motion pause, reduced motion and audio pause')

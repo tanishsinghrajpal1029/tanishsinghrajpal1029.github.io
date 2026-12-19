@@ -4,6 +4,7 @@ track.preload = 'none'
 track.hidden = true
 document.body.append(track)
 const buttons = document.querySelectorAll('[data-simran]')
+let started = false
 let reader
 let state = 'paused'
 const status = document.getElementById('simran-status')
@@ -22,12 +23,16 @@ function shapeSample(value, index) {
   return Math.round(.1*value + .9*255*level)
 }
 
-// Overlay the menu glyph without changing the width of the mobile header.
+// Keep Menu and playback separate. Use the same track in the story frame.
 function prepareHeader(doc) {
   const header = doc.querySelector('.top')
-  const glyph = header?.querySelector('#menu b')
-  if (!glyph || glyph.querySelector('.simran-wave')) return
-  glyph.append(header.querySelector('.simran-wave').cloneNode(true))
+  const menu = header?.querySelector('#menu')
+  if (!menu || header.querySelector('.simran-mobile')) return
+  const control = header.querySelector('[data-simran]').cloneNode(true)
+  control.className = 'simran-mobile'
+  control.hidden = !started
+  control.addEventListener('click', toggle)
+  menu.after(control)
   const wash = doc.createElement('i')
   wash.className = 'simran-wash'
   wash.setAttribute('aria-hidden', 'true')
@@ -137,8 +142,11 @@ function update(next) {
   state = next
   const active = state === 'playing' || state === 'loading'
   const label = active ? 'Pause' : state === 'error' ? 'Retry' : 'Play'
+  if (state === 'playing') started = true
+  const controls = document.querySelectorAll('[data-simran]')
   const storyButtons = reader?.contentDocument?.querySelectorAll('[data-simran]') || []
-  for (const button of [...buttons, ...storyButtons]) {
+  for (const button of [...controls, ...storyButtons]) {
+    if (button.classList.contains('simran-mobile')) button.hidden = !started
     button.dataset.simran = state
     button.title = label + ' Waheguru Simran'
     button.setAttribute('aria-label', button.title)
@@ -217,7 +225,7 @@ function openStory(url) {
     target.target = '_top'
     const style = doc.createElement('link')
     style.rel = 'stylesheet'
-    style.href = new URL('./simran.css?v=8', import.meta.url).href
+    style.href = new URL('./simran.css?v=9', import.meta.url).href
     doc.head.append(target, style)
     for (const button of buttons) {
       const copy = doc.importNode(button, true)
