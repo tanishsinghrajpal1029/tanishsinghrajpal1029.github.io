@@ -113,3 +113,21 @@
 .site-guide__header .site-guide__close{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #ffffff26;color:#e1e5f5;background:#ffffff05}
 .site-guide__header .site-guide__close:hover{background:#ffffff1a}
 @media(max-width:370px){.site-guide .site-guide__header{padding:12px;gap:7px;grid-template-columns:32px minmax(0,1fr) 34px}.site-guide__header .guide-mark{width:32px}}
+
+.guide-suggestions { display: flex; align-items: flex-end; flex: none; }
+.guide-suggestions .site-guide__prompts { min-width: 0; flex: 1; }
+.guide-suggestions:has(.guide-shuffle:not([hidden])) .site-guide__prompts { padding-right: 6px; }
+.site-guide .guide-shuffle {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+  padding: 0; margin: 0 14px 10px 0; border-radius: 50%;
+  color: var(--accent, var(--guide-accent)); border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.site-guide .guide-shuffle:is(:hover,:focus-visible) {
+  border-color: currentColor; background: color-mix(in srgb, currentColor 16%, transparent);
+}
+@media (pointer: coarse) { .site-guide .guide-shuffle { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.quiet) .guide-shuffle svg { transition: transform .16s ease-out; }
+  body:not(.quiet) .guide-shuffle:active svg { transform: scale(.82) rotate(-12deg); }
+}

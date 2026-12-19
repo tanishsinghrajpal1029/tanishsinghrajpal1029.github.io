@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=spectrum2');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=shuffle1');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -23,7 +23,14 @@
         <button class="site-guide__close" type="button" aria-label="Close site guide"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5L15 15M5 15L15 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       </div>
       <div class="site-guide__messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
-      <div class="site-guide__prompts" aria-label="Suggested questions"></div>
+      <div class="guide-suggestions">
+        <div class="site-guide__prompts" id="spectrum-questions" role="group" aria-label="Suggested questions"></div>
+        <button class="guide-shuffle" type="button" hidden aria-label="Shuffle suggested questions" title="Shuffle suggested questions" aria-controls="spectrum-questions">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h2c4 0 5 12 12 12h4m-3-3 3 3-3 3M3 18h2c2 0 3.3-1.6 4.5-3.6M14 8c1-1.4 2-2 3.5-2H21m-3-3 3 3-3 3"/>
+          </svg>
+        </button>
+      </div>
       <form class="site-guide__form">
         <input type="text" aria-label="Ask about this website" placeholder="Ask about the work…" maxlength="200" autocomplete="off" required>
         <button type="submit">Ask</button>
@@ -40,6 +47,8 @@
   const close = guide.querySelector('.site-guide__close');
   const messages = guide.querySelector('.site-guide__messages');
   const prompts = guide.querySelector('.site-guide__prompts');
+  const shuffle=guide.querySelector('.guide-shuffle')
+  shuffle.addEventListener('click',shuffleQuestions)
   const form = guide.querySelector('.site-guide__form');
   const input = form.querySelector('input');
   let indexPromise;
@@ -317,6 +326,7 @@
     prompts.append(b)
   }
   function choices(){
+    shuffle.hidden=true
     prompts.replaceChildren()
     if(!section){
       suggestions.forEach(text=>suggest(text,()=>answer(text)))
@@ -612,6 +622,7 @@
     displayedScope=pageScope()
     prompts.replaceChildren()
     const pool=pageQuestions(section,document)
+    shuffle.hidden=pool.length<2
     const items=rotatePrompts(displayedScope,pool,pool.length>=6?3:2)
     for(const item of items)suggest(item.question,()=>answer(item.question,item))
     if(!items.length)suggest('Surprise me',()=>answer('Surprise me'))
@@ -662,6 +673,13 @@
     return choices.sort((a,b)=>b.score-a.score)
       .filter((item,i,all)=>all.findIndex(other=>other.question===item.question)===i).slice(0,limit)
   }
+  function shuffleQuestions(){
+    if(shuffle.hidden||!section||!catalog.length)return
+    const top=messages.scrollTop
+    const reading=messages.scrollHeight-messages.clientHeight-top>4
+    refreshQuestions()
+    if(reading)messages.scrollTop=top
+  }
   function refreshQuestions(){
     if(thread.turns.at(-1)?.scope===pageScope())nextQuestions(true)
     else showPageQuestions()
@@ -672,6 +690,7 @@
     return excerpt(name,32)
   }
   function nextQuestions(reopened=false){
+    shuffle.hidden=thread.list.length>0
     prompts.replaceChildren()
     if(thread.list.length){
       thread.list.slice(0,3).forEach(id=>{
