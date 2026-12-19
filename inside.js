@@ -70,6 +70,44 @@ const gallery=document.createElement('div')
 gallery.className='certificate-browser'
 gallery.innerHTML='<button type="button" aria-label="Previous certificate">←</button><span></span><button type="button" aria-label="Next certificate">→</button>'
 zoom.insertBefore(gallery,full)
+const strip=document.createElement('div')
+strip.className='certificate-strip'
+strip.setAttribute('role','group')
+strip.setAttribute('aria-label','Jump to a certificate')
+zoom.append(strip)
+const thumbs=[]
+function syncThumbnails(index){
+ strip.hidden=index<0
+ if(strip.hidden)return
+ // Reuse the existing previews only once the viewer has been opened.
+ if(!thumbs.length)certificates.forEach((link,i)=>{
+  const source=q('img',link)
+  const button=document.createElement('button')
+  button.type='button'
+  button.title=source.alt
+  button.setAttribute('aria-label','Show certificate '+(i+1)+' · '+source.alt)
+  const thumb=document.createElement('img')
+  thumb.alt=''
+  thumb.draggable=false
+  thumb.src=source.src
+  button.append(thumb)
+  button.onclick=()=>browseCertificate(i-currentCertificate)
+  strip.append(button)
+  thumbs.push(button)
+ })
+ const active=thumbs[index]
+ const moveFocus=strip.contains(document.activeElement)
+ thumbs.forEach(button=>{
+  button.tabIndex=button===active?0:-1
+  if(button===active)button.setAttribute('aria-current','true')
+  else button.removeAttribute('aria-current')
+ })
+ if(moveFocus)active.focus({preventScroll:true})
+ if(strip.scrollWidth>strip.clientWidth){
+  const left=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2
+  strip.scrollTo({left,behavior:paused?'instant':'smooth'})
+ }
+}
 let currentCertificate=-1,swipe=null
 zoom.onclick=e=>{
  if(e.target===zoom||e.target===dismiss||(currentCertificate<0&&e.target===full))zoom.close()
@@ -96,14 +134,15 @@ function showImage(img,index=-1){
  if(source)pdf.href=source.href
  else pdf.removeAttribute('href')
  if(!zoom.open)zoom.showModal()
+ syncThumbnails(index)
 }
 function browseCertificate(step){
- if(currentCertificate<0)return
+ if(currentCertificate<0||!step)return
  const next=(currentCertificate+step+certificates.length)%certificates.length
  showImage(q('img',certificates[next]),next)
  if(!paused&&full.animate){
   full.getAnimations().forEach(animation=>animation.cancel())
-  full.animate([{opacity:.45,transform:'translateX('+step*20+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:190,easing:'ease-out'})
+  full.animate([{opacity:.45,transform:'translateX('+Math.sign(step)*20+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:190,easing:'ease-out'})
  }
 }
 gallery.firstElementChild.onclick=()=>browseCertificate(-1)
