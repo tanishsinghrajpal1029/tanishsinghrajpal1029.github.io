@@ -342,3 +342,34 @@ body > canvas.spectrum-flight {
 }
 
 .site-guide .guide-tile canvas { position:static; inset:auto; pointer-events:none }
+
+.site-guide .site-guide__header { position:relative }
+.site-guide .guide-discovery {
+  position:absolute; z-index:3; top:calc(100% + 10px); left:12px; right:12px;
+  display:flex; justify-content:center; pointer-events:none;
+}
+.site-guide .guide-discovery button {
+  display:flex; align-items:center; gap:10px; padding:9px 15px;
+  border:1px solid #dac18a80; border-radius:18px; color:#fff5db;
+  background:linear-gradient(115deg,#28213b,#111a2c 72%);
+  box-shadow:0 6px 22px #03061799; pointer-events:auto; text-align:left;
+  font-size:14px; line-height:1.35;
+}
+.guide-discovery button:is(:hover,:focus-visible) { border-color:#ffe4a3 }
+.guide-discovery svg { flex:none; color:#ffdb87; filter:drop-shadow(0 0 6px #ffcb6480) }
+.guide-discovery small { display:block; font-size:12px; color:#c8d6ed }
+.guide-discovery b { color:#95ecde; font-size:18px; font-weight:400 }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) .guide-discovery button { animation:discovery-arrive .42s ease-out }
+  body:not(.quiet) .guide-discovery svg { animation:discovery-spark .85s ease-out }
+  body:not(.quiet) .guide-discovery button.leaving { animation:discovery-leave .26s ease-in forwards }
+}
+@keyframes discovery-arrive {
+  from { opacity:0; transform:translateY(-10px) scale(.94) }
+  70% { transform:translateY(2px) scale(1.015) }
+}
+@keyframes discovery-spark {
+  from { transform:scale(.25) rotate(-85deg) }
+  55% { transform:scale(1.25) rotate(10deg) }
+}
+@keyframes discovery-leave { to { opacity:0; transform:translateY(-6px) } }

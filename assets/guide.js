@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=atom8');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom9');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -38,6 +38,7 @@
         </button>
         <div class="site-guide__identity"><strong><button type="button" class="guide-album-toggle" aria-controls="guide-collection" aria-expanded="false" aria-label="Ask Spectrum collection" title="View collection">Ask Spectrum</button></strong><span>Explore Tanish’s work and writing</span></div>
         <button class="site-guide__close" type="button" aria-label="Close site guide"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5L15 15M5 15L15 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <div class="guide-discovery" role="status" aria-live="polite" aria-atomic="true"></div>
       </div>
       <div class="site-guide__messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <div class="guide-suggestions">
@@ -496,7 +497,7 @@
     if(discovered&(1<<index))return
     discovered|=1<<index
     try{localStorage.setItem(collectionKey,String(discovered))}catch{}
-    onDiscovery?.()
+    onDiscovery?.(index)
   }
   function collectionItems(){
     const names=['Butterfly','Galaxy','Saturn','Jellyfish','Bloom']
@@ -617,7 +618,40 @@
   function showStar(){
     albumButton.classList.toggle('has-stars',!!discovered)
   }
-  onDiscovery=showStar
+  const discovery=guide.querySelector('.guide-discovery')
+  let noticeTimer
+  function clearNotice(){
+    clearTimeout(noticeTimer)
+    discovery.replaceChildren()
+  }
+  onDiscovery=index=>{
+    showStar()
+    clearNotice()
+    const notice=document.createElement('button')
+    notice.type='button'
+    notice.setAttribute('aria-controls','guide-collection')
+    notice.innerHTML=`<svg width="26" height="26" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+      <path d="M11 3Q12 14 22 15Q12 16 11 27Q10 16 0 15Q10 14 11 3M22 0L23 5L28 6L23 7L22 12L21 7L16 6L21 5Z"/>
+    </svg><span><strong></strong><small>Added to Star Collection</small></span><b aria-hidden="true">→</b>`
+    notice.querySelector('strong').textContent=collectionItems()[index].name
+    notice.onclick=openAlbum
+    function pause(){
+      clearTimeout(noticeTimer)
+      notice.classList.remove('leaving')
+    }
+    function schedule(){
+      pause()
+      noticeTimer=setTimeout(()=>{
+        if(document.activeElement===notice||notice.matches(':hover'))return
+        notice.classList.add('leaving')
+        noticeTimer=setTimeout(clearNotice,270)
+      },5000)
+    }
+    notice.onfocus=notice.onpointerenter=pause
+    notice.onblur=notice.onpointerleave=schedule
+    discovery.append(notice)
+    schedule()
+  }
   showStar()
   function hideAlbum(focus=false){
     if(album.hidden)return
@@ -642,6 +676,7 @@
     return canvas
   }
   function openAlbum(){
+    clearNotice()
     endFlight()
     readCollection()
     showStar()
@@ -819,6 +854,7 @@
     catch{note.textContent='Memory is limited to this page. Answers come from the site and linked sources.'}
   }
   reset.onclick=()=>{
+    clearNotice()
     hideAlbum()
     endFlight()
     epoch++
@@ -1549,6 +1585,7 @@
       if(next&&initialized&&!panel.hidden&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
       return
     }
+    clearNotice()
     hideAlbum()
     endFlight()
     epoch++
@@ -1696,7 +1733,7 @@
   choices()
 
   function toggle(open) {
-    if(!open){hideAlbum();endFlight()}
+    if(!open){clearNotice();hideAlbum();endFlight()}
     panel.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
     launcher.setAttribute('aria-label', open ? 'Hide website guide' : 'Open website guide');
