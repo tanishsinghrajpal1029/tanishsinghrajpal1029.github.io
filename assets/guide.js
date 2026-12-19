@@ -401,6 +401,10 @@
   // A question is available only if its answer exists in the current source
   // or in a closely related story. The patterns match prose, not catalog positions.
   const questionBank=[
+    [/^Thank you to Braulio/i,'Who helped bring the talk to QubitHUB?'],
+    [/^Thanks to DTU/i,'Who organized the decoder hackathon?'],
+    [/^On October 7, I went to Stanford/i,'Which talk did he attend at Q-FARM?'],
+    [/^I left wanting to understand/i,'What did he want to learn after DEFCON?'],
     [/^My path into quantum/i,'How did he get into quantum computing?'],
     [/^I.m applying to PhD/i,'What does he want to study next?'],
     [/^I.m a graduate student/i,'Where does he study?'],
@@ -494,6 +498,8 @@
       if(!entry)return
       entry.passages.forEach(({text},index)=>{
         const question=questionBank.find(([pattern])=>pattern.test(text))?.[1]
+        // Story hooks can be shortened versions of the same archive paragraph.
+        if(questions.some(q=>q.find&&text.startsWith(q.find.body.slice(0,40))))return
         if(question)add(question,{id:catalog.indexOf(entry),index})
       })
     }
@@ -511,9 +517,11 @@
         const count=questions.length
         passages(story)
         if(stories.length>1)questions.splice(count+1)
-        if(questions.length===3)break
       }
-      if(!questions.length)add('What are the latest posts?',{command:'Latest posts'})
+      if(questions.length<3){
+        add('What are the latest posts?',{command:'Latest posts'})
+        add('Where can I browse all the posts?',{doc:direct.posts})
+      }
     }else if(key==='recruiters'){
       add('Can I see his résumé?',{doc:direct.resume})
       add('Where is his academic CV?',{doc:direct.cv})
@@ -522,6 +530,7 @@
       add('How can I reach Tanish?',{doc:direct.contact})
       add('What could I ask about quantum games?',{find:finds[0]})
       add('What could I ask about networks?',{find:finds[1]})
+      add('How could I start a research conversation?',{find:finds[2]})
     }else{
       const labels={
         carton:['How likely is one test to find a bad egg?','What does checking cost?','Can a good sample hide a bad egg?'],
@@ -543,16 +552,39 @@
           const detail=['Who built The Last Call?','What was his role at DuQuantum?','How can learners review AI decisions?','Who built Phase Hunter?','How did he model the portfolio?'][i]
           if(entry?.passages.length)add(detail,{id:catalog.indexOf(entry),index:0})
           if(i===0&&entry)passages(entry)
+          const extra=[null,'What did Team Popeyes score?','What decisions need human approval?','What does the notebook compare?','What part of the circuit did he build?'][i]
+          if(extra&&entry?.passages.length)add(extra,{id:catalog.indexOf(entry),index:0})
         }
       })
-      if(key==='reader'&&questions.length<2){
+      if(key==='reader'){
         passages(catalog.find(e=>e.kind==='post'&&new URL(e.href).pathname===location.pathname))
+      }
+      if(key.endsWith('-research'))passages(catalog.find(e=>e.kind==='research'&&e.href.endsWith('#'+key)))
+      if(key==='experience'){
+        const security=catalog.find(e=>e.kind==='experience'&&e.title.includes('Penetration'))
+        if(security)add('What did he find in the Android app?',{id:catalog.indexOf(security),index:0})
+      }
+      if(key==='publications'&&questions.length<3){
+        const papers=catalog.filter(e=>e.kind==='publication')
+        nodes.forEach((node,i)=>{
+          if(node.hidden||!papers[i])return
+          const id=catalog.indexOf(papers[i])
+          add('Who wrote the paper?',{id,index:0})
+          if(papers[i].passages[2])add('What approach did the paper take?',{id,index:2})
+        })
+      }
+      if(key==='recognition'&&nodes[4]&&!nodes[4].hidden&&questions.length===1){
+        const role=nodes[4].textContent.replace(/\s+/g,' ').trim()
+        const entry=catalog.find(e=>e.kind==='recognition'&&e.title==='Student Ambassador')
+        if(entry&&role){
+          add('When did he become an ambassador?',{role,id:catalog.indexOf(entry)})
+        }
       }
       if(key==='recognition'&&questions.length===1&&nodes[3]&&!nodes[3].hidden){
         passages(catalog.find(e=>e.kind==='post'&&e.title.startsWith('Learning across the quantum stack')))
       }
     }
-    return questions.slice(0,3)
+    return questions
   }
   function pageScope(){
     const key=section.key
@@ -561,15 +593,31 @@
     return [location.href,filter,posts].join('|')
   }
   let displayedScope=''
+  // Remember only the order of public prompt labels, locally in this tab.
+  // Move shown labels to the back so unseen ones win even when filters change.
+  const promptHistory=new Map()
+  function rotatePrompts(key,pool,limit){
+    const history=promptHistory.get(key)||[]
+    const ordered=[...pool].sort((a,b)=>history.indexOf(a.question)-history.indexOf(b.question))
+    // Even a two-question selection should offer something different on reopening.
+    const batch=ordered.slice(0,history.length&&pool.length===2?1:limit)
+    const labels=batch.map(item=>item.question)
+    const recent=history.filter(q=>!labels.includes(q)).concat(labels)
+    promptHistory.delete(key)
+    promptHistory.set(key,recent.slice(-60))
+    if(promptHistory.size>50)promptHistory.delete(promptHistory.keys().next().value)
+    return batch
+  }
   function showPageQuestions(){
     displayedScope=pageScope()
     prompts.replaceChildren()
-    const items=pageQuestions(section,document)
+    const pool=pageQuestions(section,document)
+    const items=rotatePrompts(displayedScope,pool,pool.length>=6?3:2)
     for(const item of items)suggest(item.question,()=>answer(item.question,item))
     if(!items.length)suggest('Surprise me',()=>answer('Surprise me'))
     messages.scrollTop=messages.scrollHeight
   }
-  function followUps(){
+  function followUps(limit=2){
     const t=thread.topic,entry=catalog[t?.id]
     if(thread.list.length)return []
     // Contact and document requests don't replace the active story, but the
@@ -612,14 +660,18 @@
       if(id!==t.id&&group.test(doc.title))scan(doc,id)
     })
     return choices.sort((a,b)=>b.score-a.score)
-      .filter((item,i,all)=>all.findIndex(other=>other.question===item.question)===i).slice(0,2)
+      .filter((item,i,all)=>all.findIndex(other=>other.question===item.question)===i).slice(0,limit)
+  }
+  function refreshQuestions(){
+    if(thread.turns.at(-1)?.scope===pageScope())nextQuestions(true)
+    else showPageQuestions()
   }
   function choiceLabel(entry){
     const areas={'entanglement-research':'Networks','chemistry-research':'Chemistry','security-research':'Security'}
     const name=areas[entry.href.split('#')[1]]||entry.title.split(/ — | · /)[0]
     return excerpt(name,32)
   }
-  function nextQuestions(){
+  function nextQuestions(reopened=false){
     prompts.replaceChildren()
     if(thread.list.length){
       thread.list.slice(0,3).forEach(id=>{
@@ -627,8 +679,19 @@
         suggest(label,()=>answer(label))
       })
     }else{
-      const items=followUps()
-      for(const {question} of items)suggest(question,()=>answer(question))
+      const pool=followUps(Infinity)
+      const key=displayedScope+'|topic:'+thread.topic?.id
+      if(!reopened)promptHistory.delete(key)
+      if(reopened&&pool.length<3){
+        const topic=catalog[thread.topic?.id]
+        if(topic&&thread.topic.index>=0)pool.push({question:'Where can I read the original?',command:'Source'})
+        const browse={research:['What else is he researching?','Current research'],publication:['Which other papers has he written?','Publications'],projects:['What else has he built?','Projects'],experience:['Where else has he worked?','Experience'],recognition:['What else has he won?','Awards'],post:['What are his latest posts?','Latest posts']}
+        const [question,command]=browse[topic?.kind]||['What is he researching?','Current research']
+        pool.push({question,command})
+        if(pool.length===1)pool.push({question:'Where can I find his writing?',doc:direct.posts})
+      }
+      const items=rotatePrompts(key,pool,2)
+      for(const item of items)suggest(item.question,()=>answer(item.question,item))
       if(!items.length){
         const kind=catalog[thread.topic?.id]?.kind
         const browse={publication:'Publications',projects:'Projects',experience:'Experience',recognition:'Awards',post:'Latest posts'}[kind]||'Current research'
@@ -720,7 +783,11 @@
       nextQuestions()
     }
     if(follow&&!follow.find&&!follow.command){
-      if(follow.doc)return reply(follow.doc===direct.contact?'Here’s how to reach Tanish.':'Here’s the document.',[catalog.indexOf(follow.doc)])
+      if(follow.doc)return reply(follow.doc===direct.contact?'Here’s how to reach Tanish.':follow.doc===direct.posts?'Here are all the posts.':'Here’s the document.',[catalog.indexOf(follow.doc)])
+      if(follow.role){
+        remember(follow.id,-1,follow.role)
+        return reply(follow.role,[follow.id],'From the site')
+      }
       const entry=catalog[follow.id]
       const text=entry.passages[follow.index].text
       remember(follow.id,follow.index,text)
@@ -1020,7 +1087,7 @@
   })
   function welcome(){
     if(initialized){
-      if(section&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
+      if(section&&catalog.length)refreshQuestions()
       return
     }
     if(section&&thread.turns.length){
