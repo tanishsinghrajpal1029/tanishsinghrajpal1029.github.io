@@ -268,10 +268,10 @@ async function run(){
       await iconLight(page,'.top .ask-play')
       await page.locator('.top .ask').click()
       await iconLight(page,'.site-guide .guide-atom')
-      const input=page.locator('.site-guide__form input')
-      await input.fill('Surprise me')
+      const chatInput=page.locator('.site-guide__form input')
+      await chatInput.fill('Surprise me')
       for(const state of ['listening','answered']){
-        if(state==='answered') await input.press('Enter')
+        if(state==='answered') await chatInput.press('Enter')
         await page.waitForFunction(s=>['.guide-mark','.nav-atom'].every(selector=>
           document.querySelector(selector)?.dataset.state===s),state,{timeout:4000})
       }
