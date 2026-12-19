@@ -332,3 +332,19 @@ body.page .site-guide__message--bot>.site-guide__result{font-size:12px;line-heig
  body:not(.quiet) .certificate-strip button { transition:opacity .18s,border-color .18s,transform .18s }
  body:not(.quiet) .certificate-strip button:is(:hover,[aria-current]) { transform:translateY(-2px) }
 }
+
+.lightbox .certificate-peek {
+ position:absolute; z-index:2; transform:translateY(-100%); pointer-events:none;
+ width:min(244px,72vw); padding:8px; border:1px solid var(--accent); border-radius:12px;
+ background:#111828; color:#f4f7ff; box-shadow:0 10px 32px #030615aa;
+ text-align:center; font:500 13px/1.35 var(--font-sans);
+}
+.lightbox .certificate-peek img { width:100%; max-height:30dvh; object-fit:contain; border-radius:6px }
+.certificate-peek span { display:block; margin:7px 3px 2px }
+@media (prefers-reduced-motion:no-preference) {
+ body:not(.quiet) .certificate-peek { transform-origin:bottom; animation:certificate-pop .15s ease-out }
+}
+@keyframes certificate-pop {
+ from { opacity:0; transform:translateY(calc(-100% + 5px)) scale(.94) }
+ to { opacity:1; transform:translateY(-100%) scale(1) }
+}

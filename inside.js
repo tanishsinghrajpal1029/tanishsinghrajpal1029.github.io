@@ -75,6 +75,40 @@ strip.className='certificate-strip'
 strip.setAttribute('role','group')
 strip.setAttribute('aria-label','Jump to a certificate')
 zoom.append(strip)
+// Keep the preview outside the scrolling strip so its edges aren't clipped.
+const peek=document.createElement('div')
+peek.className='certificate-peek'
+peek.setAttribute('aria-hidden','true')
+peek.hidden=true
+peek.innerHTML='<img alt=""><span></span>'
+zoom.append(peek)
+let previewButton=null
+function hidePeek(){
+ previewButton=null
+ peek.hidden=true
+}
+function placePeek(){
+ if(!previewButton)return
+ const center=previewButton.offsetLeft+previewButton.offsetWidth/2-strip.scrollLeft
+ if(center<0||center>strip.clientWidth)return hidePeek()
+ const left=Math.max(0,Math.min(center-peek.offsetWidth/2,strip.clientWidth-peek.offsetWidth))
+ peek.style.left=(strip.offsetLeft+left)+'px'
+ peek.style.top=strip.offsetTop+'px'
+}
+function showPeek(button,source){
+ if(!zoom.open||strip.hidden)return
+ previewButton=button
+ q('img',peek).src=source.src
+ q('span',peek).textContent=source.alt
+ peek.hidden=false
+ placePeek()
+}
+strip.onscroll=placePeek
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(placePeek).observe(strip)
+zoom.onclose=hidePeek
+zoom.oncancel=e=>{
+ if(!peek.hidden){e.preventDefault();hidePeek()}
+}
 const thumbs=[]
 function syncThumbnails(index){
  strip.hidden=index<0
@@ -84,25 +118,33 @@ function syncThumbnails(index){
   const source=q('img',link)
   const button=document.createElement('button')
   button.type='button'
-  button.title=source.alt
+  button.onpointerenter=e=>{if(e.pointerType!=='touch')showPeek(button,source)}
+  button.onfocus=()=>{
+   if(!button.matches(':focus-visible'))return
+   if(button.offsetLeft<strip.scrollLeft||button.offsetLeft+button.offsetWidth>strip.scrollLeft+strip.clientWidth){
+    strip.scrollLeft=button.offsetLeft-(strip.clientWidth-button.offsetWidth)/2
+   }
+   showPeek(button,source)
+  }
+  button.onpointerleave=button.onblur=()=>{if(previewButton===button)hidePeek()}
   button.setAttribute('aria-label','Show certificate '+(i+1)+' · '+source.alt)
   const thumb=document.createElement('img')
   thumb.alt=''
   thumb.draggable=false
   thumb.src=source.src
   button.append(thumb)
-  button.onclick=()=>browseCertificate(i-currentCertificate)
+  button.onclick=()=>{hidePeek();browseCertificate(i-currentCertificate)}
   strip.append(button)
   thumbs.push(button)
  })
  const active=thumbs[index]
  const moveFocus=strip.contains(document.activeElement)
  thumbs.forEach(button=>{
-  button.tabIndex=button===active?0:-1
   if(button===active)button.setAttribute('aria-current','true')
   else button.removeAttribute('aria-current')
  })
  if(moveFocus)active.focus({preventScroll:true})
+ hidePeek()
  if(strip.scrollWidth>strip.clientWidth){
   const left=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2
   strip.scrollTo({left,behavior:paused?'instant':'smooth'})
@@ -113,6 +155,7 @@ zoom.onclick=e=>{
  if(e.target===zoom||e.target===dismiss||(currentCertificate<0&&e.target===full))zoom.close()
 }
 function showImage(img,index=-1){
+ hidePeek()
  const certificate=index>=0
  currentCertificate=index
  swipe=null
