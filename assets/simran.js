@@ -8,6 +8,48 @@ let reader
 let state = 'paused'
 const status = document.getElementById('simran-status')
 
+// Five frequency levels per 100 ms of the mastered track. Follow the media
+// clock, so buffering, background tabs and story navigation cannot cause drift.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let levels, loadingLevels, waveTimer
+function syncWave() {
+  clearTimeout(waveTimer)
+  if (state !== 'playing' || track.paused || document.hidden || reducedMotion.matches) return
+  if (!levels) {
+    if (loadingLevels) return
+    loadingLevels = true
+    fetch(new URL('./simran-levels.bin', import.meta.url))
+      .then(response => {
+        if (!response.ok) throw Error('Missing levels')
+        return response.arrayBuffer()
+      })
+      .then(data => {
+        if (!data.byteLength || data.byteLength % 5) return
+        if (Number.isFinite(track.duration) && Math.abs(data.byteLength/50-track.duration)>1) return
+        levels = new Uint8Array(data)
+        syncWave()
+      })
+      .catch(() => {}) // The static indicator and audio work independently.
+      .finally(() => { loadingLevels = false })
+    return
+  }
+  const doc = reader?.contentDocument || document
+  if (doc.body && !doc.body.classList.contains('quiet')) {
+    const offset = Math.min(levels.length-5, 5*Math.floor(track.currentTime*10))
+    for (const wave of doc.querySelectorAll('[data-simran="playing"] .simran-wave')) {
+      if (!wave.getClientRects().length) continue
+      Array.from(wave.children).forEach((bar, i) => {
+        const scale = .42 + .58*levels[offset+i]/255
+        bar.style.setProperty('--simran-scale', scale.toFixed(3))
+      })
+    }
+  }
+  waveTimer = setTimeout(syncWave, 100)
+}
+document.addEventListener('visibilitychange', syncWave)
+reducedMotion.addEventListener('change', syncWave)
+track.addEventListener('seeked', syncWave)
+
 function update(next) {
   state = next
   const active = state === 'playing' || state === 'loading'
@@ -20,6 +62,7 @@ function update(next) {
     button.querySelector('span').textContent = button.closest('#contents')
       ? button.title : state === 'error' ? 'Retry' : 'Simran'
   }
+  syncWave()
   status.textContent = state === 'error' ? 'Audio unavailable. Please try again.' : ''
 }
 
@@ -90,7 +133,7 @@ function openStory(url) {
     target.target = '_top'
     const style = doc.createElement('link')
     style.rel = 'stylesheet'
-    style.href = new URL('./simran.css?v=3', import.meta.url).href
+    style.href = new URL('./simran.css?v=4', import.meta.url).href
     doc.head.append(target, style)
     for (const button of buttons) {
       const copy = doc.importNode(button, true)
@@ -112,6 +155,7 @@ function leaveStory() {
   dialog.replaceChildren()
   dialog.remove()
   base.remove()
+  syncWave()
   document.title = previousTitle
   if (opener?.isConnected) opener.focus({preventScroll:true})
   dispatchEvent(new HashChangeEvent('hashchange'))

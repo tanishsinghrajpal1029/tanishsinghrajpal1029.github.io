@@ -178,11 +178,33 @@ async function run(){
       async function checkWave(scope, selector, moving) {
         const wave=scope.locator(selector+' .simran-wave')
         await wave.waitFor({state:'visible',timeout:5000})
-        const bars=await wave.locator('i').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).animationName))
-        if(bars.length!==5||bars.some(name=>name!==(moving?'simran-pulse':'none')))
-          throw Error('Unexpected playback animation: '+bars)
+        // Compare two distinct sets of bar heights to the actual recording
+        // at the current playback time. An unrelated looping animation fails.
+        const data=readFileSync('assets/simran-levels.bin')
+        const seen=new Set()
+        const deadline=Date.now()+5000
+        while(Date.now()<deadline){
+          const bars=await wave.locator('i').evaluateAll(nodes=>nodes.map(n=>({
+            scale:n.style.getPropertyValue('--simran-scale'),
+            transform:getComputedStyle(n).transform,
+            animation:getComputedStyle(n).animationName
+          })))
+          if(bars.length!==5||bars.some(b=>b.animation!=='none')) throw Error('Invalid Simran indicator')
+          if(!moving){
+            if(bars.every(b=>b.transform==='none')) return
+          } else {
+            const tick=await page.locator('audio').evaluate(el=>Math.floor(el.currentTime*10))
+            for(let t=Math.max(0,tick-4);t<=tick;t++){
+              if(bars.every((b,i)=>b.scale===(.42+.58*data[5*t+i]/255).toFixed(3)))
+                seen.add(bars.map(b=>b.scale).join(','))
+            }
+            if(seen.size>=2) return
+          }
+          await new Promise(resolve=>setTimeout(resolve,100))
+        }
+        throw Error('Recording levels and Simran indicator disagree at '+selector)
       }
-      if(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('.mp3'))))
+      if(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('.mp3')||r.name.endsWith('simran-levels.bin'))))
         throw Error('Audio loaded before opt-in')
       await page.locator('.top > [data-simran]').click()
       await page.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
@@ -223,7 +245,7 @@ async function run(){
       await page.locator('#contents [data-simran="playing"]').click()
       await page.locator('#contents [data-simran="paused"]').waitFor({timeout:5000})
       if(await page.locator('#contents .simran-wave').isVisible()) throw Error('Wave visible while paused')
-      console.log('Playback wave verified on desktop, in a story, on mobile and with reduced motion')
+      console.log('Recording-synced levels verified on desktop, in a story, on mobile and with reduced motion')
       console.log('Simran stays unloaded until Play and pauses from Menu')
       return result
     } finally {await browser.close()}
