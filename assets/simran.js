@@ -24,6 +24,9 @@ function update(next) {
 }
 
 track.addEventListener('playing', () => update('playing'))
+track.addEventListener('waiting', () => {
+  if (!track.paused) update('loading')
+})
 track.addEventListener('pause', () => update('paused'))
 track.addEventListener('ended', () => update('paused'))
 track.addEventListener('error', () => update('error'))
@@ -87,7 +90,7 @@ function openStory(url) {
     target.target = '_top'
     const style = doc.createElement('link')
     style.rel = 'stylesheet'
-    style.href = new URL('./simran.css?v=2', import.meta.url).href
+    style.href = new URL('./simran.css?v=3', import.meta.url).href
     doc.head.append(target, style)
     for (const button of buttons) {
       const copy = doc.importNode(button, true)

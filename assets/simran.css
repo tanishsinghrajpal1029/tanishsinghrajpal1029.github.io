@@ -36,6 +36,37 @@
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
+/* A quiet playback indicator, separate from the pause control. */
+.simran-wave { display: none }
+[data-simran="playing"] .simran-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+  opacity: .84;
+}
+.simran-wave i {
+  width: 2px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.simran-wave i:nth-child(2) { height: 10px; animation-delay: -.36s }
+.simran-wave i:nth-child(3) { height: 14px; animation-delay: -.72s }
+.simran-wave i:nth-child(4) { height: 10px; animation-delay: -1.08s }
+.simran-wave i:nth-child(5) { animation-delay: -1.44s }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.quiet) [data-simran="playing"] .simran-wave i {
+    animation-name: simran-pulse;
+    animation-duration: 1.8s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+}
+@keyframes simran-pulse {
+  0%, 100% { transform: scaleY(.48) }
+  50% { transform: scaleY(1) }
+}
 #simran-status { font-size: 13px; color: var(--muted) }
 @media(max-width:1120px) {
   .top > [data-simran] { display: none }
