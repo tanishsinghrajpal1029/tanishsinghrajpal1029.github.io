@@ -641,6 +641,12 @@
       .form-success a { width: 100%; margin-left: 0; }
     }
 
+    @media (max-width: 420px) {
+      .contact-item { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+      .contact-icon { display: none; }
+      .copy-email { justify-self: start; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         scroll-behavior: auto !important;
