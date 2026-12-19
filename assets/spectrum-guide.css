@@ -495,3 +495,12 @@ body > canvas.spectrum-flight {
   body:not(.quiet) .guide-tile[data-rarity="Celestial"]::before { animation:sky-orbit 4s linear infinite }
   body:not(.quiet) .guide-tile[data-rarity="Celestial"]::after { animation:sky-counter 3s linear infinite }
 }
+
+.top .ask { white-space:nowrap }
+.top .ask-symbol { position:relative; display:inline-block; pointer-events:none }
+.top .ask-symbol > span { visibility:hidden }
+.top .ask-symbol svg {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:1.42em; height:1.42em; max-width:none; overflow:visible;
+}
+.top .ask[aria-expanded="true"] .ask-symbol svg { filter:drop-shadow(0 0 4px #8ebfff77) }

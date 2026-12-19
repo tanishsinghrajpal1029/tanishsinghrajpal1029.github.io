@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=anchor17');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=morph18');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -1836,7 +1836,43 @@
   const askButton=document.querySelector('.ask')
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
   let panelMotion=null
+  // Keep the sparkle's original advance width, even while the orbits extend past it.
+  function makeAskIcon(button){
+    if(!button)return ()=>{}
+    button.innerHTML=`Ask <span class="ask-symbol" aria-hidden="true"><span>✧</span><svg width="20" height="20" viewBox="-10 -10 20 20" fill="none" stroke-width="1.25" stroke-linejoin="round">
+      <path stroke="currentColor"/><path stroke="#c6a0ff"/><path stroke="#70f4d3"/>
+      <circle fill="currentColor" r="0"/>
+    </svg></span>`
+    const paths=button.querySelectorAll('path')
+    const core=button.querySelector('circle')
+    return p=>{
+      // Interpolate four concave sparkle edges into a single ellipse, then fan it out.
+      const x=6.5+2.5*p,y=6.5-2.8*p
+      const a=1.8+(x-1.8)*p,b=1+(.5523*y-1)*p
+      const c=1+(.5523*x-1)*p,d=1.8+(y-1.8)*p
+      const curve=`M${x} 0 C${a} ${b} ${c} ${d} 0 ${y} C${-c} ${d} ${-a} ${b} ${-x} 0 C${-a} ${-b} ${-c} ${-d} 0 ${-y} C${c} ${-d} ${a} ${-b} ${x} 0Z`
+      paths.forEach((path,i)=>{
+        path.setAttribute('d',curve)
+        path.setAttribute('transform','rotate('+[0,60,-60][i]*p+')')
+        if(i)path.setAttribute('opacity',p)
+      })
+      paths[0].style.stroke='color-mix(in srgb, #8ebfff '+p*100+'%, currentColor)'
+      core.setAttribute('r',1.52*p)
+    }
+  }
+  const drawAskIcon=makeAskIcon(askButton)
+  drawAskIcon(0)
+  let iconFrame=0
+  function followPanel(){
+    // Use the panel's eased progress so reversals never restart the icon.
+    const progress=panelMotion?.effect?.getComputedTiming().progress
+    if(progress==null)return
+    drawAskIcon(progress)
+    iconFrame=requestAnimationFrame(followPanel)
+  }
   function settlePanel(){
+    cancelAnimationFrame(iconFrame)
+    drawAskIcon(panelOpen?1:0)
     panelMotion?.cancel()
     panelMotion=null
     if(panelOpen)return
@@ -1876,6 +1912,8 @@
     }
     panelMotion.playbackRate=panelOpen?1:-1.45
     panelMotion.play()
+    cancelAnimationFrame(iconFrame)
+    followPanel()
   }
   reducedMotion.addEventListener?.('change',()=>{if(reducedMotion.matches)settlePanel()})
   function toggle(open,restoreFocus=true) {
