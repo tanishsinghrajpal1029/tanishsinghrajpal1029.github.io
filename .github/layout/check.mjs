@@ -189,7 +189,7 @@ async function run(){
     await driver.manage().setTimeouts({script:420000,pageLoad:30000})
     await driver.get(url)
     const result=await driver.executeAsyncScript(`
-      const done=arguments[arguments.length-1]
+      const done=arguments[arguments.length-1];
       (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
     `,input)
     if(result.failure) throw Error(result.failure)
