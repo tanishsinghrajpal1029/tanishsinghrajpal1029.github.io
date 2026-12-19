@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=atom11');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom12');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -645,7 +645,25 @@
     notice.innerHTML=`<svg width="26" height="26" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
       <path d="M11 3Q12 14 22 15Q12 16 11 27Q10 16 0 15Q10 14 11 3M22 0L23 5L28 6L23 7L22 12L21 7L16 6L21 5Z"/>
     </svg><span><strong></strong><small>Added to Star Collection</small></span><b aria-hidden="true">→</b>`
-    notice.querySelector('strong').textContent=collectionItems()[index].name
+    const {name,rarity}=collectionItems()[index]
+    const title=notice.querySelector('strong')
+    title.textContent=name
+    if(rarity){
+      notice.dataset.rarity=rarity
+      const badge=document.createElement('em')
+      badge.textContent=rarity
+      title.after(badge)
+    }
+    if(rarity==='Mythic'){
+      for(let i=0;i<14;i++){
+        const spark=document.createElement('i')
+        spark.setAttribute('aria-hidden','true')
+        spark.style.setProperty('--x',(i%7-3)*32+'px')
+        spark.style.setProperty('--y',(i<7?-1:1)*(48+i%3*9)+'px')
+        spark.style.setProperty('--delay',(.22+i%7*.09)+'s')
+        notice.append(spark)
+      }
+    }
     notice.onclick=openAlbum
     function pause(){
       clearTimeout(noticeTimer)

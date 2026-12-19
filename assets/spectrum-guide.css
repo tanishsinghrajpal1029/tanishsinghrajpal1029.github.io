@@ -348,37 +348,79 @@ body > canvas.spectrum-flight {
   position:absolute; z-index:3; top:calc(100% + 10px); left:12px; right:12px;
   display:flex; justify-content:center; pointer-events:none;
 }
+.site-guide [data-rarity="Common"] { --tier:#c3cde1; --spark:star-wake .55s }
+.site-guide [data-rarity="Uncommon"] { --tier:#7ce8cc; --spark:star-hop .8s }
+.site-guide [data-rarity="Rare"] { --tier:#91c8ff; --spark:star-orbit 1s }
+.site-guide [data-rarity="Epic"] { --tier:#d6afff; --spark:star-flip 1.3s }
+.site-guide [data-rarity="Mythic"] { --tier:#ffda8c; --spark:star-crown 1.65s }
 .site-guide .guide-discovery button {
-  display:flex; align-items:center; gap:10px; padding:9px 15px;
-  border:1px solid #dac18a80; border-radius:18px; color:#fff5db;
-  background:linear-gradient(115deg,#28213b,#111a2c 72%);
+  position:relative; display:flex; align-items:center; gap:10px; padding:9px 15px;
+  border:1px solid var(--tier,#ffdb87); border-radius:18px; color:#fff;
+  background:#111a2c;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--tier,#ffdb87) 19%,#10142a),#111a2c 72%);
   box-shadow:0 6px 22px #03061799; pointer-events:auto; text-align:left;
   font-size:14px; line-height:1.35;
 }
-.guide-discovery button:is(:hover,:focus-visible) { border-color:#ffe4a3 }
-.guide-discovery svg { flex:none; color:#ffdb87; filter:drop-shadow(0 0 6px #ffcb6480) }
+.guide-discovery button:is(:hover,:focus-visible) { outline:2px solid var(--tier,#ffdb87); outline-offset:2px }
+.guide-discovery svg { flex:none; color:var(--tier,#ffdb87); filter:drop-shadow(0 0 5px currentColor) }
 .guide-discovery small { display:block; font-size:12px; color:#c8d6ed }
-.guide-discovery b { color:#95ecde; font-size:18px; font-weight:400 }
+.guide-discovery b { color:var(--tier,#95ecde); font-size:18px; font-weight:400 }
+.guide-discovery em {
+  color:var(--tier); margin-left:7px; font:600 10px/1.4 var(--font-sans,system-ui);
+  text-transform:uppercase; letter-spacing:.06em;
+}
+.site-guide .guide-discovery [data-rarity="Mythic"] {
+  background:linear-gradient(115deg,#55351e,#281932 55%,#422341);
+  box-shadow:0 0 21px #ffbd534a,inset 0 0 12px #ffbb5422;
+}
 @media (prefers-reduced-motion:no-preference) {
   body:not(.quiet) .guide-discovery button { animation:discovery-arrive .42s ease-out }
-  body:not(.quiet) .guide-discovery svg { animation:discovery-spark .85s ease-out }
+  body:not(.quiet) .guide-discovery svg { animation:var(--spark,star-wake .55s) ease-out }
   body:not(.quiet) .guide-discovery button.leaving { animation:discovery-leave .26s ease-in forwards }
+  body:not(.quiet) .guide-discovery [data-rarity="Mythic"]::after {
+    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(115deg,transparent 41%,#fff3be55 50%,transparent 59%) 100% 0 / 300% 100%;
+    animation:gold-sweep 1.35s .38s ease-in-out;
+  }
+  body:not(.quiet) .guide-discovery i {
+    position:absolute; left:50%; top:50%; width:10px; height:10px;
+    clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);
+    background:#ffde84; opacity:0; pointer-events:none;
+    animation:gold-dust 1.2s var(--delay) ease-out;
+  }
+}
+@keyframes star-wake { from { opacity:0; transform:scale(.55) } }
+@keyframes star-hop {
+  0% { transform:translateY(6px) scale(.6) }
+  40% { transform:translateY(-6px) rotate(15deg) }
+  70% { transform:translateY(2px) }
+}
+@keyframes star-orbit { from { transform:rotate(-270deg) scale(.35) } 68% { transform:rotate(12deg) scale(1.18) } }
+@keyframes star-flip {
+  0% { transform:perspective(90px) rotateY(-360deg) scale(.4) }
+  62% { transform:perspective(90px) rotateY(-45deg) scale(1.35) }
+  100% { transform:perspective(90px) rotateY(0) }
+}
+@keyframes star-crown {
+  from { transform:rotate(-180deg) scale(.2) }
+  42% { transform:rotate(15deg) scale(1.42); color:#fffbe0 }
+  65% { transform:rotate(-8deg) scale(.95) }
+  80% { transform:scale(1.14) }
+}
+@keyframes gold-sweep { to { background-position:0 0 } }
+@keyframes gold-dust {
+  0% { transform:translate(var(--x),0) scale(.2) }
+  30% { opacity:1 }
+  100% { opacity:0; transform:translate(var(--x),var(--y)) rotate(110deg) scale(.35) }
 }
 @keyframes discovery-arrive {
   from { opacity:0; transform:translateY(-10px) scale(.94) }
   70% { transform:translateY(2px) scale(1.015) }
 }
-@keyframes discovery-spark {
-  from { transform:scale(.25) rotate(-85deg) }
-  55% { transform:scale(1.25) rotate(10deg) }
-}
 @keyframes discovery-leave { to { opacity:0; transform:translateY(-6px) } }
 
 .guide-tile .guide-tier {
-  color:#c3cde1; font-size:10px; font-weight:600; line-height:1.4;
+  color:var(--tier); font-size:10px; font-weight:600; line-height:1.4;
   letter-spacing:.06em; text-transform:uppercase; margin-top:-4px;
 }
-.guide-tier[data-rarity="Uncommon"] { color:#7ce8cc }
-.guide-tier[data-rarity="Rare"] { color:#91c8ff }
-.guide-tier[data-rarity="Epic"] { color:#d6afff }
-.guide-tier[data-rarity="Mythic"] { color:#ffda8c; text-shadow:0 0 8px #ffba4855 }
+.guide-tier[data-rarity="Mythic"] { text-shadow:0 0 8px #ffba4855 }
