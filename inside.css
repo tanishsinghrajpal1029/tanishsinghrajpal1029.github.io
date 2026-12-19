@@ -6,7 +6,9 @@ body.page:not(.landing){
 body:not(.landing) .top{background:#070910e0}
 body:not(.landing) #contents,.site-guide .site-guide__panel{background:#0b0f19}
 body:not(.landing) .site-guide .site-guide__form button,body:not(.landing) .site-guide .site-guide__message--user,body:not(.landing) .wrap a.button.primary,body:not(.landing) .send-button{color:#0a0c15}
-body:not(.landing) .top .track{position:absolute;bottom:-1px;left:0;height:2px;background:var(--accent);box-shadow:0 0 13px var(--accent)}
+/* The scroll meter must never take up space in the navigation row. */
+.landing .top > .track{display:none}
+.top > .track{position:absolute;bottom:-1px;left:0;height:2px;background:var(--accent);box-shadow:0 0 13px var(--accent)}
 .spectrum-band{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:15px;border-bottom:1px solid var(--line)}
 .band-title{position:relative;flex:1}
 .band-title a,.motion-key,.explore-diagram,.lucky{font:12px var(--font-sans);letter-spacing:.05em}

@@ -1673,10 +1673,22 @@
     if(!panel.hidden)welcome()
   }
   addEventListener('spectrum-section',e=>changeSection(e.detail))
-  addEventListener('viewchange',()=>{if(document.body.classList.contains('landing'))changeSection(null)})
+  function collapseOnHome(){
+    if(!document.body.classList.contains('landing'))return
+    if(!panel.hidden)toggle(false,false)
+    changeSection(null)
+  }
+  addEventListener('viewchange',collapseOnHome)
+  // Clicking Home again while already at #intro does not fire hashchange.
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+    if(event.target.closest?.('a[href="#intro"]'))collapseOnHome()
+  })
   // Back/forward cache can restore a page from before a reset.
   addEventListener('pageshow',e=>{
-    if(!e.persisted||!section)return
+    if(!e.persisted)return
+    if(document.body.classList.contains('landing'))return collapseOnHome()
+    if(!section)return
     const active=section
     section=null
     thread=blankThread()
@@ -1795,7 +1807,7 @@
   const suggestions = ['Current research', 'Latest posts', 'Résumé', 'Contact', 'Academic CV', 'The Last Call', 'Phase Hunter', 'Google visit'];
   choices()
 
-  function toggle(open) {
+  function toggle(open,restoreFocus=true) {
     if(!open){clearNotice();hideAlbum();endFlight()}
     panel.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
@@ -1805,7 +1817,7 @@
       animateMark()
       messages.scrollTop=messages.scrollHeight
       input.focus();
-    } else document.querySelector('.ask').focus();
+    } else if(restoreFocus)document.querySelector('.ask').focus({preventScroll:true});
   }
   launcher.addEventListener('click', () => toggle(panel.hidden));
   close.addEventListener('click', () => toggle(false));
