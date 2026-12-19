@@ -382,11 +382,11 @@ body > canvas.spectrum-flight {
 .top .ask[aria-expanded="false"] + .ask-play [data-reaction="bounce"] .nav-atom > path:first-child {
   fill:#ffcf76; filter:drop-shadow(0 0 3px #ffcf76);
 }
-.site-guide [data-rarity="Common"] { --tier:#c3cde1; --spark:star-wake .55s }
-.site-guide [data-rarity="Uncommon"] { --tier:#7ce8cc; --spark:star-hop .8s }
-.site-guide [data-rarity="Rare"] { --tier:#91c8ff; --spark:star-orbit 1s }
-.site-guide [data-rarity="Epic"] { --tier:#d6afff; --spark:star-flip 1.3s }
-.site-guide [data-rarity="Mythic"] { --tier:#ffda8c; --spark:star-crown 1.65s }
+.site-guide [data-rarity="Common"], .top .ask-symbol[data-rarity="Common"] { --tier:#c3cde1; --spark:star-wake .55s }
+.site-guide [data-rarity="Uncommon"], .top .ask-symbol[data-rarity="Uncommon"] { --tier:#7ce8cc; --spark:star-hop .8s }
+.site-guide [data-rarity="Rare"], .top .ask-symbol[data-rarity="Rare"] { --tier:#91c8ff; --spark:star-orbit 1s }
+.site-guide [data-rarity="Epic"], .top .ask-symbol[data-rarity="Epic"] { --tier:#d6afff; --spark:star-flip 1.3s }
+.site-guide [data-rarity="Mythic"], .top .ask-symbol[data-rarity="Mythic"] { --tier:#ffda8c; --spark:star-crown 1.65s }
 .site-guide .guide-discovery button {
   position:relative; display:flex; align-items:center; gap:10px; padding:9px 15px;
   border:1px solid var(--tier,#ffdb87); border-radius:18px; color:#fff;
@@ -460,7 +460,7 @@ body > canvas.spectrum-flight {
 .guide-tier[data-rarity="Mythic"] { text-shadow:0 0 8px #ffba4855 }
 
 /* This tier is only assigned to a revealed bonus. */
-.site-guide [data-rarity="Celestial"] {
+.site-guide [data-rarity="Celestial"], .top .ask-symbol[data-rarity="Celestial"] {
   --tier:#bafaff;
   --spark:star-crown 1.65s;
 }
@@ -557,4 +557,50 @@ body > canvas.spectrum-flight {
 .top .ask-play[aria-expanded] .ask-symbol svg {
   filter:drop-shadow(0 0 2px rgb(255 222 127 / var(--starlight,0)))
          drop-shadow(0 0 6px rgb(255 170 56 / calc(.85 * var(--starlight,0))));
+}
+
+/* Only discovered cards supply a tier. Unfound slots keep the original gold. */
+.top .ask-play[aria-expanded="true"] .ask-symbol[data-rarity] svg {
+  filter:drop-shadow(0 0 2px var(--tier)) drop-shadow(0 0 6px var(--tier));
+}
+.top .ask-symbol[data-rarity] stop:nth-child(2) { stop-color:var(--tier) }
+.top .ask-symbol[data-rarity] stop:last-child { stop-color:color-mix(in srgb,var(--tier) 72%,#142153) }
+.top .ask-symbol[data-rarity="Mythic"] stop:last-child { stop-color:#ff751a }
+.top .ask-symbol[data-rarity="Celestial"] stop:last-child { stop-color:#ec82ff }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) .ask-play[aria-expanded="true"] .ask-symbol svg { transition:filter .18s ease-out }
+  body:not(.quiet) .ask-symbol stop { transition:stop-color .18s ease-out }
+  body:not(.quiet) .ask-symbol[data-rarity] .nav-atom {
+    animation:var(--star-motion) ease-in-out infinite;
+  }
+  .ask-symbol[data-rarity="Common"] { --star-motion:nav-breathe 2.1s }
+  .ask-symbol[data-rarity="Uncommon"] { --star-motion:nav-hop 1.65s }
+  .ask-symbol[data-rarity="Rare"] { --star-motion:nav-twirl 2.2s }
+  .ask-symbol[data-rarity="Epic"] { --star-motion:nav-flip 1.85s }
+  .ask-symbol[data-rarity="Mythic"] { --star-motion:nav-flare 2s }
+  .ask-symbol[data-rarity="Celestial"] { --star-motion:nav-nova 2.8s }
+  body:not(.quiet) .ask-symbol:is([data-rarity="Mythic"],[data-rarity="Celestial"])::after {
+    content:""; position:absolute; top:50%; left:50%; width:3px; height:3px;
+    margin:-1.5px; border-radius:50%; box-shadow:0 -14px 2px var(--tier),0 14px 2px #ff992e;
+    animation:nav-corona 2s linear infinite;
+  }
+  body:not(.quiet) .ask-symbol[data-rarity="Celestial"]::after {
+    box-shadow:0 -14px 1px #fff,0 14px 1px #ff98de,14px 0 2px #72ffef,-14px 0 2px #ab84ff;
+    animation:nav-corona 1.4s linear infinite reverse;
+  }
+}
+@keyframes nav-breathe { 50% { transform:scale(1.12); opacity:.8 } }
+@keyframes nav-hop { 30% { transform:translateY(-3px) rotate(12deg) } 55% { transform:scale(1.08,.94) } }
+@keyframes nav-twirl { 50% { transform:rotate(180deg) scale(.88) } 85%,100% { transform:rotate(360deg) } }
+@keyframes nav-flip { 45% { transform:rotateY(180deg) scale(1.18) } 90%,100% { transform:rotateY(360deg) } }
+@keyframes nav-flare { 35% { transform:scale(1.22); filter:brightness(1.4) } 65% { transform:scale(.95) rotate(-9deg) } }
+@keyframes nav-nova {
+  40% { transform:rotate(144deg) scale(.78); filter:hue-rotate(100deg) }
+  68% { transform:rotate(288deg) scale(1.28); filter:hue-rotate(280deg) brightness(1.55) }
+  to { transform:rotate(360deg); filter:hue-rotate(360deg) }
+}
+@keyframes nav-corona {
+  from { transform:rotate(0deg) scale(.8); opacity:.35 }
+  50% { transform:rotate(180deg) scale(1.1); opacity:1 }
+  to { transform:rotate(360deg) scale(.8); opacity:.35 }
 }

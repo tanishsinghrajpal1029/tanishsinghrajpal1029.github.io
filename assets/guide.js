@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=star26');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=tiers27');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -743,7 +743,8 @@
   function hideAlbum(focus=false){
     if(!albumOpen)return
     albumOpen=false
-    activeCard=null
+    focusedCard=hoveredCard=null
+    previewCard(null)
     album.inert=true
     const standalone=album.parentNode===guide
     if(standalone){
@@ -756,8 +757,35 @@
     }
     if(focus)(standalone?navPlay:albumButton)?.focus({preventScroll:true})
   }
-  let activeCard=null
+  let activeCard=null,focusedCard=null,hoveredCard=null
+  function previewCard(card){
+    if(!albumOpen)card=null
+    if(card===activeCard)return
+    activeCard?.draw?.(0)
+    activeCard=card
+    if(navSymbol){
+      if(card&&!panelOpen)navSymbol.dataset.rarity=card.tile.dataset.rarity
+      else delete navSymbol.dataset.rarity
+    }
+    if(!card)return
+    card.start=performance.now()
+    card.last=-Infinity
+    if(!panelOpen&&card.draw)animateMark()
+  }
   function miniature(scene,tile){
+    const card={tile}
+    tile.onpointerenter=()=>{hoveredCard=card;previewCard(card)}
+    tile.onfocus=()=>{focusedCard=card;previewCard(card)}
+    tile.onpointerleave=()=>{
+      if(hoveredCard!==card)return
+      hoveredCard=null
+      previewCard(focusedCard)
+    }
+    tile.onblur=()=>{
+      if(focusedCard!==card)return
+      focusedCard=null
+      previewCard(hoveredCard)
+    }
     const canvas=document.createElement('canvas')
     canvas.width=canvas.height=144
     canvas.setAttribute('aria-hidden','true')
@@ -777,17 +805,7 @@
         render(time,plot)
       }
       draw(0)
-      tile.onpointerenter=tile.onfocus=()=>{
-        if(activeCard?.tile===tile)return
-        activeCard?.draw(0)
-        activeCard={tile,draw,start:performance.now(),last:-Infinity}
-        if(!panelOpen)animateMark()
-      }
-      tile.onpointerleave=tile.onblur=()=>{
-        if(activeCard?.tile!==tile)return
-        activeCard=null
-        draw(0)
-      }
+      card.draw=draw
     }
     return canvas
   }
@@ -943,13 +961,13 @@
     if(!panelOpen&&!flight&&!activeCard)return
     const still=document.body.classList.contains('quiet')||matchMedia('(prefers-reduced-motion: reduce)').matches
     // Only the highlighted miniature needs frames. Reuse the atom's animation loop.
-    if(activeCard&&!still&&now-activeCard.last>=40){
+    if(activeCard?.draw&&!still&&now-activeCard.last>=40){
       activeCard.last=now
       activeCard.draw((now-activeCard.start)/1000)
     }
     if(flight)drawFlight(now,still,panelOpen?atomButton:navPlay)
     if(!panelOpen){
-      if(flight||(activeCard&&!still))orbitId=requestAnimationFrame(orbitFrame)
+      if(flight||(activeCard?.draw&&!still))orbitId=requestAnimationFrame(orbitFrame)
       return
     }
     if(wave&&wave.canvas.isConnected)drawWave(still?0:now*.0014)
@@ -2088,7 +2106,7 @@
         face.setAttribute('d','M'+points.join('L')+'Z')
         face.setAttribute('fill','url(#spectrum-gold)')
         face.setAttribute('fill-opacity',star)
-        face.style.stroke='color-mix(in srgb, #fff2b0 '+star*100+'%, currentColor)'
+        face.style.stroke='color-mix(in srgb, var(--tier,#fff2b0) '+star*100+'%, currentColor)'
         navSymbol.style.setProperty('--starlight',String(star))
       }else{
         face.removeAttribute('fill')
