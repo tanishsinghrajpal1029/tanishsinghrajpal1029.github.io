@@ -1,36 +1,17 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A first visit to Stanford: quantum sensing and simulation | Tanish Singh Rajpal</title>
-<meta name="description" content="Notes from the final afternoon of Stanford Q-FARM’s Quantum Computational Sensing workshop: two talks, a poster session, and new questions."><meta name="author" content="Tanish Singh Rajpal">
-<meta name="theme-color" content="#f2f0ea"><meta name="robots" content="index, follow">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A first visit to Stanford: quantum sensing and simulation | Tanish Singh Rajpal</title><link rel="stylesheet" href="../../atom.css"><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../lesson.css"><link rel="stylesheet" href="../../prism.css"><link rel="stylesheet" href="../../inside.css">
+<meta name="description" content="Notes from the final afternoon of Stanford Q-FARM’s Quantum Computational Sensing workshop: two talks, a poster session, and new questions.">
 <link rel="canonical" href="https://tanishsinghrajpal.com/Posts/Post3-stanford-quantum-sensing/">
-<meta property="og:type" content="article"><meta property="og:title" content="A first visit to Stanford: quantum sensing and simulation">
-<meta property="og:description" content="Notes from the final afternoon of Stanford Q-FARM’s Quantum Computational Sensing workshop: two talks, a poster session, and new questions."><meta property="og:url" content="https://tanishsinghrajpal.com/Posts/Post3-stanford-quantum-sensing/">
-<meta property="og:image" content="https://tanishsinghrajpal.com/Posts/Post3-stanford-quantum-sensing/images/qfarm-workshop-arrival-enhanced.jpg"><meta name="twitter:card" content="summary_large_image">
-<script src="../assets/theme.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/posts.css"><script src="../assets/posts.js" defer></script>
+<meta property="og:type" content="article">
+<meta property="og:title" content="A first visit to Stanford: quantum sensing and simulation">
+<meta property="og:description" content="Notes from the final afternoon of Stanford Q-FARM’s Quantum Computational Sensing workshop: two talks, a poster session, and new questions.">
+<meta property="og:url" content="https://tanishsinghrajpal.com/Posts/Post3-stanford-quantum-sensing/">
+<meta property="og:image" content="https://tanishsinghrajpal.com/Posts/Post3-stanford-quantum-sensing/images/qfarm-workshop-arrival-enhanced.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../favicon.ico?v=classic-restored" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/brand-mark.svg?v=classic-restored">
 <link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png?v=classic-restored">
 <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png?v=classic-restored">
-<link rel="stylesheet" href="../../assets/brand.css?v=classic-restored">
-<link rel="stylesheet" href="../../assets/site-presentation.css?v=2026-11-02-classic">
-</head><body>
-<a class="skip" href="#main-content">Skip to content</a>
-<progress class="progress" value="0" max="100" aria-label="Reading progress"></progress>
-<div class="shell"><nav class="rail" aria-label="Primary navigation"><div>
-<div class="rail-top"><a class="brand brand--with-mark" href="../../index.html"><img class="brand-mark" src="../../assets/brand-mark.svg?v=classic-restored" width="36" height="36" alt="" aria-hidden="true"><span class="brand-copy">Tanish Singh Rajpal<span>Quantum information<br>systems</span></span></a><button class="menu-button" aria-expanded="false" aria-controls="site-navigation" type="button">Menu</button></div>
-<ul class="nav-list" id="site-navigation"><li><a class="nav-link" href="../../index.html#about">About</a></li><li><a class="nav-link" href="../../index.html#research">Research</a></li><li><a class="nav-link" href="../../index.html#publications">Publications</a></li><li><a class="nav-link" href="../../index.html#projects">Selected projects</a></li><li><a class="nav-link" href="../../index.html#experience">Experience</a></li><li><a class="nav-link" href="../../index.html#recognition">Recognition</a></li>
-<li><a class="nav-link" aria-current="page" href="../index.html">Posts</a></li>
-<li><a class="nav-link" href="../../contact.html">Contact</a></li>
-<li><a class="nav-link" href="../../index.html#recruiters">Résumé &amp; CV</a></li>
-<li><a class="nav-link utility" href="../../Tanish_Rajpal_CV.pdf?v=eaa225c94470" download>CV</a></li>
-<li><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button></li></ul></div>
-<div class="rail-foot">Research, visits,<br>and things I’m learning.</div></nav>
-<main id="main-content" class="article-main"><a class="back" href="../index.html">← All posts</a>
+</head><body class="page reading"><header class="top"><a class="monogram" href="../../index.html#intro" aria-label="Home"><svg viewBox="-28 -28 56 56" width="43" height="43" aria-hidden="true"><ellipse rx="25" ry="10" transform="rotate(0)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(18)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(36)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(54)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(72)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(90)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(108)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(126)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(144)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(162)" stroke="currentColor" stroke-width="1.3" fill="none"/></svg><strong>TSR</strong><span lang="pa-Guru">ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥</span></a><nav><a href="../../index.html#about">About</a><a href="../../index.html#research">Research</a><a href="../../index.html#projects">Projects</a><a href="../../index.html#posts">Writing</a><a href="../../index.html#contact">Contact ↗</a><button class="ask">Ask ✧</button><button id="menu" aria-expanded="false" aria-controls="contents">Menu <b>☰</b></button></nav><div id="contents" hidden><a href="../../index.html#intro">Home</a><a href="../../index.html#about">About</a><a href="../../index.html#research-atom">Research atom</a><a href="../../index.html#research">Research</a><a href="../../index.html#publications">Publications</a><a href="../../index.html#projects">Projects</a><a href="../../index.html#experience">Experience</a><a href="../../index.html#recognition">Recognition</a><a href="../../index.html#posts">Posts</a><a href="../../index.html#recruiters">Résumé &amp; CV</a><a href="../../index.html#contact">Contact</a></div></header><main id="main-content" class="article-main"><a class="back" href="../../index.html#posts">← All posts</a>
 <article><header class="article-header"><span class="eyebrow">Visits</span><h1>A first visit to Stanford: quantum sensing and simulation</h1><p class="summary">Notes from the final afternoon of Stanford Q-FARM’s Quantum Computational Sensing workshop: two talks, a poster session, and new questions.</p><div class="meta"><time datetime="2026-09">September 2026</time><span>1 min read</span><span>Tanish Singh Rajpal</span></div><div class="tags"><span class="tag">Stanford</span><span class="tag">Quantum sensing</span><span class="tag">Quantum simulation</span></div></header><figure class="cover "><img src="images/qfarm-workshop-arrival-enhanced.jpg" alt="Stanford Q-FARM workshop badge and notebook held in front of the Stanford campus"></figure>
 <div class="prose"><p>How much can we learn from a quantum system without repeatedly preparing and measuring it?</p>
 <p>On my first visit to Stanford University, I had the opportunity to attend the final afternoon of Stanford Q-FARM’s Quantum Computational Sensing workshop. Although I could only make it to the poster session and two talks, both gave me plenty to think about.</p>
@@ -55,6 +36,6 @@
 </figure>
 <p>I experienced only a small part of this three-day workshop, but it was a memorable introduction to Stanford and reinforced how much there is to explore at the intersection of quantum computing, simulation, and sensing.</p>
 <p>Looking forward to returning and attending many more conversations like these.</p>
-</div><div class="article-end"><p class="source"><a href="https://www.linkedin.com/posts/tanish-singh-rajpal_quantumcomputing-quantumsensing-quantumscience-activity-7502283044725243904-trIN">My original LinkedIn post ↗</a></p><div class="next-links"><a href="../index.html">← Back to posts</a><a href="../Post2-qiskit-quantum-excellence/index.html">Read next: Learning across the quantum stack →</a></div></div></article>
-<footer><span>Tanish Singh Rajpal</span><span><a href="../../index.html">Home</a> · <a href="../../contact.html">Reach out</a> · <a href="https://github.com/tanishsinghrajpal1029">GitHub</a></span></footer>
-</main></div><script src="../../assets/site-assistant.js?v=c7cd9635f049" defer></script></body></html>
+</div><div class="article-end"><p class="source"><a href="https://www.linkedin.com/posts/tanish-singh-rajpal_quantumcomputing-quantumsensing-quantumscience-activity-7502283044725243904-trIN">My original LinkedIn post ↗</a></p><div class="next-links"><a href="../../index.html#posts">← Back to posts</a><a href="../Post2-qiskit-quantum-excellence/index.html">Read next: Learning across the quantum stack →</a></div></div></article>
+<footer><span>Tanish Singh Rajpal</span><span><a href="../../index.html">Home</a> · <a href="../../index.html#reach">Reach out</a> · <a href="https://github.com/tanishsinghrajpal1029">GitHub</a></span></footer>
+</main><script src="../../controls.js"></script><script src="../../assets/guide.js"></script><script src="../../inside.js"></script></body></html>

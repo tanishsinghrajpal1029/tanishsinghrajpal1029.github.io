@@ -1,0 +1,90 @@
+(()=>{
+const el=s=>document.querySelector(s),body=document.body
+body.classList.add('page')
+el('.ask').onclick=()=>el('.site-guide__launcher')?.click()
+function route(){
+ const target=document.getElementById(location.hash.slice(1))||el('#intro')
+ const view=target.closest('.view')||el('#intro')
+ document.querySelectorAll('.view').forEach(v=>v.hidden=v!==view)
+ document.querySelectorAll('.top nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view.id))
+ body.classList.toggle('landing',view.id==='intro')
+ const topic=target.closest('.research-card')||el('#entanglement-research')
+ document.querySelectorAll('.research-card').forEach(card=>card.hidden=card!==topic)
+ document.querySelectorAll('.subjects a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+topic.id))
+ el('.top nav a[href="#research"]').toggleAttribute('aria-current',view.id==='research'||view.id==='carton')
+ document.title=(view.id==='intro'?'Spectrum':view.id==='carton'?'The carton experiment':view.querySelector('h2').innerText)+' · Tanish Singh Rajpal'
+ if(target!==view&&view.contains(target)&&!target.matches('.research-card'))target.scrollIntoView({behavior:'instant'})
+ else scrollTo({top:0,behavior:'instant'})
+ dispatchEvent(new Event('viewchange'))
+}
+if(el('#intro')){
+ addEventListener('hashchange',route)
+ route()
+}
+const menu=el('#menu'),contents=el('#contents')
+function show(open){contents.hidden=!open;menu.setAttribute('aria-expanded',open)}
+menu.onclick=()=>show(contents.hidden)
+document.addEventListener('click',e=>{if(!menu.contains(e.target))show(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!contents.hidden){show(false);menu.focus()}})
+if(!el('#posts'))return
+const posts=[...document.querySelectorAll('.post-card')],search=el('#post-search'),topic=el('#post-category'),place=el('#post-location')
+for(const v of [...new Set(posts.map(p=>p.dataset.location))].sort())place.add(new Option(v,v))
+function filter(){
+ let n=0
+ for(const p of posts){
+ p.hidden=!!((topic.value&&topic.value!==p.dataset.category)||(place.value&&place.value!==p.dataset.location)||!p.textContent.toLowerCase().includes(search.value.toLowerCase().trim()))
+ if(!p.hidden)n++
+ }
+ el('#post-count').textContent=n+(n===1?' post':' posts')
+ el('#empty-results').hidden=n!==0
+}
+search.oninput=topic.onchange=place.onchange=filter
+el('#clear-search').onclick=()=>{search.value=topic.value=place.value='';filter();search.focus()}
+filter()
+el('.copy-email').onclick=async e=>{
+ const b=e.currentTarget,address=el('.contact-value')
+ try{await navigator.clipboard.writeText(address.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(address);b.textContent='Selected'}
+ setTimeout(()=>b.textContent='Copy',1800)
+}
+    const contactForm = document.getElementById('contact-form');
+    const formStatus = document.getElementById('form-status');
+    const formSuccess = document.getElementById('form-success');
+
+    const submitButton = contactForm.querySelector('.send-button');
+    const sendLabel = contactForm.querySelector('.send-label');
+
+    contactForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!contactForm.reportValidity()) return;
+
+      submitButton.disabled = true;
+      sendLabel.textContent = 'Sending…';
+      formStatus.classList.remove('error');
+      formStatus.textContent = '';
+      formSuccess.hidden = true;
+
+      try {
+        const response = await fetch(contactForm.action, {
+          method: 'POST',
+          body: new FormData(contactForm),
+          headers: { Accept: 'application/json' }
+        });
+
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({}));
+          const message = result.errors?.map(error => error.message).join(' ') || 'The message could not be sent. Please try again.';
+          throw new Error(message);
+        }
+
+        contactForm.reset();
+        formSuccess.hidden = false;
+        formSuccess.focus();
+      } catch (error) {
+        formStatus.classList.add('error');
+        formStatus.textContent = error.message || 'The message could not be sent. Please email me directly instead.';
+      } finally {
+        submitButton.disabled = false;
+        sendLabel.textContent = 'Send message';
+      }
+    });
+})()
