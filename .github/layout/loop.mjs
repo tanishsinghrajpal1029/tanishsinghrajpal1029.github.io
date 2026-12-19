@@ -1,10 +1,19 @@
 import {createServer, get} from 'node:http'
-import {createReadStream, statSync} from 'node:fs'
+import {createReadStream, statSync, readFileSync} from 'node:fs'
 
 // Safari probes bytes 0-1 before requesting the recording. Python's local
 // server doesn't implement ranges, so mirror Pages for the two MP3s.
 export async function rangeServer(origin){
   const server=createServer((req,res)=>{
+    // SafariDriver lacks media emulation. Exercise both preferences without
+    // changing the runner's system settings or the published document.
+    if(req.url==='/?test=1&motion=on'){
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
+      return res.end(readFileSync('index.html','utf8').replace('<head>',`<head><script>
+        const originalMatch=window.matchMedia.bind(window)
+        window.matchMedia=q=>originalMatch(q.includes('prefers-reduced-motion')?'not all':q)
+      </script>`))
+    }
     if(!['/assets/waheguru-simran.mp3','/assets/simran-opening.mp3'].includes(req.url)){
       get(origin+req.url,r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)})
         .on('error',()=>res.writeHead(502).end())
@@ -45,7 +54,7 @@ export function observe(){
   }
   window.channels=nodes
 }
-export async function repeat(){
+export async function repeat(quiet=false){
   const audio=document.querySelector('audio')
   const delay=()=>new Promise(resolve=>setTimeout(resolve,50))
   const describe=()=>JSON.stringify([audio.currentTime,audio.duration,audio.readyState,audio.error?.message,
@@ -56,6 +65,10 @@ export async function repeat(){
   while(!Number.isFinite(audio.duration)||audio.currentTime<2 || channels[0]?.gain.value!==1){
     if(performance.now()>until)throw Error('Playback failed '+describe())
     await delay()
+  }
+  if(quiet){
+    if(Number(document.querySelector('.simran-wash').style.opacity)!==0) throw Error('Glow ignored reduced motion')
+    return
   }
   if(!Number(document.querySelector('.simran-wash').style.opacity)) throw Error('No glow before seek '+describe())
   for(let i=0;i<2;i++){

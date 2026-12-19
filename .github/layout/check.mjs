@@ -631,23 +631,33 @@ async function run(){
     try {
       const local='http://127.0.0.1:'+server.address().port
       const {By}=await import('selenium-webdriver')
-      await driver.get(local+'/.github/layout/frame.html')
-      await driver.executeScript("document.querySelector('iframe').style='width:375px;height:640px;border:none';document.querySelector('iframe').src='/?test=1'")
-      await driver.switchTo().frame(0)
-      const click=async selector=>(await driver.findElement(By.css(selector))).click()
-      await driver.wait(()=>driver.executeScript("return !!document.querySelector('.simran-mobile')"),15000)
-      await driver.executeScript('('+observe+')()')
-      await click('#menu')
-      await click('#contents [data-simran]')
-      await click('#menu')
-      const failure=await driver.executeAsyncScript(`
-        const done=arguments[arguments.length-1];
-        (${repeat})().then(()=>done(null),err=>done(String(err)))
-      `)
-      if(failure) throw Error(failure)
-      await click('.simran-mobile')
-      await driver.wait(()=>driver.executeScript("return document.querySelector('audio').paused"),5000)
-      console.log('Two Simran audio and glow transitions passed at 375px')
+      const reduced=await driver.executeScript("return matchMedia('(prefers-reduced-motion: reduce)').matches")
+      for(const quiet of reduced ? [true,false] : [false]){
+        const path='/?test=1'+(reduced&&!quiet?'&motion=on':'')
+        if(engine==='firefox'){
+          await driver.manage().window().setRect({width:375,height:760})
+          await driver.get(local+path)
+        } else {
+          await driver.switchTo().defaultContent()
+          await driver.get(local+'/.github/layout/frame.html')
+          await driver.executeScript("document.querySelector('iframe').style='width:375px;height:640px;border:none';document.querySelector('iframe').src=arguments[0]",path)
+          await driver.switchTo().frame(0)
+        }
+        const click=async selector=>(await driver.findElement(By.css(selector))).click()
+        await driver.wait(()=>driver.executeScript("return !!document.querySelector('.simran-mobile')"),15000)
+        await driver.executeScript('('+observe+')()')
+        await click('#menu')
+        await click('#contents [data-simran]')
+        await click('#menu')
+        const failure=await driver.executeAsyncScript(`
+          const done=arguments[arguments.length-1];
+          (${repeat})(arguments[0]).then(()=>done(null),err=>done(String(err)))
+        `,quiet)
+        if(failure) throw Error(failure)
+        await click('.simran-mobile')
+        await driver.wait(()=>driver.executeScript("return document.querySelector('audio').paused"),5000)
+        console.log(quiet?'Reduced motion suppressed glow':'Two audio and glow transitions passed',await driver.executeScript('return innerWidth'))
+      }
     } finally {server.close()}
     return result
   } finally {await driver.quit()}
