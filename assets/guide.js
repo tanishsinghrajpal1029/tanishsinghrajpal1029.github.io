@@ -413,8 +413,86 @@
     ['A luminous swimming jellyfish',()=>jelly],
     ['A blooming flower of light',()=>bloom]
   ]
+  // A collapsing accretion disk throws its stars outward, then reforms as a phoenix.
+  function rebirth(){
+    const sparks=Array.from({length:6400},(_,i)=>{
+      const a=Math.random()*Math.PI*2
+      return {a,d:Math.random(),f:Math.random(),side:i%2?1:-1}
+    })
+    const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+    return (time,plot)=>{
+      const t=time||6.3 // Reduced motion shows the fully formed bird.
+      const collapse=smooth((t-2.6)/1.1)
+      const rise=smooth((t-4)/1.6)
+      const burst=smooth((t-3.7)/.72)*(1-smooth((t-4.42)/1.18))
+      const beat=Math.sin(4.3*t)
+      for(let i=0;i<sparks.length;i++){
+        const {a,d,f,side}=sparks[i]
+        const angle=a+(t+collapse*4)/(1+2*d)
+        const sin=Math.sin(angle),cos=Math.cos(angle)
+        const radius=.37+.74*d*d
+        let x=radius*cos,y=radius*sin*.19+.045*(f-.5)
+        // The far half curls over the shadow. Trace a separate photon ring.
+        if(i%4===0){
+          x=.34*cos
+          y=.34*sin
+        }else if(sin<0){
+          y=sin*(.38+.24*d*d)
+        }
+        let color=i%4===0?'#fff4b8':d<.36?'#ffb453':d<.7?'#ff6046':'#a881ff'
+        const shrink=1-.97*collapse
+        const travel=burst*(.12+1.65*f*f)
+        const spin=a+t*1.45+d
+        const px=(x+.21*y)*shrink+travel*Math.cos(spin)
+        const py=(y-.21*x)*shrink+travel*Math.sin(spin)
+        if(rise>0){
+          if(i<4300){
+            // Swept primary feathers, with shorter gold coverts above them.
+            const feather=Math.floor(d*23)/22
+            const reach=(i%3===0 ? .64 : 1)*f
+            const arch=Math.sin(reach*Math.PI)
+            x=side*(.04+reach*(1.03-.56*feather)+.018*cos*arch)
+            y=.01-.28*arch+reach*(-.78+1.06*feather+.26*beat)+.027*sin*arch
+            color=reach<.4?'#fff291':reach<.67?'#ff9137':reach<.88?'#ff4267':'#dd9aff'
+          }else if(i<5700){
+            const plume=(i%7-3)/3
+            y=.06+f*(.94-.32*Math.abs(plume))
+            x=f*(.42*plume+.12*Math.sin(7*f-t*4+plume))+.022*cos
+            color=f>.65?'#ff528c':'#ffad47'
+          }else{
+            // A curved neck, crest and right-facing beak.
+            y=.24-.66*f
+            x=.064*cos*(1-.65*f)+.09*f*f
+            if(i%5===0){x=.09+.12*f;y=-.39+.05*f+.025*sin*(1-f)}
+            if(i%5===1){x=.09-.2*f;y=-.4-.13*f*f+.016*sin}
+            color='#fff5b5'
+          }
+          y+=.045*beat
+        }
+        plot(px*(1-rise)+x*rise,py*(1-rise)+y*rise,i%101?1.12:3,color,a)
+      }
+    }
+  }
+  const rareScene=['A black hole erupts into a phoenix of starlight',rebirth,9.6]
+  const collectionKey='spectrum.scenes.v1'
+  const complete=(1<<scenes.length)-1
+  let discovered=0
+  function rememberScene(scene){
+    // Only a five-bit collection mask is saved. Storage may be unavailable.
+    const index=scenes.indexOf(scene)
+    if(index<0)return
+    try{discovered|=Number(localStorage.getItem(collectionKey))&complete}catch{}
+    if(discovered&(1<<index))return
+    discovered|=1<<index
+    try{localStorage.setItem(collectionKey,String(discovered))}catch{}
+  }
+  try{discovered=Number(localStorage.getItem(collectionKey))&complete}catch{}
   let bag=[],previousScene
   function nextScene(){
+    if(discovered===complete&&previousScene!==rareScene&&Math.random()<.02){
+      previousScene=rareScene
+      return rareScene
+    }
     if(!bag.length)bag=scenes.slice()
     const choices=bag.filter(scene=>scene!==previousScene)
     previousScene=choices[Math.floor(Math.random()*choices.length)]
@@ -430,17 +508,18 @@
     const ctx=canvas.getContext('2d')
     if(!ctx)return
     endFlight()
-    const [label,create]=nextScene()
+    const scene=nextScene()
+    const [label,create,duration=5.6]=scene
     canvas.className='spectrum-flight'
     canvas.setAttribute('role','img')
     canvas.setAttribute('aria-label',label)
     document.body.append(canvas)
-    flight={canvas,ctx,start:now,render:create()}
+    flight={canvas,ctx,start:now,scene,duration,render:create()}
   }
   function drawFlight(now,still){
-    const {canvas,ctx,start,render}=flight
+    const {canvas,ctx,start,render,duration,scene}=flight
     const t=Math.max(0,(now-start)/1000)
-    if(t>5.6)return endFlight(false)
+    if(t>duration)return endFlight(false)
     if(still&&flight.still)return
     flight.still=still
     const w=canvas.clientWidth,h=canvas.clientHeight
@@ -456,12 +535,17 @@
     const space=panel.getBoundingClientRect().left
     const span=space>330?space:w
     const size=still?26:Math.min(span*.36,h*.34,260)
-    const progress=still?1:Math.min(1,t/1.45,(5.6-t)/1.35)
+    const progress=still?1:Math.min(1,t/1.45,(duration-t)/1.35)
     const p=progress*progress*(3-2*progress),curl=4*p*(1-p)
     const cx=still?ox:ox+(span*.5-ox)*p+size*.1*Math.sin(t*2)*p
     const cy=still?oy:oy+(h*.48-oy)*p+size*(.06*Math.cos(t*4)*p-.27*curl)
     const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,size*1.45)
-    glow.addColorStop(0,still?'#10172a':'#2c225c')
+    if(scene===rareScene&&!still){
+      const heat=Math.min(1,Math.max(0,(t-3.5)*1.5))
+      glow.addColorStop(0,'rgb('+Math.round(100*heat)+',4,20)')
+      glow.addColorStop(.19,'#080317')
+      glow.addColorStop(.26,'#4a193b')
+    }else glow.addColorStop(0,still?'#10172a':'#2c225c')
     glow.addColorStop(.62,'#091325df')
     glow.addColorStop(1,'#08112a00')
     ctx.globalAlpha=p
@@ -483,6 +567,10 @@
       }
     })
     ctx.globalCompositeOperation='source-over'
+    if(!flight.seen&&p>.05&&w&&h){
+      rememberScene(scene)
+      flight.seen=true
+    }
   }
   function drawReaction(){
     if(!remaining.length)remaining=[...reactions]
