@@ -184,6 +184,13 @@ async function run(){
       await page.emulateMedia({reducedMotion:'no-preference'})
       // Inspect the actual halo paint in the test browser only.
       await page.addInitScript(()=>{
+        // Observe actual audio gain without exposing a debug API on the site.
+        const createGain=AudioContext.prototype.createGain
+        AudioContext.prototype.createGain=function(){
+          const node=createGain.call(this)
+          window.simranGain=node.gain
+          return node
+        }
         const context=CanvasRenderingContext2D.prototype
         const clear=context.clearRect, fill=context.fillRect
         const radial=context.createRadialGradient
@@ -256,7 +263,17 @@ async function run(){
         throw Error('Audio loaded before opt-in')
       await page.locator('.top > [data-simran]').click()
       await page.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
+      const checkGain=predicate=>page.waitForFunction(predicate,null,{timeout:3500})
+      await checkGain(()=>window.simranGain?.value>0 && window.simranGain.value<.95)
       await checkWave(page,'.top > [data-simran]',true)
+      await checkGain(()=>window.simranGain.value===1)
+      // Reverse a partial fade. A stale timer must not pause the resumed track.
+      const toggleAudio=page.locator('.top > [data-simran]')
+      await toggleAudio.click()
+      await checkGain(()=>window.simranGain.value>.1 && window.simranGain.value<.85)
+      await toggleAudio.click()
+      await checkGain(()=>window.simranGain.value===1 && !document.querySelector('audio').paused)
+      console.log('Simran fades in and reverses an interrupted fade without pausing')
       await checkHalo(true)
       // Check for visible contrast, not just a nonzero playback signal.
       await page.waitForFunction(()=>window.halo>.25,null,{timeout:8000})
@@ -382,20 +399,24 @@ async function run(){
           })
           return getComputedStyle(el).clipPath
         })
+        await checkGain(()=>window.simranGain.value===1)
         const time=await audio.evaluate(el=>el.currentTime)
         await icon.click({timeout:5000})
         await scope.locator(selector+'[data-simran="paused"]').waitFor({timeout:4000})
+        await checkGain(()=>window.simranGain.value>0 && window.simranGain.value<1 && !document.querySelector('audio').paused)
         await control.locator('[data-morphs="1"]').waitFor({timeout:3000})
         if(!await icon.evaluate((el,initial)=>getComputedStyle(el).clipPath!==initial &&
           [...el.children].every(bar=>bar.offsetWidth===4 && bar.offsetHeight===18),initial))
           throw Error('Simran bars did not join into the play icon')
         if(await geometry()!==playingSize) throw Error('Simran button shifted on pause')
+        await checkGain(()=>window.simranGain.value===0 && document.querySelector('audio').paused)
         const pausedAt=await audio.evaluate(el=>el.paused ? el.currentTime : -1)
         if(pausedAt<time || await menu.getAttribute('aria-expanded')!==expanded ||
            await control.getAttribute('aria-label')!=='Play Waheguru Simran')
           throw Error('Wave tap failed to pause in place')
         await control.click({timeout:5000})
         await scope.locator(selector+'[data-simran="playing"]').waitFor({timeout:4000})
+        await checkGain(()=>window.simranGain.value>0 && window.simranGain.value<1)
         await control.locator('[data-morphs="2"]').waitFor({timeout:3000})
         if(!await icon.evaluate((el,initial)=>getComputedStyle(el).clipPath===initial &&
           [...el.children].every(bar=>bar.offsetWidth===2),initial))

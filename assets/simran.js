@@ -157,30 +157,108 @@ function update(next) {
   status.textContent = state === 'error' ? 'Audio unavailable. Please try again.' : ''
 }
 
-track.addEventListener('playing', () => update('playing'))
+// One gain stage follows the persistent player through stories. Create it
+// inside the first tap so visiting a page never starts an audio context.
+let context, gain, pauseTimer, requested = false
+const fadeOut = .42
+function enableGain() {
+  if (!context && window.AudioContext) {
+    let ctx
+    try {
+      ctx = new AudioContext()
+      const node = ctx.createGain()
+      node.gain.value = 0
+      node.connect(ctx.destination)
+      ctx.createMediaElementSource(track).connect(node)
+      context = ctx
+      gain = node.gain
+    } catch {
+      ctx?.close().catch(() => {})
+      // Leave the native player available where Web Audio is unavailable.
+      return
+    }
+  }
+  if (context && context.state !== 'running') {
+    context.resume().catch(() => {
+      if (requested) {
+        track.pause()
+        resetPlayback('error')
+      }
+    })
+  }
+}
+
+function ramp(target, seconds) {
+  if (!gain) return
+  // A second tap during a fade reverses from the current level.
+  const now = context.currentTime
+  const current = gain.value
+  gain.cancelScheduledValues(now)
+  gain.setValueAtTime(current, now)
+  if (seconds) gain.linearRampToValueAtTime(target, now + seconds)
+  else gain.setValueAtTime(target, now)
+}
+
+function resetPlayback(next = 'paused') {
+  requested = false
+  clearTimeout(pauseTimer)
+  ramp(0, 0)
+  if (context?.state === 'running') context.suspend().catch(() => {})
+  update(next)
+}
+
+function playing() {
+  if (!requested || track.paused || state === 'playing') return
+  // Allow for the quiet lead-in at the start of the recording.
+  ramp(1, track.currentTime < .1 ? 1.6 : .75)
+  update('playing')
+}
+
+track.addEventListener('playing', playing)
 track.addEventListener('waiting', () => {
-  if (!track.paused) update('loading')
+  if (requested && !track.paused) update('loading')
 })
-track.addEventListener('pause', () => update('paused'))
-track.addEventListener('ended', () => update('paused'))
-track.addEventListener('error', () => update('error'))
+track.addEventListener('pause', () => {
+  if (track.paused && state !== 'error') resetPlayback()
+})
+track.addEventListener('ended', () => resetPlayback())
+track.addEventListener('error', () => resetPlayback('error'))
 for (const button of buttons) button.addEventListener('click', toggle)
 async function toggle(event) {
-  // Keep the menu open so listeners can pause without reopening it.
+  // Change the icon immediately, but let the last note settle before pausing.
   event.stopPropagation()
-  if (!track.paused) {
-    track.pause()
+  clearTimeout(pauseTimer)
+  if (requested) {
+    requested = false
+    const audible = context?.state === 'running' && !track.paused && gain.value > 0
+    update('paused')
+    if (audible) {
+      ramp(0, fadeOut)
+      pauseTimer = setTimeout(() => {
+        if (!requested) track.pause()
+      }, fadeOut*1000 + 20)
+    } else {
+      track.pause()
+      ramp(0, 0)
+    }
     return
   }
+  requested = true
+  enableGain()
   if (!track.src || track.error) track.src = new URL('./waheguru-simran.mp3', import.meta.url).href
   update('loading')
   try {
     await track.play()
+    // Resuming mid-fade may not emit another playing event.
+    playing()
   } catch (error) {
-    if (error.name !== 'AbortError') update('error')
+    if (requested && error.name !== 'AbortError') resetPlayback('error')
   }
 }
-window.addEventListener('pagehide', () => track.pause())
+window.addEventListener('pagehide', () => {
+  track.pause()
+  resetPlayback()
+})
 
 // Only listeners need the persistent player. Keep the original site document
 // alive and give each story its own full page (including its gallery and Ask).
