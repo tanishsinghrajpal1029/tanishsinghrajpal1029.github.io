@@ -341,7 +341,7 @@
   reset.setAttribute('aria-label','Reset conversation')
   reset.title='Clear this conversation and start over'
   const note=guide.querySelector('.site-guide__note'), originalNote=note.textContent
-  const cloudNote='Cloudflare AI receives your question, recent context and site excerpts. Reset clears this tab’s chat.'
+  const cloudNote='For AI answers, Cloudflare receives the question, topic and site excerpts. Reset clears this tab’s chat.'
   function readThread(){
     try{
       const data=JSON.parse(sessionStorage.getItem(threadKey))
@@ -438,16 +438,58 @@
     t.index=index
     if(index>=0&&!t.seen.includes(index))t.seen.push(index)
   }
+  // Correct only unambiguous near matches. Preserve existing words, numbers and URLs.
+  let lexicon
+  function conversationalQuery(raw){
+    if(!lexicon){
+      const known=new Set(),targets=new Set()
+      const add=(text,set)=>{for(const w of text.toLowerCase().match(/[a-z]+/g)||[])set.add(w)}
+      for(const e of catalog){
+        add(e.search||'',known)
+        add(e.title,targets)
+      }
+      add('tanish rajpal research researches resources projects awards publications papers resume contact education experience internships advisor advisors supervisor collaborators teammates interview advice lessons learned studying studies studying graduate university google campus chemistry security networks authentication hamiltonians molecules molecular entanglement verification quantum chemistry hardware thesis advisor details explain second third first fourth previous summarize please about more tell which when where what team project',targets)
+      lexicon={known,targets}
+    }
+    const {known,targets}=lexicon
+    function near(a,b){
+      if(Math.abs(a.length-b.length)>1)return false
+      if(a.length<b.length)return near(b,a)
+      let i=0
+      while(i<b.length&&a[i]===b[i])i++
+      if(a.length>b.length)return a.slice(i+1)===b.slice(i)
+      return a.slice(i+1)===b.slice(i+1)||
+        (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))
+    }
+    const q=compact(raw).toLowerCase().replace(/’/g,"'")
+    if(/https?:|@/.test(q))return q
+    return q.replace(/^(?:(?:hey|hi|sorry|oops|actually|no|wait|i meant|i mean|rather|not that one|please)[ ,!]+)+/,'')
+      .replace(/^(?:can|could|would) (?:you|u) (?:please )?/,'')
+      .replace(/\b(?:pls|plz|please)\b[.!?]*$/,'')
+      .replace(/\b(?:whats|what's)\b/g,'what is').replace(/\bwho's\b/g,'who is')
+      .replace(/\b(?:wat|wht|waht|whta)\b/g,'what').replace(/\b(?:teh|hte)\b/g,'the')
+      .replace(/\b[a-z]{5,30}\b/g,w=>{
+        if(known.has(w)||targets.has(w))return w
+        let match
+        for(const t of targets)if(t.length>=5&&near(w,t)){
+          if(match)return w
+          match=t
+        }
+        return match||w
+      }).trim()
+  }
   function overviewIntent(query){
     const topic=query.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' ]/g,' ')
       .replace(/\b(?:sorry|oops|actually|no|meant|mean|rather|please|can|could|you|i|want|to|see|give|show|tell|me|about|what|which|is|are|does|do|all|of|the|his|your|he|tanish(?:'s)?|rajpal(?:'s)?|list|an|overview|summary|current|ongoing|different|has|done|on|and|past)\b/g,' ')
       .replace(/\s+/g,' ').trim()
-    if(/^(?:research(?:es)?|reserach|reasearch)(?: (?:areas?|topics?|projects?|work|interests?|directions?))?$/.test(topic))return 'research'
+    if(/^(?:research(?:es|ing)?|reserach|reasearch)(?: (?:areas?|topics?|projects?|work|interests?|directions?))?$/.test(topic))return 'research'
     if(/^(?:resources?|resourses?|links?|materials?)$/.test(topic))return 'resources'
   }
   async function respond(raw){
-    const query=compact(raw).toLowerCase()
+    let query=conversationalQuery(raw)
     const old=thread.topic, current=catalog[old?.id]
+    const pendingAdvisor=thread.askAdvisor
+    thread.askAdvisor=false
     const list=thread.list
     thread.list=[]
     function reply(text,links=[],title='',find='',quote=''){
@@ -459,6 +501,7 @@
       nextQuestions()
     }
     const showList=(title,ids)=>{
+      thread.options=ids
       thread.list=ids
       reply(title,ids)
     }
@@ -483,8 +526,25 @@
     }
     if(/my application|application status|track my|private records/.test(query))return reply('I only have published material. You can ask Tanish directly.',[catalog.indexOf(direct.contact)])
     const firstThree=kind=>ids.filter(i=>catalog[i].kind===kind).slice(0,3)
+    if(/^(?:thanks|thank you|awesome|cool|nice|got it|thanks a lot)[!.]*$/.test(query)){
+      thread.list=list
+      return reply(current?'You’re welcome! We can keep exploring this topic or switch to another.':'You’re welcome! What else are you curious about?')
+    }
+    if(/^(?:hi|hello|hey|howdy)[!.?]*$/.test(query))return reply('Hi! Want to explore Tanish’s research, projects, or stories?')
     if(/latest posts|recent posts|newest posts|what is new|all posts/.test(query))return showList('Here are three recent stories. Which one interests you?',firstThree('post'))
     const overview=overviewIntent(query)
+    const biography=ids.find(i=>catalog[i].kind==='section'&&catalog[i].href.endsWith('#about'))
+    if(biography!==undefined&&/^(?:who is (?:he|tanish(?: singh)?(?: rajpal)?)|(?:tell me (?:more )?about |what is )?(?:(?:tanish(?: singh)?(?: rajpal)?(?:'s)?|his|your) )?(?:background|education|studies|gpa|degree|academic background|school|university)|where (?:did|does|is) (?:he|tanish) (?:study|studying|go to school)|tell me about (?:him|tanish))[.!?]*$/.test(query)){
+      const text=catalog[biography].passages[0].text
+      remember(biography,0,text)
+      return reply(text,[biography],'From Tanish’s bio')
+    }
+    const collection=query.replace(/^(?:show me |list |tell me about |what are |what about )/,'').replace(/^(?:all |of |his |the |tanish's |your )+/,'').replace(/[.!?]+$/,'')
+    const kind=({projects:'projects',papers:'publication',publications:'publication',awards:'recognition',experience:'experience',internships:'experience'})[collection]
+    if(kind){
+      const group=ids.filter(i=>catalog[i].kind===kind)
+      if(group.length)return showList('Which one would you like to hear about? You can reply with a name or number.',group)
+    }
     if(overview==='resources'){
       const sections=['research','publications','projects'].map(key=>ids.find(i=>catalog[i].kind==='section'&&catalog[i].href.endsWith('#'+key)))
       return reply('Looking for research, papers, or projects? Here are those collections and his academic CV.',[...sections,catalog.indexOf(direct.cv)].filter(i=>i>=0))
@@ -497,20 +557,50 @@
       const last=thread.turns.at(-1)
       return reply(last?'You asked “'+last.ask+'”'+(current?' We were discussing '+current.title+'.':''):'This is the start of our conversation.')
     }
-    if(current&&/^(?:source|sources|link|where (?:is|did|does).*(?:from|read|find)|show (?:me )?(?:the )?source)/.test(query))
+    if(list.length&&/^(?:more|tell me more|which one|why|how does it work|who was involved|what about it)[!.?]*$/.test(query))return showList('Which one do you mean? A name or number works.',list)
+    if(current&&/^(?:sources?|links?|where (?:is|did|does).*(?:from|read|find)|show (?:me )?(?:the )?source|where can i (?:read|find) (?:it|that)|how do you know)[?.!]*$/.test(query))
       return reply('Here’s the source for that answer.',[old.id])
-    if(current&&/summari[sz]|sum (?:it |that )?up|shorter|briefly|in brief|simpler|short version|nutshell|tl;?dr/.test(query)){
-      const sentence=old.text.match(/^.*?[.!?](?=\s|$)/)?.[0]||old.text
-      return reply(excerpt(sentence,205),[old.id])
+    if(current&&/^(?:summari[sz]e(?: it| that| this)?|sum (?:it |that )?up|shorter|briefly|in brief|simpler|short version|nutshell|tl;?dr)[.!?]*$/.test(query)){
+      const sentence=old.text.split(/(?<!Prof|Dr|Mr|Ms)[.!?](?=\s|$)/)[0]
+      const brief=old.text.slice(0,sentence.length+1)
+      return reply(excerpt(brief,205),[old.id])
     }
-    const pick=query.match(/\b(first|second|third|1st|2nd|3rd)\b/)
-    let id=pick&&list.length?list[['first','second','third','1st','2nd','3rd'].indexOf(pick[1])%3]:undefined
-    if(id!==undefined&&catalog[id]?.kind==='research'&&/^(?:(?:tell me (?:more )?about|show me|the) )?(?:the )?(?:first|second|third|1st|2nd|3rd)(?: one| project)?[.!?]*$/.test(query)){
+    // Keep the last choices for corrections, without keeping the suggestion chips open.
+    const options=list.length?list:(thread.options||[]).filter(i=>catalog[i])
+    const choice=query.replace(/^(?:and |no, )/,'').replace(/[?!.]+$/,'').replace(/^(?:what about |how about |tell me (?:more )?about |show me |explain |let's do |what is )/,'').replace(/ instead$/,'').replace(/^the /,'').replace(/ (?:one|project|topic|paper|story)$/,'')
+    const ordinal=['first','second','third','fourth','fifth','sixth'].indexOf(choice)
+    const number=choice.match(/^#?([1-9])(?:st|nd|rd|th)?$/)
+    const pos=number?Number(number[1])-1:choice==='last'?options.length-1:ordinal
+    let id=options[pos]
+    if(choice==='other'&&options.includes(old?.id)){
+      const others=options.filter(i=>i!==old.id)
+      if(others.length>1)return showList('Which of the others did you mean?',others)
+      id=others[0]
+    }
+    if(id===undefined&&pos>=0)return options.length?showList('Which of these did you mean?',options):reply('Which list do you mean? Try “research areas” or “latest posts”.')
+    const aliases={chemistry:'chemistry-research',networks:'entanglement-research',network:'entanglement-research',entanglement:'entanglement-research',security:'security-research',authentication:'security-research',thesis:'security-research'}
+    const area=aliases[choice.replace(/ research$/,'')]
+    if(area)id=ids.find(i=>catalog[i].kind==='research'&&catalog[i].href.endsWith('#'+area))
+    if(id===undefined&&choice.length>=4){
+      const exact=options.filter(i=>catalog[i]?.title.toLowerCase().includes(choice))
+      if(exact.length===1)id=exact[0]
+    }
+    function showAdvisor(target){
+      const entry=catalog[target]
+      const index=entry.passages.findIndex(p=>/advisor|with Prof\./i.test(p.text))
+      if(index<0)return reply('I couldn’t find an advisor listed for this project.',[target])
+      const text=entry.passages[index].text
+      remember(target,index,text)
+      return reply(text,[target],entry.title)
+    }
+    if(id!==undefined){
+      if(pendingAdvisor&&catalog[id].kind==='research')return showAdvisor(id)
       const entry=catalog[id]
-      const index=entry.passages.findIndex(p=>p.text.startsWith(entry.summary.slice(0,40)))
+      let index=entry.passages.findIndex(p=>p.text.startsWith(entry.summary.slice(0,40)))
+      if(index<0)index=entry.passages.findIndex(useful)
       const text=entry.passages[index]?.text||entry.summary
       remember(id,index,text)
-      return reply(text,[id],'From Tanish’s research notes')
+      return reply(text,[id],entry.kind==='research'?'From Tanish’s research notes':'From the site')
     }
     if(/previous topic|go back to (?:that|the previous|the last)/.test(query)){
       if(!thread.previous)return reply('We haven’t switched topics yet. What would you like to explore?')
@@ -518,12 +608,32 @@
       thread.previous=old;thread.topic=prev
       return reply(prev.text,[prev.id])
     }
-    const doc=/\b(contact|email|reach out|get in touch)\b/.test(query)?'contact':/resume|résumé|resumé/.test(query)?'resume':/\bcv\b|curriculum vitae/.test(query)?'cv':''
+    const doc=/\b(contact|email|reach out|reach (?:him|tanish)|get in touch)\b/.test(query)?'contact':/resume|résumé|resumé/.test(query)?'resume':/\bcv\b|curriculum vitae/.test(query)?'cv':''
     if(doc&&!/advice|interview|prepar|say about|suggest/.test(query)){
       const links=doc==='resume'&&/\bcv\b/.test(query)?['resume','cv']:[doc]
       return reply(doc==='contact'?'Here’s how to reach Tanish.':'You can get the document here.',links.map(k=>catalog.indexOf(direct[k])))
     }
     // Interpret short references against the active source before searching the whole site.
+    if(current&&/^(?:tell me more(?: about (?:it|that|this))?|more(?: details)?|what else|go on|keep going|continue|and then|what happened next|elaborate|anything else|go deeper)[?.!]*$/.test(query)){
+      const passages=current.passages||[]
+      for(let offset=1;offset<=passages.length;offset++){
+        const i=(old.index+offset)%passages.length
+        const text=passages[i].text
+        if(!old.seen.includes(i)&&useful(passages[i])&&!old.text.includes(text)&&!text.includes(old.text)){
+          remember(old.id,i,text)
+          return reply(text,[old.id],'More from '+current.title)
+        }
+      }
+      return reply('That’s all I found in this source. Want to explore another project or read the original?',[old.id])
+    }
+    const advisor=/\b(?:advisors?|advisers?|advised|supervis(?:or|ors|es|ed|ing)|mentor(?:s|ed)?)\b/.test(query)
+    const researchOptions=ids.filter(i=>catalog[i].kind==='research')
+    if(advisor&&/^(?:who (?:is|are|was|were|supervises|supervised|advised|mentors|mentored) |what about |and )?(?:(?:he|him|his|tanish|tanish's|the|that|it|this|project|study|research|thesis|advisors?|advisers?|advised|supervisors?|mentors?) *)+[?.!]*$/.test(query)){
+      const target=query.includes('thesis')?researchOptions.find(i=>catalog[i].href.endsWith('#security-research')):current?.kind==='research'&&!list.length?old.id:undefined
+      if(target!==undefined)return showAdvisor(target)
+      thread.askAdvisor=true
+      return showList('Which research project do you mean? Each has its own advisor.',researchOptions)
+    }
     const intent=[
       [/\bwho\b|\b(team|collaborators?|advisor|mentor)\b/,/teamed up|built with|advisor|led team|with [A-Z][a-z]+ [A-Z]|prof\./i],
       [/\b(won|win|awards?|placed|prizes?|recognition)\b/,/won|award|placed|winner|prize|runner-up/i],
@@ -549,13 +659,16 @@
       else if(best.hits&&best.hits>=Math.ceil(terms.length*.45))id=best.i
       else if(anchor!==undefined&&/\b(who|when|where|why|how|what)\b/.test(query)&&!terms.length)id=anchor
     }
-    if(/^(hi|hello|hey)[!.?]*$/.test(query))return reply('Hi! What would you like to know about Tanish’s work?')
     const local=location.origin==='http://127.0.0.1:8744'
     const candidates=[]
     const roster=/\b(who|whom|names?|members?|roster|teammates?)\b/.test(query)
     const explicit=ranked.filter(r=>catalog[r.i].kind!=='section'&&topicTerms.length&&matches(topicTerms,catalog[r.i].title)>=Math.max(1,Math.ceil(topicTerms.length*.75))).sort((a,b)=>Number(catalog[a.i].kind==='recognition')-Number(catalog[b.i].kind==='recognition'))[0]
-    const preferred=explicit?.i??(roster&&anchor!==undefined&&(refers||!topicTerms.length)?anchor:id??anchor)
-    const pool=(roster||explicit||more)&&preferred!==undefined?[preferred]:[...new Set([preferred,...ranked.filter(r=>r.hits).slice(0,4).map(r=>r.i)])]
+    const related=current&&/\b(?:there|this|its|it|that|those|they|their|them|his|he|she|her)\b|^(?:and |what about |how about |who |when |where |why )/.test(query)
+    const named=ranked.find(r=>r.i!==anchor&&catalog[r.i].kind!=='section'&&topicTerms.some(w=>matches([w],catalog[r.i].title)&&!matches([w],current?.title||'')))
+    const scoped=related&&!named&&!explicit
+    if(scoped&&/^(?:and )?who (?:did (?:he|tanish) (?:work|collaborate|team up) with|was (?:in|on) (?:the|his) team)[?.!]*$/.test(query))query='who was on the team?'
+    const preferred=scoped?anchor:explicit?.i??(roster&&anchor!==undefined&&(refers||!topicTerms.length)?anchor:id??anchor)
+    const pool=(scoped||roster||explicit||more)&&preferred!==undefined?[preferred]:[...new Set([preferred,...ranked.filter(r=>r.hits).slice(0,4).map(r=>r.i)])]
     for(const docId of pool){
       const doc=catalog[docId]
       if(!doc||doc.kind==='section'&&docId!==preferred)continue
@@ -563,6 +676,8 @@
         if(p.text.length<25)continue
         let score=matches(terms,p.text)*5+(docId===preferred?14:0)
         if(intent?.[1].test(p.text))score+=6
+        if(scoped&&i===old.index&&!more)score+=4
+        if(/\b(?:win|won|awards?)\b/.test(query)&&/\b(?:won|placed|winner|awarded)\b/i.test(p.text))score+=10
         if(roster&&/thanks to|teamed up|teammates|built with|led team|collaborat|team members/i.test(p.text))score+=20
         if(more&&old?.id===docId)score+=old.seen.includes(i)?-40:i===old.index+1?12:0
         if(!roster&&!useful(p))score-=10
@@ -570,11 +685,13 @@
       }
     }
     const top=candidates.sort((a,b)=>b.score-a.score).filter((x,i,a)=>a.findIndex(y=>y.text===x.text)===i).slice(0,8)
-    const missing='I couldn’t verify that from the website or its linked sources. Would you like to explore a different detail?'
+    const missing=scoped?'I couldn’t confirm that in “'+current.title+'”. Did you mean a different project or story?':'I couldn’t find a source for that. Could you name the project, event, or person you mean?'
+    if(!current&&!page&&!terms.length&&/^(?:tell me more|why|what else|go on|how does it work|who was there)[?.!]*$/.test(query))return reply('What would you like to explore? Try “research areas”, “projects”, or “latest posts”.')
     if(!top.length||(!current&&!page&&!best.hits&&id===undefined))return reply(missing)
     const subject=catalog[preferred]?.title||section.name
-    const history=thread.turns.filter(t=>t.links?.includes(preferred)).slice(-3).map(t=>[t.ask,t.text.slice(0,160)])
-    const payload={question:raw,context:subject+' '+JSON.stringify(history).slice(-700),passages:top.map(x=>x.text)}
+    // Only the active public source provides context. Keep the transcript in this tab.
+    if(/^what about |^how about /.test(query)&&explicit)query=query.replace(/^(?:what|how) about /,'tell me about ')
+    const payload={question:query,context:subject,passages:top.map(x=>x.text)}
     const version=epoch
     const pending=message(raw,'user')
     const status=message('Checking the sources…')
@@ -605,6 +722,7 @@
       return reply(result.answer,[hit.docId],'','',result.quote)
     }
     if(offline)note.textContent=limited?'Please wait a minute before asking AI again. Site excerpts are available.':'AI is unavailable. Site excerpts are still available.'
+    if(result?.blocked&&!best.hits&&!scoped)return reply('I can help with Tanish’s research, projects, and stories. Which would you like to explore?')
     if(roster&&!/favorite|favourite|salary|phone|address|private/.test(query)){
       const credit=top.find(x=>x.docId===preferred&&/teamed up with|which I built with|my teammates were|team members included/i.test(x.text))
       if(credit&&/who (?:made|built|created|developed|worked)|team|collaborat/.test(query)){
