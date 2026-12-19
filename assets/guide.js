@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=shuffle1');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=shuffle2');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -49,6 +49,9 @@
   const prompts = guide.querySelector('.site-guide__prompts');
   const shuffle=guide.querySelector('.guide-shuffle')
   shuffle.addEventListener('click',shuffleQuestions)
+  shuffle.addEventListener('animationend',event=>{
+    if(event.animationName==='spectrum-spin')shuffle.classList.remove('is-shuffling')
+  })
   const form = guide.querySelector('.site-guide__form');
   const input = form.querySelector('input');
   let indexPromise;
@@ -677,7 +680,17 @@
     if(shuffle.hidden||!section||!catalog.length)return
     const top=messages.scrollTop
     const reading=messages.scrollHeight-messages.clientHeight-top>4
+    // Restart the feedback even for rapid clicks, without replacing the focused button.
+    const animate=!document.body.classList.contains('quiet')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+    if(shuffle.classList.contains('is-shuffling')){
+      shuffle.classList.remove('is-shuffling')
+      if(animate)void shuffle.offsetWidth
+    }
     refreshQuestions()
+    if(animate){
+      for(const chip of prompts.children)chip.classList.add('shuffled-question')
+      shuffle.classList.add('is-shuffling')
+    }
     if(reading)messages.scrollTop=top
   }
   function refreshQuestions(){

@@ -118,7 +118,7 @@
 .guide-suggestions .site-guide__prompts { min-width: 0; flex: 1; }
 .guide-suggestions:has(.guide-shuffle:not([hidden])) .site-guide__prompts { padding-right: 6px; }
 .site-guide .guide-shuffle {
-  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+  position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px;
   padding: 0; margin: 0 14px 10px 0; border-radius: 50%;
   color: var(--accent, var(--guide-accent)); border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
   background: color-mix(in srgb, currentColor 7%, transparent);
@@ -130,4 +130,30 @@
 @media (prefers-reduced-motion: no-preference) {
   body:not(.quiet) .guide-shuffle svg { transition: transform .16s ease-out; }
   body:not(.quiet) .guide-shuffle:active svg { transform: scale(.82) rotate(-12deg); }
+  body:not(.quiet) .guide-shuffle.is-shuffling svg {
+    animation: spectrum-spin 460ms cubic-bezier(.22,.72,.25,1);
+  }
+  body:not(.quiet) .guide-shuffle.is-shuffling::after {
+    content: ""; position: absolute; inset: -1px; border: 1px solid currentColor;
+    pointer-events: none; border-radius: inherit; animation: spectrum-pulse 420ms ease-out both;
+  }
+  body:not(.quiet) .site-guide .site-guide__prompts .site-guide__prompt.shuffled-question {
+    animation: spectrum-question 300ms cubic-bezier(.2,.78,.25,1) var(--question-delay, 0ms) backwards;
+  }
+  .site-guide .shuffled-question:nth-child(2) { --question-delay: 45ms; }
+  .site-guide .shuffled-question:nth-child(3) { --question-delay: 90ms; }
+  .site-guide .shuffled-question:nth-child(4) { --question-delay: 135ms; }
+  @keyframes spectrum-spin {
+    0% { transform: rotate(-12deg) scale(.82); }
+    75% { transform: rotate(368deg) scale(1.08); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  @keyframes spectrum-pulse {
+    from { opacity: .8; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.38); }
+  }
+  @keyframes spectrum-question {
+    from { opacity: 0; transform: translate(10px,4px) scale(.98); }
+    to { opacity: 1; transform: none; }
+  }
 }
