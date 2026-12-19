@@ -1,0 +1,163 @@
+import {chromium} from 'playwright'
+import {readdirSync, readFileSync, appendFileSync} from 'node:fs'
+
+const files = readdirSync('.', {recursive:true}).filter(p=>!p.startsWith('.'))
+const pages = files.filter(p=>p.endsWith('.html') && p!=='index.html').sort()
+const widths = new Set([240,260,280,300,320,340,360,369,375,393,412,430,480,568,640,768,800,812,1024,1152,1280,1366,1440,1536,1920,2560,3440,3840,5120])
+for(const path of files.filter(p=>p.endsWith('.css')||p.endsWith('.html'))){
+  for(const [,n] of readFileSync(path,'utf8').matchAll(/(?:min|max)-width:\s*(\d+)px(?=[^{}]*\)\s*[^{}]*\{)/g)){
+    if(n>=240 && n<=5120) for(const delta of [-1,0,1]) widths.add(+n+delta)
+  }
+}
+const browser=await chromium.launch()
+try {
+  const page=await browser.newPage({reducedMotion:'reduce'})
+  const origin='http://127.0.0.1:8845'
+  await page.route('**/*',route=>route.request().url().startsWith(origin+'/') ? route.continue() : route.abort())
+  await page.goto(origin+'/.github/layout/frame.html')
+  const result=await page.evaluate(async ({pages,widths})=>{
+    const frame=document.querySelector('iframe')
+    let doc, route, width, count=0
+    const issues=new Map()
+    const q=s=>doc.querySelector(s)
+    const required=s=>{
+      const el=q(s)
+      if(!el) throw Error(route+' missing '+s)
+      return el
+    }
+    function issue(message){
+      const key=route+' — '+message
+      if(!issues.has(key)) issues.set(key,new Set())
+      issues.get(key).add(width)
+    }
+    function size(x,h){
+      width=x
+      frame.width=x
+      frame.height=h || (x<=430?760:x<=900?880:960)
+    }
+    async function load(path){
+      route=path
+      size(369)
+      await new Promise(resolve=>{frame.onload=resolve;frame.src='/'+path+'?test=1'})
+      doc=frame.contentDocument
+      const style=doc.createElement('style')
+      style.textContent='*{transition:none!important;animation:none!important;scroll-behavior:auto!important}'
+      doc.head.append(style)
+      await doc.fonts.ready
+      if(!doc.body.innerText.trim()) throw Error('Empty page '+path)
+    }
+    async function navigate(id){
+      route='#'+id
+      const win=frame.contentWindow
+      if(win.location.hash!==route) await new Promise(resolve=>{
+        win.addEventListener('hashchange',resolve,{once:true})
+        win.location.hash=id
+      })
+      const target=doc.getElementById(id)
+      if(!target?.getClientRects().length) throw Error('Route did not open '+route)
+      return target.closest('.view')
+    }
+
+    // Compare each arrowhead's middle vertex with its own shaft endpoint in SVG units.
+    function aligned(line,head){
+      const path=doc.createElementNS('http://www.w3.org/2000/svg','path')
+      function point(d,fraction){
+        path.setAttribute('d',d)
+        return path.getPointAtLength(path.getTotalLength()*fraction)
+      }
+      const a=point(line,1), b=point(head,0.5)
+      return Math.hypot(a.x-b.x,a.y-b.y)<0.1
+    }
+    function arrows(root){
+      const heads=root.querySelectorAll('.di-arrow')
+      if(route==='#research' && heads.length!==2) throw Error('Missing delivery arrows')
+      for(const head of heads){
+        const parts=el=>el.getAttribute('d').trim().split(/(?=M)/)
+        const lines=parts(head.previousElementSibling),tips=parts(head)
+        if(lines.length!==tips.length || lines.some((line,i)=>!aligned(line,tips[i])))
+          throw Error(route+' shifted arrow in '+head.getAttribute('d'))
+      }
+    }
+    function check(root){
+      count++
+      if(doc.documentElement.scrollWidth>width+1) issue('horizontal overflow')
+      let right=0
+      for(const n of doc.querySelectorAll('.top>.monogram,.top>nav>*')){
+        const b=n.getBoundingClientRect()
+        if(!b.width)continue
+        if(b.left<right-1||b.right>width||b.height>55)issue('navigation '+n.textContent.trim().slice(0,15))
+        right=b.right
+      }
+      for(const n of root.querySelectorAll('h1,h2,h3,h4,p,a,button,summary,label,li,svg,img,input,textarea,canvas,select,figcaption,article,section,figure,div,span,strong')){
+        const b=n.getBoundingClientRect()
+        if(!b.width||!b.height)continue
+        // Decorative graphics, accessible hidden labels, and deliberately scrolling rails.
+        if(n.closest('svg *,.honeypot,.optics,.section-label,.photo-index,#posts>.intro .eyebrow,.certificate-strip,.site-guide__prompts'))continue
+        const edge=b.left< -2||b.right>width+2
+        const clip=n.clientWidth&&n.scrollWidth>n.clientWidth+3&&!n.children.length
+        if(edge||clip)issue((edge?'offscreen ':'overflow ')+n.localName+' '+(n.getAttribute('class')||'')+' '+n.textContent.trim().slice(0,24))
+      }
+    }
+    await load('index.html')
+    if(aligned('M220 110V148','M209 145L213 152L217 145')) throw Error('Arrow regression undetected')
+    const ids=[...doc.querySelectorAll('.view,.research-card')].map(n=>n.id)
+    for(const id of new Set(['intro','research','chemistry-research','security-research',...ids])){
+      const root=await navigate(id)
+      for(const n of root.querySelectorAll('details')) n.open=true
+      for(const x of widths){size(x);check(root)}
+      const expand=root.querySelector('.research-card:not([hidden]) .explore-diagram')
+      if(id==='research'&&!expand)throw Error('No delivery diagram')
+      if(expand){
+        arrows(expand.parentElement)
+        expand.click()
+        const dialog=required('dialog[open]')
+        arrows(dialog)
+        for(const x of widths){
+          size(x,x>=550&&x<850?320:700)
+          check(dialog)
+          const b=dialog.querySelector('button').getBoundingClientRect()
+          if(b.top<0||b.bottom>frame.height) issue('dialog close button')
+        }
+        dialog.close()
+      }
+    }
+    await navigate('recognition')
+    size(369)
+    required('.certificate-preview a').click()
+    const gallery=required('dialog[open]')
+    route='certificates'
+    for(const x of widths){
+      size(x,x>500&&x<930?320:680)
+      check(gallery)
+      if(required('.certificate-browser button:last-child').getBoundingClientRect().right>required('.lightbox>button').getBoundingClientRect().left)issue('overlapping controls')
+    }
+    gallery.close()
+    for(const selector of ['#menu','.ask']){
+      route=selector
+      size(369)
+      required(selector).click()
+      await new Promise(resolve=>setTimeout(resolve,450))
+      const el=required(selector==='#menu'?'#contents':'.site-guide')
+      for(const x of widths){
+        size(x,x>=550&&x<950?320:640)
+        check(el)
+        if(selector==='.ask'){
+          const panel=required('.site-guide__panel')
+          if(!panel.offsetHeight||required('.site-guide__messages').offsetHeight<60||panel.scrollHeight>panel.clientHeight+2)issue('chat hidden or cropped')
+        }
+        const b=el.getBoundingClientRect()
+        if(!b.height||b.bottom>+frame.height+2||b.top< -2)issue('panel outside viewport')
+      }
+      required(selector).click()
+    }
+    for(const path of pages){
+      await load(path)
+      for(const x of widths){size(x);check(doc.body)}
+    }
+    return {count,errors:[...issues].map(([key,x])=>key+' at '+[...x].join(', ')+'px')}
+  },{pages,widths:[...widths].sort((a,b)=>a-b)})
+  const report=[result.count+' layout checks across '+widths.size+' widths',...result.errors].join('\n')
+  console.log(report)
+  if(process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,'    '+report.replaceAll('\n','\n    ')+'\n')
+  if(result.errors.length) process.exitCode=1
+} finally {await browser.close()}
