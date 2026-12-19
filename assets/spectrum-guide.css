@@ -168,10 +168,10 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
   display: block; overflow: visible; color: var(--accent, #8ebfff);
 }
 @media (max-width: 390px) {
-  body:not(.landing) .site-guide #site-guide-panel .site-guide__header {
+  body.page .site-guide #site-guide-panel .site-guide__header {
     grid-template-columns: 28px minmax(0,1fr) auto 34px;
   }
-  body:not(.landing) .site-guide .site-guide__header .guide-mark { width: 28px; }
+  body.page .site-guide .site-guide__header .guide-mark { width: 28px; }
   .site-guide .site-guide__header .site-guide__identity strong { font-size: 14px; }
   .site-guide .site-guide__header .site-guide__identity span { font-size: 11px; }
 }

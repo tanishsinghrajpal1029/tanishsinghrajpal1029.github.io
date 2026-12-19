@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=stars14');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=anchor17');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -1079,7 +1079,15 @@
       })
     }
     const visible=selector=>[...dom.querySelectorAll(selector)]
-    if(key==='about'){
+    if(key==='intro'){
+      add('What does Tanish research?',{command:'Current research'})
+      add('What are his latest posts?',{command:'Latest posts'})
+      add('Who is Tanish?',{command:'Who is Tanish?'})
+      add('What does he model in chemistry?',{command:'Chemistry'})
+      add('Can I see his résumé?',{doc:direct.resume})
+      add('How can I reach Tanish?',{doc:direct.contact})
+      add('Where is his academic CV?',{doc:direct.cv})
+    }else if(key==='about'){
       passages(catalog.find(e=>e.kind==='section'&&e.href.endsWith('#about')))
     }else if(key==='map'){
       add('How can a network verify entanglement?',{command:'Networks'})
@@ -1644,6 +1652,22 @@
       if(version===epoch&&section)message('I couldn’t load that passage. Try asking about a project or a story.')
     })
   }
+  // Home draws across published topics instead of using an individual tab's scene.
+  let lastHomeFind
+  const homeSection=document.querySelector('#intro')?{
+    key:'intro',name:'Spectrum',
+    finds(){
+      return catalog.filter(e=>['post','projects','research'].includes(e.kind)&&e.summary)
+        .map(e=>({title:e.title,body:e.summary,label:e.kind==='post'?'Read story':'Explore topic',
+          open:()=>location.assign(e.href)}))
+    },
+    draw(){
+      const pool=this.finds().filter(item=>item.title!==lastHomeFind)
+      const item=pool[Math.floor(Math.random()*pool.length)]
+      lastHomeFind=item.title
+      return item
+    }
+  }:null
   function changeSection(next){
     if(next?.key===section?.key){
       if(next&&initialized&&panelOpen&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
@@ -1677,7 +1701,7 @@
   function collapseOnHome(){
     if(!document.body.classList.contains('landing'))return
     if(panelOpen)toggle(false,false)
-    else if(panel.hidden)changeSection(null)
+    else if(panel.hidden)changeSection(homeSection)
   }
   addEventListener('viewchange',collapseOnHome)
   // Clicking Home again while already at #intro does not fire hashchange.
@@ -1808,6 +1832,7 @@
   const suggestions = ['Current research', 'Latest posts', 'Résumé', 'Contact', 'Academic CV', 'The Last Call', 'Phase Hunter', 'Google visit'];
   choices()
 
+  if(homeSection&&document.body.classList.contains('landing'))changeSection(homeSection)
   const askButton=document.querySelector('.ask')
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
   let panelMotion=null
@@ -1817,24 +1842,33 @@
     if(panelOpen)return
     panel.hidden=true
     hideAlbum()
-    if(document.body.classList.contains('landing'))changeSection(null)
+    if(document.body.classList.contains('landing'))changeSection(homeSection)
   }
   function movePanel(){
     if(!panel.animate||reducedMotion.matches||document.body.classList.contains('quiet')){
       settlePanel()
       return
     }
-    const duration=300
+    const duration=420
     if(panelMotion&&(panelOpen?panelMotion.currentTime>=duration:panelMotion.currentTime<=0)){
       settlePanel()
       return
     }
     // Reverse the current animation in place if the visitor changes direction.
     if(!panelMotion){
+      // Measure the rendered button each time, including after scrolling or resizing.
+      const trigger=askButton?.getBoundingClientRect?.()
+      const box=panel.getBoundingClientRect?.()
+      let start='translateY(18px) scale(.94)'
+      if(trigger?.width&&trigger.height&&box?.width&&box.height){
+        const dx=trigger.left+trigger.width/2-box.left-box.width/2
+        const dy=trigger.top+trigger.height/2-box.top-box.height/2
+        start='translate('+dx+'px,'+dy+'px) scale('+(trigger.width/box.width)+','+(trigger.height/box.height)+')'
+      }
       panelMotion=panel.animate([
-        {opacity:0,transform:'translateY(18px) scale(.94)',transformOrigin:'right bottom'},
-        {opacity:1,transform:'translateY(0) scale(1)',transformOrigin:'right bottom'}
-      ],{duration,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'})
+        {opacity:0,transform:start,transformOrigin:'center',borderRadius:'48px'},
+        {opacity:1,transform:'translate(0px,0px) scale(1,1)',transformOrigin:'center',borderRadius:'18px'}
+      ],{duration,easing:'cubic-bezier(.22,.68,.28,1)',fill:'both'})
       panelMotion.onfinish=event=>{
         if(event.target===panelMotion&&panelMotion.playState==='finished')settlePanel()
       }
@@ -1852,7 +1886,7 @@
     launcher.setAttribute('aria-label',open?'Hide website guide':'Open website guide')
     askButton?.setAttribute('aria-expanded',String(open))
     if(open){
-      if(document.body.classList.contains('landing'))changeSection(null)
+      if(document.body.classList.contains('landing'))changeSection(homeSection)
       panel.hidden=false
       welcome()
       animateMark()
