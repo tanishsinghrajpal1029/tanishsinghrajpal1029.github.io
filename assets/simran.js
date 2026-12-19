@@ -12,9 +12,12 @@ const status = document.getElementById('simran-status')
 // clock, so buffering, background tabs and story navigation cannot cause drift.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let levels, loadingLevels, waveTimer
+function prismLevels(detail) {
+  window.dispatchEvent(new CustomEvent('simranlevels', {detail}))
+}
 function syncWave() {
   clearTimeout(waveTimer)
-  if (state !== 'playing' || track.paused || document.hidden || reducedMotion.matches) return
+  if (state !== 'playing' || track.paused || document.hidden || reducedMotion.matches) return prismLevels(null)
   if (!levels) {
     if (loadingLevels) return
     loadingLevels = true
@@ -36,6 +39,9 @@ function syncWave() {
   const doc = reader?.contentDocument || document
   if (doc.body && !doc.body.classList.contains('quiet')) {
     const offset = Math.min(levels.length-5, 5*Math.floor(track.currentTime*10))
+    if (!reader && document.body.classList.contains('landing')) {
+      prismLevels(levels.subarray(offset, offset+5))
+    }
     for (const wave of doc.querySelectorAll('[data-simran="playing"] .simran-wave')) {
       if (!wave.getClientRects().length) continue
       Array.from(wave.children).forEach((bar, i) => {
@@ -121,6 +127,7 @@ function openStory(url) {
   const fallback = () => {
     if (reader === frame) location.replace(url.href)
   }
+  prismLevels(null)
   timer = setTimeout(fallback, 20000)
   frame.onload = () => {
     if (reader !== frame) return

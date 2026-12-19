@@ -174,7 +174,28 @@ async function run(){
       await page.goto(url)
       const result=await page.evaluate(scan,input)
       await page.emulateMedia({reducedMotion:'no-preference'})
+      // Inspect the actual halo paint in the test browser only.
+      await page.addInitScript(()=>{
+        const context=CanvasRenderingContext2D.prototype
+        const clear=context.clearRect, fill=context.fillRect
+        let prism
+        context.clearRect=function(...args){
+          if(this.canvas.matches('.optics canvas')) prism=this
+          return clear.apply(this,args)
+        }
+        context.fillRect=function(...args){
+          if(prism===this){
+            window.halo=this.globalAlpha
+            prism=null
+          }
+          return fill.apply(this,args)
+        }
+      })
       await page.goto(origin+'/?test=1')
+      const checkHalo=active=>page.waitForFunction(active=>active
+        ? window.halo>.192 && window.halo<=.2251
+        : Math.abs(window.halo-.19)<.0001,active,{timeout:8000})
+      await checkHalo(false)
       async function checkWave(scope, selector, moving) {
         const wave=scope.locator(selector+' .simran-wave')
         await wave.waitFor({state:'visible',timeout:5000})
@@ -209,7 +230,13 @@ async function run(){
       await page.locator('.top > [data-simran]').click()
       await page.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
       await checkWave(page,'.top > [data-simran]',true)
+      await checkHalo(true)
+      await page.locator('#stop').click()
+      await checkHalo(false)
+      await page.locator('#stop').click()
+      await checkHalo(true)
       await page.emulateMedia({reducedMotion:'reduce'})
+      await checkHalo(false)
       await checkWave(page,'.top > [data-simran]',false)
       await page.emulateMedia({reducedMotion:'no-preference'})
       const reader = page.frameLocator('.simran-reader iframe')
@@ -245,6 +272,9 @@ async function run(){
       await page.locator('#contents [data-simran="playing"]').click()
       await page.locator('#contents [data-simran="paused"]').waitFor({timeout:5000})
       if(await page.locator('#contents .simran-wave').isVisible()) throw Error('Wave visible while paused')
+      await page.locator('.monogram').click()
+      await checkHalo(false)
+      console.log('Prism light verified during playback, motion pause, reduced motion and audio pause')
       console.log('Recording-synced levels verified on desktop, in a story, on mobile and with reduced motion')
       console.log('Simran stays unloaded until Play and pauses from Menu')
       return result
