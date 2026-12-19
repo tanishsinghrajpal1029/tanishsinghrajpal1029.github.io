@@ -364,6 +364,7 @@ async function run(){
       async function checkMorph(scope,selector) {
         const control=scope.locator(selector)
         const menu=scope.locator('#menu')
+        const expanded=await menu.getAttribute('aria-expanded')
         await checkWave(scope,selector,true)
         const geometry=()=>control.evaluate(el=>{
           const label=el.querySelector('span').getBoundingClientRect()
@@ -388,7 +389,7 @@ async function run(){
           throw Error('Simran bars did not join into the play icon')
         if(await geometry()!==playingSize) throw Error('Simran button shifted on pause')
         const pausedAt=await audio.evaluate(el=>el.paused ? el.currentTime : -1)
-        if(pausedAt<time || await menu.getAttribute('aria-expanded')!=='false' ||
+        if(pausedAt<time || await menu.getAttribute('aria-expanded')!==expanded ||
            await control.getAttribute('aria-label')!=='Play Waheguru Simran')
           throw Error('Wave tap failed to pause in place')
         await control.click({timeout:5000})
@@ -399,30 +400,41 @@ async function run(){
           throw Error('Play icon did not return to the live wave')
         await page.waitForFunction(t=>document.querySelector('audio').currentTime>t,pausedAt,{timeout:3000})
         if(await geometry()!==playingSize) throw Error('Simran button shifted on resume')
-        if(await menu.getAttribute('aria-expanded')!=='false' ||
+        if(await menu.getAttribute('aria-expanded')!==expanded ||
            await control.getAttribute('aria-label')!=='Pause Waheguru Simran')
           throw Error('Wave resume disturbed Menu')
       }
       const desktop='.top > [data-simran]'
+      const menuPlayer='#contents [data-simran]'
       await checkMorph(page,desktop)
+      await page.locator('#menu').click()
+      await checkMorph(page,menuPlayer)
+      await page.locator('#menu').click()
       await page.locator('#posts h2 a[href*="Post14-"]').click()
       await checkMorph(reader,desktop)
       await page.setViewportSize({width:369,height:740})
       await checkMorph(reader,'.simran-mobile')
+      await reader.locator('#menu').click()
+      await checkMorph(reader,menuPlayer)
+      await reader.locator('#menu').click()
       await reader.locator('.back').click()
       await page.locator('#posts').waitFor()
       await checkMorph(page,'.simran-mobile')
       console.log('Desktop and mobile Simran morphs verified on main and story headers without shifting controls')
       await page.waitForFunction(()=>Number(document.querySelector('.simran-wash').style.opacity)>.25)
       await page.locator('#menu').click()
-      await checkWave(page,'#contents [data-simran]',true)
+      await checkMorph(page,menuPlayer)
       await iconLight(page,'.top .ask-play')
       await page.locator('#contents [data-simran="playing"]').click()
       await page.locator('#contents [data-simran="paused"]').waitFor({timeout:5000})
       await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.ask-play'),'::before').opacity)===0,null,{timeout:3000})
-      if(await page.locator('#contents .simran-wave').isVisible()) throw Error('Menu wave visible while paused')
+      const menuIcon=page.locator('#contents .simran-wave')
+      if(!await menuIcon.evaluate(el=>getComputedStyle(el).clipPath.includes('88% 50%')))
+        throw Error('Menu and mobile play icons out of sync')
       await page.emulateMedia({reducedMotion:'reduce'})
       const pausedIcon=page.locator('.simran-mobile[data-simran="paused"] .simran-wave')
+      if(!await menuIcon.evaluate(el=>getComputedStyle(el).transitionDuration==='0s'))
+        throw Error('Menu ignored reduced motion')
       if(!await pausedIcon.evaluate(el=>getComputedStyle(el).transitionDuration==='0s' &&
           getComputedStyle(el).clipPath.includes('88% 50%') && el.firstElementChild.offsetWidth===4))
         throw Error('Reduced motion must show the play icon immediately')

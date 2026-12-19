@@ -17,18 +17,6 @@
   border-color: currentColor;
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
-#contents [data-simran]::before {
-  content: '';
-  width: 12px;
-  height: 12px;
-  flex: none;
-  background: currentColor;
-  clip-path: polygon(15% 0, 100% 50%, 15% 100%);
-}
-#contents [data-simran]:is([data-simran="loading"],[data-simran="playing"])::before {
-  clip-path: none;
-  background: linear-gradient(90deg,currentColor 32%,transparent 32% 68%,currentColor 68%);
-}
 #contents [data-simran] {
   width: 100%;
   min-height: 44px;
@@ -36,15 +24,7 @@
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
-/* The expanded menu keeps a separate pause control and level indicator. */
-.simran-wave { display: none }
-[data-simran="playing"] .simran-wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 14px;
-  opacity: .84;
-}
+#contents [data-simran] span { flex: 1; min-width: 0 }
 .simran-wave i {
   width: 2px;
   height: 6px;
@@ -56,7 +36,6 @@
 @media (prefers-reduced-motion: no-preference) {
   body:not(.quiet) .simran-wave i {
     transform: scaleY(var(--simran-scale, .6));
-    transition: transform 110ms linear;
   }
 }
 #simran-status { font-size: 13px; color: var(--muted) }
@@ -195,10 +174,11 @@ body.quiet .simran-wash { display: none }
   .top:has(.simran-mobile:not([hidden])) .monogram strong { display: none }
 }
 
-.top > [data-simran] .simran-wave { order: -1 }
 /* Keep all five bars mounted. They join edge to edge as the outer
    silhouette narrows to a triangle, so a second tap can reverse it. */
-:is(.top > [data-simran], .simran-mobile) .simran-wave {
+[data-simran] .simran-wave {
+  order: -1;
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: space-around;
@@ -208,24 +188,24 @@ body.quiet .simran-wash { display: none }
   opacity: .95;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
 }
-:is(.top > [data-simran], .simran-mobile):is([data-simran="paused"],[data-simran="error"]) .simran-wave {
+.top :is([data-simran="paused"],[data-simran="error"]) .simran-wave {
   clip-path: polygon(23% 8%, 88% 50%, 88% 50%, 23% 92%);
 }
-:is(.top > [data-simran], .simran-mobile):is([data-simran="paused"],[data-simran="error"]) .simran-wave i {
+.top :is([data-simran="paused"],[data-simran="error"]) .simran-wave i {
   width: 4px;
   height: 18px;
   border-radius: 0;
   transform: none;
 }
 @media (prefers-reduced-motion:no-preference) {
-  body:not(.quiet) :is(.top > [data-simran], .simran-mobile) {
+  body:not(.quiet) [data-simran] {
     --morph: 260ms cubic-bezier(.35,0,.2,1);
     transition: background-color var(--morph), border-color var(--morph);
   }
-  body:not(.quiet) :is(.top > [data-simran], .simran-mobile) .simran-wave {
+  body:not(.quiet) [data-simran] .simran-wave {
     transition: clip-path var(--morph);
   }
-  body:not(.quiet) :is(.top > [data-simran], .simran-mobile) .simran-wave i {
+  body:not(.quiet) [data-simran] .simran-wave i {
     transition: width var(--morph), height var(--morph), border-radius var(--morph),
                 transform 110ms linear;
   }
