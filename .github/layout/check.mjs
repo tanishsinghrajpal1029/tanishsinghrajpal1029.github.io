@@ -443,18 +443,11 @@ async function run(){
       }
       const desktop='.top > [data-simran]'
       await checkMorph(page,desktop)
-      // History restoration and smooth scrolling can finish after the header
-      // is ready. Check the actual hit target before reopening the story.
-      const storySelector='#posts h2 a[href*="Post14-"]'
-      await page.waitForFunction(selector=>{
-        const story=document.querySelector(selector)
-        const b=story.getBoundingClientRect()
-        const x=b.left+b.width/2,y=b.top+b.height/2
-        if(story.contains(document.elementFromPoint(x,y))) return true
-        window.scrollBy({top:y-innerHeight/2,behavior:'instant'})
-        return false
-      },storySelector,{timeout:6000})
-      await page.locator(storySelector).click()
+      // First entry uses the headline. Reopen via the single-line link
+      // so the hit point cannot fall between wrapped lines after Back.
+      const readPost=page.locator('#posts a.read[href*="Post14-"]')
+      await readPost.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+      await readPost.click({timeout:8000})
       await checkMorph(reader,desktop)
       const menuPlayer='#contents [data-simran]'
       await reader.locator('#menu').click()
