@@ -339,6 +339,11 @@ async function run(){
       await page.locator('.top > [data-simran]').click()
       await checkScene(true)
       console.log('Simran scene lighting verified on '+routes.length+' routes, motion and audio pause, and reduced motion')
+      const menuPlayer='#contents [data-simran]'
+      await page.locator('#menu').click()
+      await checkMorph(page,menuPlayer)
+      await page.locator('#menu').click()
+      await page.locator('#contents').waitFor({state:'hidden',timeout:3000})
       const before=await audio.evaluate(el=>{delete el.dataset.interruption;return el.currentTime})
       await page.locator('.top nav a[href="#posts"]').click()
       await page.locator('#posts h2 a[href*="Post14-"]').click()
@@ -405,15 +410,8 @@ async function run(){
           throw Error('Wave resume disturbed Menu')
       }
       const desktop='.top > [data-simran]'
-      const menuPlayer='#contents [data-simran]'
       await checkMorph(page,desktop)
-      await page.locator('#menu').click()
-      await checkMorph(page,menuPlayer)
-      await page.locator('#menu').click()
-      // After using the sticky menu, bring the story clear of the header.
-      const storyLink=page.locator('#posts h2 a[href*="Post14-"]')
-      await storyLink.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
-      await storyLink.click()
+      await page.locator('#posts h2 a[href*="Post14-"]').click()
       await checkMorph(reader,desktop)
       await page.setViewportSize({width:369,height:740})
       await checkMorph(reader,'.simran-mobile')
