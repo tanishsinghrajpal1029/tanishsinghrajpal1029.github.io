@@ -68,6 +68,7 @@
   document.body.append(guide);
 
   const panel = guide.querySelector('.site-guide__panel');
+  let panelOpen=false
   const launcher = guide.querySelector('.site-guide__launcher');
   const close = guide.querySelector('.site-guide__close');
   const messages = guide.querySelector('.site-guide__messages');
@@ -830,7 +831,7 @@
     atomState('thinking')
     try{
       await handler(raw,starter)
-      if(version===epoch)atomState(panel.hidden?'idle':'answered')
+      if(version===epoch)atomState(panelOpen?'answered':'idle')
     }catch(error){
       if(version===epoch)atomState('idle')
       throw error
@@ -853,7 +854,7 @@
     atomPhase+=dt*.0016*atomSpeed
   }
   function orbitFrame(now){
-    if(panel.hidden)return
+    if(!panelOpen)return
     const still=document.body.classList.contains('quiet')||matchMedia('(prefers-reduced-motion: reduce)').matches
     // Only the highlighted miniature needs frames. Reuse the atom's animation loop.
     if(activeCard&&!still&&now-activeCard.last>=40){
@@ -874,7 +875,7 @@
   function animateMark(){
     cancelAnimationFrame(orbitId)
     atomTime=null
-    if(!panel.hidden)orbitFrame(performance.now())
+    if(panelOpen)orbitFrame(performance.now())
   }
   function suggest(label,action){
     const b=document.createElement('button')
@@ -1645,7 +1646,7 @@
   }
   function changeSection(next){
     if(next?.key===section?.key){
-      if(next&&initialized&&!panel.hidden&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
+      if(next&&initialized&&panelOpen&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
       return
     }
     clearNotice()
@@ -1670,13 +1671,13 @@
     input.placeholder=next?'Ask a question or say “surprise me”':originalPlaceholder
     choices()
     animateMark()
-    if(!panel.hidden)welcome()
+    if(panelOpen)welcome()
   }
   addEventListener('spectrum-section',e=>changeSection(e.detail))
   function collapseOnHome(){
     if(!document.body.classList.contains('landing'))return
-    if(!panel.hidden)toggle(false,false)
-    changeSection(null)
+    if(panelOpen)toggle(false,false)
+    else if(panel.hidden)changeSection(null)
   }
   addEventListener('viewchange',collapseOnHome)
   // Clicking Home again while already at #intro does not fire hashchange.
@@ -1807,22 +1808,69 @@
   const suggestions = ['Current research', 'Latest posts', 'Résumé', 'Contact', 'Academic CV', 'The Last Call', 'Phase Hunter', 'Google visit'];
   choices()
 
+  const askButton=document.querySelector('.ask')
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+  let panelMotion=null
+  function settlePanel(){
+    panelMotion?.cancel()
+    panelMotion=null
+    if(panelOpen)return
+    panel.hidden=true
+    hideAlbum()
+    if(document.body.classList.contains('landing'))changeSection(null)
+  }
+  function movePanel(){
+    if(!panel.animate||reducedMotion.matches||document.body.classList.contains('quiet')){
+      settlePanel()
+      return
+    }
+    const duration=300
+    if(panelMotion&&(panelOpen?panelMotion.currentTime>=duration:panelMotion.currentTime<=0)){
+      settlePanel()
+      return
+    }
+    // Reverse the current animation in place if the visitor changes direction.
+    if(!panelMotion){
+      panelMotion=panel.animate([
+        {opacity:0,transform:'translateY(18px) scale(.94)',transformOrigin:'right bottom'},
+        {opacity:1,transform:'translateY(0) scale(1)',transformOrigin:'right bottom'}
+      ],{duration,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'})
+      panelMotion.onfinish=event=>{
+        if(event.target===panelMotion&&panelMotion.playState==='finished')settlePanel()
+      }
+      if(!panelOpen)panelMotion.currentTime=duration
+    }
+    panelMotion.playbackRate=panelOpen?1:-1.45
+    panelMotion.play()
+  }
+  reducedMotion.addEventListener?.('change',()=>{if(reducedMotion.matches)settlePanel()})
   function toggle(open,restoreFocus=true) {
-    if(!open){clearNotice();hideAlbum();endFlight()}
-    panel.hidden = !open;
-    launcher.setAttribute('aria-expanded', String(open));
-    launcher.setAttribute('aria-label', open ? 'Hide website guide' : 'Open website guide');
-    if (open) {
+    if(panelOpen===open)return
+    panelOpen=open
+    panel.inert=!open
+    launcher.setAttribute('aria-expanded',String(open))
+    launcher.setAttribute('aria-label',open?'Hide website guide':'Open website guide')
+    askButton?.setAttribute('aria-expanded',String(open))
+    if(open){
+      if(document.body.classList.contains('landing'))changeSection(null)
+      panel.hidden=false
       welcome()
       animateMark()
       messages.scrollTop=messages.scrollHeight
-      input.focus();
-    } else if(restoreFocus)document.querySelector('.ask').focus({preventScroll:true});
+      input.focus({preventScroll:true})
+    }else{
+      clearNotice()
+      endFlight()
+      if(restoreFocus)askButton?.focus({preventScroll:true})
+    }
+    movePanel()
   }
-  launcher.addEventListener('click', () => toggle(panel.hidden));
+  askButton?.setAttribute('aria-controls',panel.id)
+  askButton?.setAttribute('aria-expanded','false')
+  launcher.addEventListener('click',()=>toggle(!panelOpen))
   close.addEventListener('click', () => toggle(false));
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !panel.hidden){
+    if (event.key === 'Escape' && panelOpen){
       if(!album.hidden)hideAlbum(true)
       else toggle(false)
     }
