@@ -505,16 +505,15 @@
     if(discovered&bonusBit)items.push({scene:rareScene,name:'Phoenix'})
     return items
   }
-  let bag=[],previousScene
+  let previousScene
   function nextScene(){
     if((discovered&complete)===complete&&previousScene!==rareScene&&Math.random()<.02){
       previousScene=rareScene
       return rareScene
     }
-    if(!bag.length)bag=scenes.slice()
-    const choices=bag.filter(scene=>scene!==previousScene)
+    // Each streak can rediscover any regular scene except the last draw.
+    const choices=scenes.filter(scene=>scene!==previousScene)
     previousScene=choices[Math.floor(Math.random()*choices.length)]
-    bag.splice(bag.indexOf(previousScene),1)
     return previousScene
   }
   function countTap(now){
