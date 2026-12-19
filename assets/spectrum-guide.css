@@ -206,18 +206,18 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 :is(.guide-mark,.nav-atom)[data-state="listening"] .atom-core { fill: currentColor; }
-.guide-atom.is-tapped .atom-core { fill: #fff; }
+:is(.guide-atom,.ask-symbol).is-tapped .atom-core { fill: #fff; }
 /* Keep tap effects separate from the listening and answer states on the SVG. */
-.guide-atom[data-reaction="spin"] .atom-sparks,
-.guide-atom[data-reaction="stars"] .atom-stars,
-.guide-atom[data-reaction="heart"] .atom-heart,
-.guide-atom[data-reaction="echoes"] .atom-echoes,
-.guide-atom[data-reaction="twins"] .atom-twins { opacity: 1; }
-.guide-atom[data-reaction="bounce"] .atom-core { fill: #ffcf76; }
-.guide-atom[data-reaction="twins"] .atom-twins g:first-child { transform: translateX(-12px); }
-.guide-atom[data-reaction="twins"] .atom-twins g:last-child { transform: translateX(12px); }
-.guide-atom[data-reaction="echoes"] .atom-echoes circle:last-child { r: 15px; }
-.guide-atom :is(.atom-heart,.atom-stars path,.atom-twins g,.atom-echoes circle) {
+:is(.guide-atom,.ask-symbol)[data-reaction="spin"] .atom-sparks,
+:is(.guide-atom,.ask-symbol)[data-reaction="stars"] .atom-stars,
+:is(.guide-atom,.ask-symbol)[data-reaction="heart"] .atom-heart,
+:is(.guide-atom,.ask-symbol)[data-reaction="echoes"] .atom-echoes,
+:is(.guide-atom,.ask-symbol)[data-reaction="twins"] .atom-twins { opacity: 1; }
+:is(.guide-atom,.ask-symbol)[data-reaction="bounce"] .atom-core { fill: #ffcf76; }
+:is(.guide-atom,.ask-symbol)[data-reaction="twins"] .atom-twins g:first-child { transform: translateX(-12px); }
+:is(.guide-atom,.ask-symbol)[data-reaction="twins"] .atom-twins g:last-child { transform: translateX(12px); }
+:is(.guide-atom,.ask-symbol)[data-reaction="echoes"] .atom-echoes circle:last-child { r: 15px; }
+:is(.guide-atom,.ask-symbol) :is(.atom-heart,.atom-stars path,.atom-twins g,.atom-echoes circle) {
   transform-origin: center; transform-box: fill-box;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -227,10 +227,10 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
   body:not(.quiet) :is(.guide-mark,.nav-atom)[data-state="listening"] .atom-core {
     transform: scale(var(--listen-scale, 1)); transition: transform 70ms linear;
   }
-  body:not(.quiet) .guide-atom[data-reaction="spin"] {
+  body:not(.quiet) :is(.guide-atom,.ask-symbol)[data-reaction="spin"] {
     animation: spectrum-tap 680ms cubic-bezier(.22,.7,.25,1);
   }
-  body:not(.quiet) .guide-atom[data-reaction="spin"] .atom-sparks {
+  body:not(.quiet) :is(.guide-atom,.ask-symbol)[data-reaction="spin"] .atom-sparks {
     transform-box: view-box; transform-origin: center;
     animation: spectrum-sparks 650ms ease-out both;
   }
@@ -239,7 +239,7 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
     animation: atom-split 940ms ease-in-out both;
   }
   body:not(.quiet) [data-reaction="twins"] .atom-twins g:last-child { --offset: 14px; }
-  body:not(.quiet) .guide-atom:is([data-reaction="twins"],[data-reaction="heart"]) .guide-mark > :is(.atom-orbits,.atom-core,.atom-electron) {
+  body:not(.quiet) :is(.guide-atom,.ask-symbol):is([data-reaction="twins"],[data-reaction="heart"]) :is(.guide-mark,.nav-atom) > :is(.atom-orbits,.atom-core,.atom-electron,.nav-electrons,path) {
     animation: atom-dim 940ms ease-in-out;
   }
   body:not(.quiet) [data-reaction="echoes"] .atom-echoes circle { animation: atom-echo 740ms ease-out both; }
@@ -507,3 +507,17 @@ body > canvas.spectrum-flight {
 
 .top .nav-atom, .top .nav-atom > circle { transform-box:view-box; transform-origin:center }
 .top .ask[aria-expanded="true"] .nav-atom { color:var(--accent,#8ebfff) }
+
+/* The nav miniature occupies the sparkle's existing slot, including on narrow screens. */
+.top .ask-symbol svg { opacity:calc(1 - var(--scene-mix,0)) }
+.top .ask-symbol canvas {
+  position:absolute; inset:50% auto auto 50%; transform:translate(-40%,-50%);
+  width:1.9em; height:1.9em; pointer-events:none; opacity:var(--scene-mix,0);
+  filter:brightness(1.45) drop-shadow(0 0 3px #a287ff88);
+}
+.top .ask-symbol.is-tapped svg { opacity:1 }
+.top .ask-symbol.is-tapped canvas { opacity:0 }
+
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) .ask-symbol:not(.is-tapped) :is(svg,canvas) { transition:opacity .14s ease-out }
+}

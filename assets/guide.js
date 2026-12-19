@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=sync19');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=sync20');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -306,9 +306,12 @@
   let remaining=[],lastReaction,tapTimer
   // Each five-tap streak draws a new scene from the shuffled set.
   let streak=0,lastTap=-Infinity,flight=null
+  let navSymbol=null
   function endFlight(resetStreak=true){
     if(resetStreak)streak=0
     flight?.canvas.remove()
+    flight?.mini?.canvas.remove()
+    navSymbol?.style.removeProperty('--scene-mix')
     flight=null
   }
   function butterfly(){
@@ -549,9 +552,19 @@
     canvas.setAttribute('aria-label',label)
     document.body.append(canvas)
     flight={canvas,ctx,start:now,scene,duration,render:create()}
+    if(navSymbol){
+      const preview=document.createElement('canvas')
+      preview.width=preview.height=72
+      const mini=preview.getContext('2d')
+      if(mini){
+        mini.globalCompositeOperation='lighter'
+        flight.mini=mini
+        navSymbol.append(preview)
+      }
+    }
   }
   function drawFlight(now,still){
-    const {canvas,ctx,start,render,duration,scene}=flight
+    const {canvas,ctx,start,render,duration,scene,mini}=flight
     const t=Math.max(0,(now-start)/1000)
     if(t>duration)return endFlight(false)
     if(still&&flight.still)return
@@ -587,6 +600,11 @@
     ctx.fillRect(0,0,w,h)
     ctx.globalCompositeOperation='lighter'
     const scale=size*p,scatter=curl*size*.67
+    // Project the very same stars into the header. No second scene or clock.
+    if(mini){
+      mini.clearRect(0,0,72,72)
+      navSymbol.style.setProperty('--scene-mix',String(p))
+    }
     render(still?0:t,(x,y,r,color,phase)=>{
       const px=cx+x*scale+scatter*Math.sin(phase+t*5)
       const py=cy+y*scale+scatter*Math.cos(phase+t*5)
@@ -594,6 +612,13 @@
       ctx.globalAlpha=still ? .62 : Math.min(1,p*6)*(.63+.36*Math.sin(phase+t*5))
       ctx.fillStyle=color
       ctx.fillRect(px-radius,py-radius,2*radius,2*radius)
+      if(mini){
+        const k=29/size
+        const dot=Math.max(.65,r*.62)
+        mini.globalAlpha=ctx.globalAlpha*.78
+        mini.fillStyle=color
+        mini.fillRect(36+(px-cx)*k-dot/2,36+(py-cy)*k-dot/2,dot,dot)
+      }
       if(r>2){
         ctx.globalAlpha*=.16
         ctx.fillRect(px-4*radius,py-radius/2,8*radius,radius)
@@ -614,15 +639,24 @@
     remaining.splice(remaining.indexOf(lastReaction),1)
     return lastReaction
   }
+  function clearTap(){
+    clearTimeout(tapTimer)
+    for(const target of [atomButton,navSymbol]){
+      if(!target)continue
+      target.classList.remove('is-tapped')
+      delete target.dataset.reaction
+    }
+  }
   atomButton.addEventListener('click',()=>{
     countTap(performance.now())
-    clearTimeout(tapTimer)
-    atomButton.dataset.reaction=drawReaction()
-    atomButton.classList.add('is-tapped')
-    tapTimer=setTimeout(()=>{
-      atomButton.classList.remove('is-tapped')
-      delete atomButton.dataset.reaction
-    },1050)
+    clearTap()
+    const reaction=drawReaction()
+    for(const target of [atomButton,navSymbol]){
+      if(!target)continue
+      target.dataset.reaction=reaction
+      target.classList.add('is-tapped')
+    }
+    tapTimer=setTimeout(clearTap,1050)
   })
   const albumButton=guide.querySelector('.guide-album-toggle')
   const album=guide.querySelector('.guide-album')
@@ -727,6 +761,7 @@
     return canvas
   }
   function openAlbum(){
+    clearTap()
     clearNotice()
     endFlight()
     readCollection()
@@ -929,6 +964,7 @@
     catch{note.textContent='Memory is limited to this page. Answers come from the site and linked sources.'}
   }
   reset.onclick=()=>{
+    clearTap()
     clearNotice()
     hideAlbum()
     endFlight()
@@ -1684,6 +1720,7 @@
       if(next&&initialized&&panelOpen&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
       return
     }
+    clearTap()
     clearNotice()
     hideAlbum()
     endFlight()
@@ -1858,8 +1895,15 @@
         <g class="nav-electrons" opacity="0"></g>
       </g>
     </svg></span>`
+    navSymbol=button.querySelector('.ask-symbol')
     const paths=button.querySelectorAll('path')
     navMark=button.querySelector('.nav-atom')
+    const effects=document.createElementNS(svgNS,'g')
+    effects.setAttribute('transform','scale(.45)')
+    for(const shape of mark.querySelectorAll('.atom-sparks,.atom-stars,.atom-heart,.atom-twins,.atom-echoes')){
+      effects.append(shape.cloneNode(true))
+    }
+    navMark.append(effects)
     const core=navMark.querySelector('.atom-core')
     const electrons=navMark.querySelector('.nav-electrons')
     // Reuse the orbit angles and colors, with a single clock for both icons.
@@ -1957,6 +2001,7 @@
       messages.scrollTop=messages.scrollHeight
       input.focus({preventScroll:true})
     }else{
+      clearTap()
       clearNotice()
       endFlight()
       if(restoreFocus)askButton?.focus({preventScroll:true})
