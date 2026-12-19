@@ -40,3 +40,18 @@
 @media(max-width:1120px) {
   .top > [data-simran] { display: none }
 }
+
+html:has(.simran-reader[open]) { overflow: hidden }
+.simran-reader {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: #070910;
+}
+.simran-reader iframe { display: block; border: 0; width: 100%; height: 100%; }

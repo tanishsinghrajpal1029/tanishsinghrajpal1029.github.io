@@ -1819,7 +1819,7 @@
     finds(){
       return catalog.filter(e=>['post','projects','research'].includes(e.kind)&&e.summary)
         .map(e=>({title:e.title,body:e.summary,label:e.kind==='post'?'Read story':'Explore topic',
-          open:()=>location.assign(e.href)}))
+          open:()=>{const link=document.createElement('a');link.href=e.href;link.hidden=true;document.body.append(link);link.click();link.remove()}}))
     },
     draw(){
       const pool=this.finds().filter(item=>item.title!==lastHomeFind)
