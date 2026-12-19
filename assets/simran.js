@@ -12,6 +12,30 @@ const status = document.getElementById('simran-status')
 // clock, so buffering, background tabs and story navigation cannot cause drift.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let levels, loadingLevels, waveTimer
+// Soft low notes through bright overtones, with a little of the shared
+// vocal envelope to keep the cards in time with the rest of the site.
+const cardBands = ['Common','Uncommon','Rare','Epic','Mythic']
+function lightCollection(doc, bands, voice) {
+  const album = doc?.getElementById('guide-collection')
+  if (!album || album.hidden || album.inert) return
+  for (const card of album.querySelectorAll('button.guide-tile[data-rarity]')) {
+    let halo = card.querySelector('.simran-aura')
+    if (!bands) {
+      halo?.style.removeProperty('--card-light')
+      continue
+    }
+    if (!halo) {
+      halo = doc.createElement('span')
+      halo.className = 'simran-aura'
+      halo.setAttribute('aria-hidden', 'true')
+      card.prepend(halo)
+    }
+    const index = cardBands.indexOf(card.dataset.rarity)
+    const level = index < 0 ? voice : .7*bands[index]/255 + .3*voice
+    halo.style.setProperty('--card-light',level.toFixed(3))
+  }
+}
+
 // Send each sample only to the visible scene. The same player owns the
 // clock even when a story is displayed in its own document.
 function sendLevels(detail) {
@@ -25,6 +49,7 @@ function sendLevels(detail) {
     if (light) icon.style.setProperty('--simran-light', (light*.24).toFixed(3))
     else icon.style.removeProperty('--simran-light')
   }
+  lightCollection(doc, detail, light)
   const prism = !reader && document.body.classList.contains('landing')
   target.dispatchEvent(new CustomEvent(prism ? 'simranlevels' : 'scenelevels', {detail}))
 }
@@ -151,7 +176,7 @@ function openStory(url) {
     target.target = '_top'
     const style = doc.createElement('link')
     style.rel = 'stylesheet'
-    style.href = new URL('./simran.css?v=5', import.meta.url).href
+    style.href = new URL('./simran.css?v=6', import.meta.url).href
     doc.head.append(target, style)
     for (const button of buttons) {
       const copy = doc.importNode(button, true)

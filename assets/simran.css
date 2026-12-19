@@ -98,3 +98,33 @@ html:has(.simran-reader[open]) { overflow: hidden }
     opacity: 0;
   }
 }
+
+/* Keep the light behind the miniature, separate from hover and replay effects. */
+.simran-aura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 60% 40% at 50% 35%, var(--tier), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.quiet) .guide-tile .simran-aura {
+    opacity: calc(var(--card-light, 0) * var(--peak, .13));
+    transition: opacity var(--response, 360ms) ease-out;
+  }
+}
+.guide-tile[data-rarity="Uncommon"] .simran-aura { --peak: .16; --response: 310ms }
+.guide-tile[data-rarity="Rare"] .simran-aura { --peak: .19; --response: 260ms }
+.guide-tile[data-rarity="Epic"] .simran-aura { --peak: .21; --response: 220ms }
+.guide-tile[data-rarity="Mythic"] .simran-aura {
+  --peak: .24;
+  --response: 190ms;
+  background: radial-gradient(ellipse 62% 45% at 50% 35%, #fff2c2, var(--tier) 38%, transparent);
+}
+.guide-tile[data-rarity="Celestial"] .simran-aura {
+  --peak: .26;
+  --response: 280ms;
+  background: radial-gradient(ellipse 48% 37% at 36% 30%, var(--tier), transparent),
+              radial-gradient(ellipse 45% 37% at 67% 42%, #ff99e6, transparent);
+}

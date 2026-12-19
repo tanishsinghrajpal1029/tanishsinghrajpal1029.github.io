@@ -350,6 +350,43 @@ async function run(){
       console.log('Prism light verified during playback, motion pause, reduced motion and audio pause')
       console.log('Recording-synced levels verified on desktop, in a story, on mobile and with reduced motion')
       console.log('Simran stays unloaded until Play and pauses from Menu')
+
+      // Isolated browser only. Exercise a partial and a complete collection.
+      await page.setViewportSize({width:1280,height:800})
+      const player=page.locator('.top > [data-simran]')
+      const sparkle=page.locator('.top .ask-play')
+      const cards=page.locator('.guide-shelf .guide-tile')
+      const glows=page.locator('.guide-shelf .simran-aura')
+      await page.evaluate(()=>localStorage.setItem('spectrum.scenes.v1','1'))
+      await sparkle.press('ArrowDown')
+      await cards.first().waitFor({state:'visible'})
+      if(await cards.count()!==5 || await glows.count()) throw Error('Unexpected cards or lighting before playback')
+      await player.click()
+      await glows.first().waitFor({state:'attached',timeout:5000})
+      if(await glows.count()!==1 || await page.locator('div.guide-tile .simran-aura').count())
+        throw Error('Locked cards must stay unlit')
+      await page.locator('.guide-back').click()
+      await page.evaluate(()=>localStorage.setItem('spectrum.scenes.v1','63'))
+      await sparkle.press('ArrowDown')
+      await page.waitForFunction(()=>{
+        const lights=[...document.querySelectorAll('.guide-shelf .simran-aura')]
+        return lights.length===6 && lights.every(el=>Number(getComputedStyle(el).opacity)>0) &&
+          new Set(lights.map(el=>getComputedStyle(el).getPropertyValue('--peak'))).size===6
+      },null,{timeout:6000})
+      const snapshot=await glows.evaluateAll(nodes=>nodes.map(el=>el.style.getPropertyValue('--card-light')))
+      await page.waitForFunction(old=>[...document.querySelectorAll('.guide-shelf .simran-aura')].every((el,i)=>
+        el.style.getPropertyValue('--card-light')!==old[i] && Number(getComputedStyle(el).opacity)<=.261),snapshot,{timeout:5000})
+      await cards.first().hover()
+      await page.locator('.ask-symbol[data-rarity="Common"]').waitFor({state:'attached',timeout:3000})
+      const dark=()=>page.waitForFunction(()=>[...document.querySelectorAll('.guide-shelf .simran-aura')]
+        .every(el=>Number(getComputedStyle(el).opacity)===0),null,{timeout:3000})
+      await page.emulateMedia({reducedMotion:'reduce'})
+      await dark()
+      await page.emulateMedia({reducedMotion:'no-preference'})
+      await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.simran-aura')).opacity)>0)
+      await player.click()
+      await dark()
+      console.log('Recording-driven card glow, locked cards, rarity differences, hover, reduced motion and pause verified')
       return result
     } finally {await browser.close()}
   }
