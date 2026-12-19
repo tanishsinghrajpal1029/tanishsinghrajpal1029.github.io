@@ -44,7 +44,7 @@
 @keyframes atom-orbit-travel { to { stroke-dashoffset:-100; } }
 .atom-node { cursor:pointer;outline:none; }
 .atom-node .node-hit { fill:transparent;stroke:transparent;stroke-width:1.4; }
-.atom-node .electron-halo { fill:var(--node-color);opacity:.10;transition:opacity .2s; }
+.atom-node .electron-halo { fill:var(--node-color);opacity:var(--simran-halo,.10);transition:opacity .2s; }
 .atom-node .electron-ring { fill:#10232c;stroke:var(--node-color);stroke-width:1;opacity:.7; }
 .atom-node .electron { fill:var(--node-color);stroke:#ecfff5;stroke-opacity:.6;stroke-width:1; }
 .atom-node .node-label { fill:#c1d3d5;font:18px var(--font-sans);letter-spacing:-.01em;text-anchor:middle;transition:fill .2s; }

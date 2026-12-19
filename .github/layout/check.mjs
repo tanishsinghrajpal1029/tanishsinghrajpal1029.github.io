@@ -178,12 +178,17 @@ async function run(){
       await page.addInitScript(()=>{
         const context=CanvasRenderingContext2D.prototype
         const clear=context.clearRect, fill=context.fillRect
-        let prism
+        let prism,scene
         context.clearRect=function(...args){
           if(this.canvas.matches('.optics canvas')) prism=this
+          if(this.canvas.matches('.scene-art canvas')) scene=this
           return clear.apply(this,args)
         }
         context.fillRect=function(...args){
+          if(scene===this){
+            window.sceneHalo=this.globalAlpha
+            scene=null
+          }
           if(prism===this){
             window.halo=this.globalAlpha
             prism=null
@@ -247,11 +252,38 @@ async function run(){
           el.addEventListener(event,()=>el.dataset.interruption=event)
         }
       })
-      const before=await audio.evaluate(el=>el.currentTime)
+      const checkScene=active=>page.waitForFunction(active=>active
+        ? window.sceneHalo>.111 && window.sceneHalo<=.1351
+        : Math.abs(window.sceneHalo-.11)<.0001,active,{timeout:7000})
+      const routes=await page.locator('.view:not(#intro),.research-card').evaluateAll(nodes=>nodes.map(n=>n.id))
+      for(const id of routes){
+        await page.evaluate(id=>{location.hash=id},id)
+        await page.locator('#'+id).waitFor({state:'visible'})
+        await page.evaluate(()=>{window.sceneHalo=null})
+        await checkScene(true)
+        if(id==='map') await page.waitForFunction(()=>[...document.querySelectorAll('.electron-halo')]
+          .some(n=>parseFloat(n.style.getPropertyValue('--simran-halo'))>.1),null,{timeout:5000})
+      }
+      await page.locator('.motion-key').click()
+      await checkScene(false)
+      await page.locator('.motion-key').click()
+      await checkScene(true)
+      await page.emulateMedia({reducedMotion:'reduce'})
+      await checkScene(false)
+      await page.emulateMedia({reducedMotion:'no-preference'})
+      await checkScene(true)
+      await page.locator('.top > [data-simran]').click()
+      await checkScene(false)
+      await page.locator('.top > [data-simran]').click()
+      await checkScene(true)
+      console.log('Simran scene lighting verified on '+routes.length+' routes, motion and audio pause, and reduced motion')
+      const before=await audio.evaluate(el=>{delete el.dataset.interruption;return el.currentTime})
       await page.locator('.top nav a[href="#posts"]').click()
       await page.locator('#posts h2 a[href*="Post14-"]').click()
       await reader.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
       await checkWave(reader,'.top > [data-simran]',true)
+      await page.waitForFunction(()=>document.querySelector('.simran-reader iframe')?.contentWindow.sceneHalo>.111,null,{timeout:7000})
+      console.log('Story lighting verified')
       await reader.locator('a[href*="../Post9-"]').click()
       await page.waitForURL('**/Posts/Post9-*/index.html')
       await reader.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
