@@ -65,15 +65,18 @@ const pdf=original.cloneNode()
 pdf.textContent='Open original PDF ↗'
 zoom.append(original,pdf)
 const certificates=all('.certificate-preview a')
+const storyImages=all('.article-main img[data-story-gallery]')
+const galleryImages=storyImages.length?storyImages:certificates.map(link=>q('img',link))
+const itemName=storyImages.length?'image':'certificate'
 const full=q('img',zoom),caption=q('p',zoom),dismiss=q('button',zoom)
 const gallery=document.createElement('div')
 gallery.className='certificate-browser'
-gallery.innerHTML='<button type="button" aria-label="Previous certificate">←</button><span></span><button type="button" aria-label="Next certificate">→</button>'
+gallery.innerHTML='<button type="button" aria-label="Previous '+itemName+'">←</button><span></span><button type="button" aria-label="Next '+itemName+'">→</button>'
 zoom.insertBefore(gallery,full)
 const strip=document.createElement('div')
 strip.className='certificate-strip'
 strip.setAttribute('role','group')
-strip.setAttribute('aria-label','Jump to a certificate')
+strip.setAttribute('aria-label',storyImages.length?'Jump to an image':'Jump to a certificate')
 zoom.append(strip)
 // Keep the preview outside the scrolling strip so its edges aren't clipped.
 const peek=document.createElement('div')
@@ -114,8 +117,7 @@ function syncThumbnails(index){
  strip.hidden=index<0
  if(strip.hidden)return
  // Reuse the existing previews only once the viewer has been opened.
- if(!thumbs.length)certificates.forEach((link,i)=>{
-  const source=q('img',link)
+ if(!thumbs.length)galleryImages.forEach((source,i)=>{
   const button=document.createElement('button')
   button.type='button'
   button.onpointerenter=e=>{if(e.pointerType!=='touch')showPeek(button,source)}
@@ -127,13 +129,13 @@ function syncThumbnails(index){
    showPeek(button,source)
   }
   button.onpointerleave=button.onblur=()=>{if(previewButton===button)hidePeek()}
-  button.setAttribute('aria-label','Show certificate '+(i+1)+' · '+source.alt)
+  button.setAttribute('aria-label','Show '+itemName+' '+(i+1)+' · '+source.alt)
   const thumb=document.createElement('img')
   thumb.alt=''
   thumb.draggable=false
   thumb.src=source.src
   button.append(thumb)
-  button.onclick=()=>{hidePeek();browseCertificate(i-currentCertificate)}
+  button.onclick=()=>{hidePeek();browseGallery(i-currentIndex)}
   strip.append(button)
   thumbs.push(button)
  })
@@ -150,28 +152,28 @@ function syncThumbnails(index){
   strip.scrollTo({left,behavior:paused?'instant':'smooth'})
  }
 }
-let currentCertificate=-1,swipe=null
+let currentIndex=-1,swipe=null
 zoom.onclick=e=>{
- if(e.target===zoom||e.target===dismiss||(currentCertificate<0&&e.target===full))zoom.close()
+ if(e.target===zoom||e.target===dismiss||(currentIndex<0&&e.target===full))zoom.close()
 }
 function showImage(img,index=-1){
  hidePeek()
- const certificate=index>=0
- currentCertificate=index
+ const browsing=index>=0
+ currentIndex=index
  swipe=null
- zoom.classList.toggle('browsing',certificate)
- gallery.hidden=!certificate
- const position=certificate?(index+1)+' of '+certificates.length:''
+ zoom.classList.toggle('browsing',browsing)
+ gallery.hidden=!browsing
+ const position=browsing?(index+1)+' of '+galleryImages.length:''
  q('span',gallery).textContent=position
  full.src=img.src
  full.alt=img.alt
  caption.setAttribute('aria-live','polite')
  caption.textContent=img.alt
- zoom.setAttribute('aria-label',certificate?'Certificate '+position+' · '+img.alt:img.alt)
- dismiss.setAttribute('aria-label',certificate?'Close certificate':'Close photograph')
- original.hidden=!certificate
+ zoom.setAttribute('aria-label',browsing?(storyImages.length?'Image ':'Certificate ')+position+' · '+img.alt:img.alt)
+ dismiss.setAttribute('aria-label',browsing?'Close '+itemName:'Close photograph')
+ original.hidden=!browsing
  original.href=img.src
- const source=certificate&&img.closest('a[href$=".pdf"]')
+ const source=browsing&&img.closest('a[href$=".pdf"]')
  if(!source&&document.activeElement===pdf)dismiss.focus()
  pdf.hidden=!source
  if(source)pdf.href=source.href
@@ -179,28 +181,28 @@ function showImage(img,index=-1){
  if(!zoom.open)zoom.showModal()
  syncThumbnails(index)
 }
-function browseCertificate(step){
- if(currentCertificate<0||!step)return
- const next=(currentCertificate+step+certificates.length)%certificates.length
- showImage(q('img',certificates[next]),next)
+function browseGallery(step){
+ if(currentIndex<0||!step)return
+ const next=(currentIndex+step+galleryImages.length)%galleryImages.length
+ showImage(galleryImages[next],next)
  if(!paused&&full.animate){
   full.getAnimations().forEach(animation=>animation.cancel())
   full.animate([{opacity:.45,transform:'translateX('+Math.sign(step)*20+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:190,easing:'ease-out'})
  }
 }
-gallery.firstElementChild.onclick=()=>browseCertificate(-1)
-gallery.lastElementChild.onclick=()=>browseCertificate(1)
+gallery.firstElementChild.onclick=()=>browseGallery(-1)
+gallery.lastElementChild.onclick=()=>browseGallery(1)
 zoom.onkeydown=e=>{
- if(currentCertificate<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+ if(currentIndex<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
  e.preventDefault()
- browseCertificate(e.key==='ArrowLeft'?-1:1)
+ browseGallery(e.key==='ArrowLeft'?-1:1)
 }
 // Leave vertical scrolling and pinch gestures to the browser.
 full.draggable=false
 full.onpointerdown=e=>{
  swipe=null
- if(currentCertificate<0||!e.isPrimary||e.button!==0)return
+ if(currentIndex<0||!e.isPrimary||e.button!==0)return
  swipe={id:e.pointerId,x:e.clientX,y:e.clientY}
  full.setPointerCapture(e.pointerId)
 }
@@ -208,7 +210,7 @@ full.onpointerup=e=>{
  if(swipe?.id!==e.pointerId)return
  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y
  swipe=null
- if(Math.abs(dx)>=45&&Math.abs(dx)>1.4*Math.abs(dy))browseCertificate(dx<0?1:-1)
+ if(Math.abs(dx)>=45&&Math.abs(dx)>1.4*Math.abs(dy))browseGallery(dx<0?1:-1)
 }
 full.onpointercancel=full.onlostpointercapture=()=>{swipe=null}
 certificates.forEach((link,index)=>{
@@ -221,7 +223,9 @@ certificates.forEach((link,index)=>{
 })
 function enlarge(img){
  img.tabIndex=0;img.setAttribute('role','button');img.title='Enlarge image'
- img.onclick=()=>showImage(img)
+ const index=storyImages.indexOf(img)
+ if(index>=0)img.setAttribute('aria-haspopup','dialog')
+ img.onclick=()=>showImage(img,index)
  img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
 }
 all('.project-visual img,.profile-feature img,.article-main img').filter(img=>!img.closest('a')).forEach(enlarge)
