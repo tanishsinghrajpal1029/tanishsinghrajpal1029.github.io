@@ -497,17 +497,22 @@ body > canvas.spectrum-flight {
   body:not(.quiet) .guide-tile[data-rarity="Celestial"]::after { animation:sky-counter 3s linear infinite }
 }
 
-.top .ask { white-space:nowrap }
+.top .ask-controls { display:inline-flex; align-items:center; white-space:nowrap; flex:none }
+.top .ask-play {
+  display:grid; place-items:center; width:28px; height:28px; margin-right:-5px;
+  border-radius:50%; touch-action:manipulation;
+}
+.top .ask-play:is(:hover,:focus-visible) { background:rgba(142,191,255,.13) }
 .top .ask-symbol { position:relative; display:inline-block; pointer-events:none }
 .top .ask-symbol > span { visibility:hidden }
 .top .ask-symbol svg {
   position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
   width:1.42em; height:1.42em; max-width:none; overflow:visible;
 }
-.top .ask[aria-expanded="true"] .ask-symbol svg { filter:drop-shadow(0 0 4px #8ebfff77) }
+.top .ask[aria-expanded="true"] + .ask-play .ask-symbol svg { filter:drop-shadow(0 0 4px #8ebfff77) }
 
 .top .nav-atom, .top .nav-atom > circle { transform-box:view-box; transform-origin:center }
-.top .ask[aria-expanded="true"] .nav-atom { color:var(--accent,#8ebfff) }
+.top .ask[aria-expanded="true"] + .ask-play .nav-atom { color:var(--accent,#8ebfff) }
 
 /* The nav miniature occupies the sparkle's existing slot, including on narrow screens. */
 .top .ask-symbol svg { opacity:calc(1 - var(--scene-mix,0)) }

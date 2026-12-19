@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=sync21');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=click22');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -647,7 +647,8 @@
       delete target.dataset.reaction
     }
   }
-  atomButton.addEventListener('click',()=>{
+  atomButton.addEventListener('click',playAtom)
+  function playAtom(){
     countTap(performance.now())
     clearTap()
     const reaction=drawReaction()
@@ -657,7 +658,7 @@
       target.classList.add('is-tapped')
     }
     tapTimer=setTimeout(clearTap,1050)
-  })
+  }
   const albumButton=guide.querySelector('.guide-album-toggle')
   const album=guide.querySelector('.guide-album')
   const backToChat=album.querySelector('button')
@@ -1884,10 +1885,33 @@
   const askButton=document.querySelector('.ask')
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
   let panelMotion=null
-  // Keep the sparkle's original advance width, even while the orbits extend past it.
+  let navPlay
+  function updatePlayLabel(open){
+    if(!navPlay)return
+    navPlay.title=open?'Play with the navigation atom':'Open Ask Spectrum'
+    navPlay.setAttribute('aria-label',navPlay.title)
+  }
   function makeAskIcon(button){
     if(!button)return ()=>{}
-    button.innerHTML=`Ask <span class="ask-symbol" aria-hidden="true"><span>✧</span><svg width="20" height="20" viewBox="-10 -10 20 20" fill="none" stroke-width="1.25" stroke-linejoin="round">
+    // Keep the existing Ask listener and give the moving artwork a stable hit target.
+    const controls=document.createElement('span')
+    controls.className='ask-controls'
+    button.before(controls)
+    button.textContent='Ask'
+    navPlay=document.createElement('button')
+    navPlay.type='button'
+    navPlay.className='ask-play'
+    controls.append(button,navPlay)
+    updatePlayLabel(false)
+    navPlay.addEventListener('mousedown',e=>{
+      if(panelOpen&&document.activeElement===input)e.preventDefault()
+    })
+    navPlay.addEventListener('click',()=>{
+      if(!panelOpen)return toggle(true)
+      hideAlbum()
+      playAtom()
+    })
+    navPlay.innerHTML=`<span class="ask-symbol" aria-hidden="true"><span>✧</span><svg width="20" height="20" viewBox="-10 -10 20 20" fill="none" stroke-width="1.25" stroke-linejoin="round">
       <g class="nav-atom">
         <path stroke="currentColor"/><path stroke="#c6a0ff"/><path stroke="#6beace"/>
         <circle class="atom-core" fill="white" r="0"/>
@@ -1895,9 +1919,9 @@
         <g class="nav-electrons" opacity="0"></g>
       </g>
     </svg></span>`
-    navSymbol=button.querySelector('.ask-symbol')
-    const paths=button.querySelectorAll('path')
-    navMark=button.querySelector('.nav-atom')
+    navSymbol=navPlay.querySelector('.ask-symbol')
+    const paths=navPlay.querySelectorAll('path')
+    navMark=navPlay.querySelector('.nav-atom')
     const effects=document.createElementNS(svgNS,'g')
     effects.setAttribute('transform','scale(.45)')
     for(const shape of mark.querySelectorAll('.atom-sparks,.atom-stars,.atom-heart,.atom-twins,.atom-echoes')){
@@ -1993,6 +2017,7 @@
     launcher.setAttribute('aria-expanded',String(open))
     launcher.setAttribute('aria-label',open?'Hide website guide':'Open website guide')
     askButton?.setAttribute('aria-expanded',String(open))
+    updatePlayLabel(open)
     if(open){
       if(document.body.classList.contains('landing'))changeSection(homeSection)
       panel.hidden=false
