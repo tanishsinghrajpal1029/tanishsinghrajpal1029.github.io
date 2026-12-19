@@ -382,11 +382,11 @@ body > canvas.spectrum-flight {
 .top .ask[aria-expanded="false"] + .ask-play [data-reaction="bounce"] .nav-atom > path:first-child {
   fill:#ffcf76; filter:drop-shadow(0 0 3px #ffcf76);
 }
-.site-guide [data-rarity="Common"], .top .ask-symbol[data-rarity="Common"] { --tier:#c3cde1; --spark:star-wake .55s }
-.site-guide [data-rarity="Uncommon"], .top .ask-symbol[data-rarity="Uncommon"] { --tier:#7ce8cc; --spark:star-hop .8s }
-.site-guide [data-rarity="Rare"], .top .ask-symbol[data-rarity="Rare"] { --tier:#91c8ff; --spark:star-orbit 1s }
-.site-guide [data-rarity="Epic"], .top .ask-symbol[data-rarity="Epic"] { --tier:#d6afff; --spark:star-flip 1.3s }
-.site-guide [data-rarity="Mythic"], .top .ask-symbol[data-rarity="Mythic"] { --tier:#ffda8c; --spark:star-crown 1.65s }
+.site-guide [data-rarity="Common"], .top .ask-symbol[data-rarity="Common"], .top .ask-play[data-unseen="Common"] { --tier:#c3cde1; --spark:star-wake .55s }
+.site-guide [data-rarity="Uncommon"], .top .ask-symbol[data-rarity="Uncommon"], .top .ask-play[data-unseen="Uncommon"] { --tier:#7ce8cc; --spark:star-hop .8s }
+.site-guide [data-rarity="Rare"], .top .ask-symbol[data-rarity="Rare"], .top .ask-play[data-unseen="Rare"] { --tier:#91c8ff; --spark:star-orbit 1s }
+.site-guide [data-rarity="Epic"], .top .ask-symbol[data-rarity="Epic"], .top .ask-play[data-unseen="Epic"] { --tier:#d6afff; --spark:star-flip 1.3s }
+.site-guide [data-rarity="Mythic"], .top .ask-symbol[data-rarity="Mythic"], .top .ask-play[data-unseen="Mythic"] { --tier:#ffda8c; --spark:star-crown 1.65s }
 .site-guide .guide-discovery button {
   position:relative; display:flex; align-items:center; gap:10px; padding:9px 15px;
   border:1px solid var(--tier,#ffdb87); border-radius:18px; color:#fff;
@@ -460,7 +460,7 @@ body > canvas.spectrum-flight {
 .guide-tier[data-rarity="Mythic"] { text-shadow:0 0 8px #ffba4855 }
 
 /* This tier is only assigned to a revealed bonus. */
-.site-guide [data-rarity="Celestial"], .top .ask-symbol[data-rarity="Celestial"] {
+.site-guide [data-rarity="Celestial"], .top .ask-symbol[data-rarity="Celestial"], .top .ask-play[data-unseen="Celestial"] {
   --tier:#bafaff;
   --spark:star-crown 1.65s;
 }
@@ -626,4 +626,14 @@ body > canvas.spectrum-flight {
 @keyframes discovery-ripple {
   from { transform:translate(-50%,-50%) scale(.55); opacity:.9 }
   to { transform:translate(-50%,-50%) scale(1.9); opacity:0 }
+}
+
+/* A steady halo behind the icon survives the short celebration and scene preview. */
+.top .ask-play[data-unseen]::before {
+  content:""; position:absolute; inset:-4px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle,var(--tier) 0%,transparent 70%); opacity:.34;
+}
+.top .ask-play[data-unseen][aria-expanded="false"] .ask-symbol:not(.is-discovery) svg {
+  color:color-mix(in srgb,var(--tier) 65%,white);
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--tier) 70%,transparent));
 }

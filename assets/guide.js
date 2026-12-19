@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=find28');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=unseen29');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -668,6 +668,32 @@
   function showStar(){
     albumButton.classList.toggle('has-stars',!!discovered)
   }
+  // Store only the latest unseen index. Old collections start with no reminder.
+  const unseenKey='spectrum.unseen.v1'
+  let unseenIndex=null
+  function renderReminder(){
+    if(!navPlay)return
+    const rarity=unseenIndex===null?null:collectionItems()[unseenIndex]?.rarity
+    if(rarity)navPlay.dataset.unseen=rarity
+    else delete navPlay.dataset.unseen
+    updatePlayLabel(panelOpen)
+  }
+  function restoreReminder(){
+    readCollection()
+    try{
+      const saved=localStorage.getItem(unseenKey)
+      unseenIndex=saved===null?null:Number(saved)
+    }catch{} // Storage may be unavailable. Keep the current tab's reminder.
+    renderReminder()
+  }
+  function setReminder(index){
+    unseenIndex=index
+    try{
+      if(index===null)localStorage.removeItem(unseenKey)
+      else localStorage.setItem(unseenKey,String(index))
+    }catch{}
+    renderReminder()
+  }
   const discovery=guide.querySelector('.guide-discovery')
   const discoveryHeader=discovery.parentNode
   guide.append(discovery)
@@ -692,6 +718,7 @@
     discovery.replaceChildren()
   }
   onDiscovery=index=>{
+    setReminder(index)
     showStar()
     clearNotice()
     const notice=document.createElement('button')
@@ -835,6 +862,7 @@
     clearNotice()
     endFlight()
     readCollection()
+    setReminder(null)
     showStar()
     const items=collectionItems()
     const found=items.filter(item=>item.scene).length
@@ -1845,6 +1873,7 @@
   // Back/forward cache can restore a page from before a reset.
   addEventListener('pageshow',e=>{
     if(!e.persisted)return
+    restoreReminder()
     if(document.body.classList.contains('landing'))return collapseOnHome()
     if(!section)return
     const active=section
@@ -1980,13 +2009,15 @@
       return
     }
     const label=open?'Play with the navigation atom':'Play with the sparkle'
-    navPlay.title=open?label:'Tap for a surprise. Hold for Star Collection.'
+    const hint=navPlay.dataset.unseen?'New '+navPlay.dataset.unseen+' discovery in Star Collection. ':''
+    navPlay.title=hint+(open?label:'Tap for a surprise. Hold for Star Collection.')
     navPlay.setAttribute('aria-label',label)
     if(open){
-      navPlay.removeAttribute('aria-description')
+      if(hint)navPlay.setAttribute('aria-description',hint.trim())
+      else navPlay.removeAttribute('aria-description')
       navPlay.removeAttribute('aria-expanded')
     }else{
-      navPlay.setAttribute('aria-description','Hold or press Down Arrow to open Star Collection')
+      navPlay.setAttribute('aria-description',hint+'Hold or press Down Arrow to open Star Collection')
       navPlay.setAttribute('aria-expanded','false')
     }
   }
@@ -2137,6 +2168,10 @@
   }
   const drawAskIcon=makeAskIcon(askButton)
   drawAskIcon(0)
+  restoreReminder()
+  addEventListener('storage',event=>{
+    if(event.key===unseenKey||event.key===null)restoreReminder()
+  })
   let iconFrame=0
   function syncIcon(){
     // Sample both eased timelines so a quick switch to Ask has a single writer.
