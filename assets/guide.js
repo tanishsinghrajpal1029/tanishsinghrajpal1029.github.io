@@ -6,7 +6,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=atom4');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=atom5');
   document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -295,6 +295,112 @@
   })
   const reactions=['spin','bounce','twins','echoes','heart','stars']
   let remaining=[],lastReaction,tapTimer
+  // Five quick taps release a constellation. Both wings share one point cloud.
+  let streak=0,lastTap=-Infinity,flight=null
+  function endFlight(){
+    streak=0
+    flight?.canvas.remove()
+    flight=null
+  }
+  function butterfly(){
+    const points=[]
+    const palette=['#72fff1','#78bdff','#c297ff','#ff97cf','#ffdf99']
+    function star(x,y,r,color){
+      points.push({x,y,r,color,phase:Math.random()*6.28})
+    }
+    function wing(a,b,c,d){
+      for(let i=0;i<300;i++){
+        const t=i/300,u=1-t
+        const x=u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0]
+        const y=u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]
+        const color=palette[Math.floor((y+1)*2.3)]
+        star(x,y,1.35,color)
+        star(x*.91,y*.91,.8,'#fff5e8')
+        const f=Math.sqrt(Math.random())
+        star(x*f,y*f,Math.random()*1.4,color)
+        if(i%30===0)for(let j=2;j<40;j++)star(x*j/40,y*j/40,.85,color)
+        if(i%60===30)star(x*.81,y*.81,3,'#fff2bd')
+      }
+    }
+    wing([0,-.05],[.2,-.54],[.79,-.88],[.98,-.74])
+    wing([.98,-.74],[.92,-.18],[.62,.13],[0,.05])
+    wing([0,.05],[.94,-.13],[.77,.47],[.29,.72])
+    wing([.29,.72],[.33,.38],[.04,.48],[0,.05])
+    for(let j=0;j<75;j++){
+      const t=j/75
+      star(.024*Math.sin(t*Math.PI),t*.49-.19,1.5,'#fff1c2')
+      star(t*t*.19,-.15-.22*Math.sin(t*1.9),1,'#a5faff')
+    }
+    return points
+  }
+  function countTap(now){
+    if(flight)return
+    streak=now-lastTap<900?streak+1:1
+    lastTap=now
+    if(streak<5)return
+    streak=0
+    const canvas=document.createElement('canvas')
+    const ctx=canvas.getContext('2d')
+    if(!ctx)return
+    canvas.className='spectrum-flight'
+    canvas.setAttribute('role','img')
+    canvas.setAttribute('aria-label','The butterfly effect — a butterfly made of stars')
+    document.body.append(canvas)
+    flight={canvas,ctx,start:now,points:butterfly()}
+  }
+  function drawFlight(now,still){
+    const {canvas,ctx,start,points}=flight
+    const t=Math.max(0,(now-start)/1000)
+    if(t>5.6)return endFlight()
+    if(still&&flight.still)return
+    flight.still=still
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    const ratio=Math.min(devicePixelRatio||1,1.5)
+    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+      canvas.width=Math.round(w*ratio)
+      canvas.height=Math.round(h*ratio)
+      ctx.scale(ratio,ratio)
+    }
+    ctx.clearRect(0,0,w,h)
+    const box=atomButton.getBoundingClientRect()
+    const ox=box.left+box.width/2,oy=box.top+box.height/2
+    const space=panel.getBoundingClientRect().left
+    const span=space>330?space:w
+    const size=still?26:Math.min(span*.36,h*.34,260)
+    const progress=still?1:Math.min(1,t/1.45,(5.6-t)/1.35)
+    const p=progress*progress*(3-2*progress),curl=4*p*(1-p)
+    const cx=still?ox:ox+(span*.5-ox)*p+size*.1*Math.sin(t*2)*p
+    const cy=still?oy:oy+(h*.48-oy)*p+size*(.06*Math.cos(t*4)*p-.27*curl)
+    const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,size*1.45)
+    glow.addColorStop(0,still?'#10172a':'#2c225c')
+    glow.addColorStop(.62,'#091325df')
+    glow.addColorStop(1,'#08112a00')
+    ctx.globalAlpha=p
+    ctx.fillStyle=glow
+    ctx.fillRect(0,0,w,h)
+    ctx.globalCompositeOperation='lighter'
+    const flap=still?0:.54+.5*Math.sin(t*6)
+    const tilt=still?0:.16*Math.sin(t*3)
+    const scale=size*p,scatter=curl*size*.67
+    for(const side of [-1,1]){
+      const angle=flap+side*tilt,cos=Math.cos(angle),sin=Math.sin(angle)
+      for(const {x,y,r,color,phase} of points){
+        const z=x*sin,k=scale/(1-.32*z)
+        const px=cx+side*x*cos*k+scatter*Math.sin(phase+t*5)
+        const py=cy+(y-z*.19+side*x*tilt)*k+scatter*Math.cos(phase+t*5)
+        const radius=Math.max(.45,r*size/220)
+        ctx.globalAlpha=still?.62:Math.min(1,p*6)*(.63+.36*Math.sin(phase+t*5))
+        ctx.fillStyle=color
+        ctx.fillRect(px-radius,py-radius,2*radius,2*radius)
+        if(r>2){
+          ctx.globalAlpha*=.16
+          ctx.fillRect(px-4*radius,py-radius/2,8*radius,radius)
+          ctx.fillRect(px-radius/2,py-4*radius,radius,8*radius)
+        }
+      }
+    }
+    ctx.globalCompositeOperation='source-over'
+  }
   function drawReaction(){
     if(!remaining.length)remaining=[...reactions]
     // Draw without replacement, including across the boundary between rounds.
@@ -304,6 +410,7 @@
     return lastReaction
   }
   atomButton.addEventListener('click',()=>{
+    countTap(performance.now())
     clearTimeout(tapTimer)
     atomButton.dataset.reaction=drawReaction()
     atomButton.classList.add('is-tapped')
@@ -394,6 +501,7 @@
   function orbitFrame(now){
     if(panel.hidden)return
     const still=document.body.classList.contains('quiet')||matchMedia('(prefers-reduced-motion: reduce)').matches
+    if(flight)drawFlight(now,still)
     if(wave&&wave.canvas.isConnected)drawWave(still?0:now*.0014)
     advanceAtom(now,still)
     satellites.forEach((group,i)=>{
@@ -450,6 +558,7 @@
     catch{note.textContent='Memory is limited to this page. Answers come from the site and linked sources.'}
   }
   reset.onclick=()=>{
+    endFlight()
     epoch++
     atomState('idle')
     thread=blankThread()
@@ -1178,6 +1287,7 @@
       if(next&&initialized&&!panel.hidden&&catalog.length&&displayedScope!==pageScope())showPageQuestions()
       return
     }
+    endFlight()
     epoch++
     atomState('idle')
     section=next
@@ -1323,6 +1433,7 @@
   choices()
 
   function toggle(open) {
+    if(!open)endFlight()
     panel.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
     launcher.setAttribute('aria-label', open ? 'Hide website guide' : 'Open website guide');

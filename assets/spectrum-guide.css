@@ -289,3 +289,13 @@ body .site-guide #site-guide-panel .site-guide__header .guide-mark {
     100% { opacity: 0; transform: scale(1.48); }
   }
 }
+
+body > canvas.spectrum-flight {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 9999;
+}
