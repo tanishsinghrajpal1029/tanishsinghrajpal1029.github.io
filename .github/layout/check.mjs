@@ -393,6 +393,7 @@ async function run(){
         throw Error('Simran restarted or paused during navigation')
       console.log('Audio clock advanced through Writing, two stories, Back, Forward and return')
       async function checkMorph(scope,selector) {
+        const audio=page.locator('audio')
         const control=scope.locator(selector)
         const menu=scope.locator('#menu')
         const expanded=await menu.getAttribute('aria-expanded')
@@ -442,12 +443,12 @@ async function run(){
           throw Error('Wave resume disturbed Menu')
       }
       const desktop='.top > [data-simran]'
+      // Start the control tests independently of history scroll restoration.
+      await page.goto(origin+'/?test=1')
+      await toggleAudio.click()
       await checkMorph(page,desktop)
-      // First entry uses the headline. Reopen via the single-line link
-      // so the hit point cannot fall between wrapped lines after Back.
-      const readPost=page.locator('#posts a.read[href*="Post14-"]')
-      await readPost.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
-      await readPost.click({timeout:8000})
+      await page.locator('.top nav a[href="#posts"]').click()
+      await page.locator('#posts a.read[href*="Post14-"]').click({timeout:8000})
       await checkMorph(reader,desktop)
       const menuPlayer='#contents [data-simran]'
       await reader.locator('#menu').click()
