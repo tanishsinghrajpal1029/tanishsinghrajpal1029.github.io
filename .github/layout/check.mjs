@@ -408,11 +408,6 @@ async function run(){
       }
       const desktop='.top > [data-simran]'
       await checkMorph(page,desktop)
-      console.log('Writing before reopening',await page.evaluate(()=>({
-        hash:location.hash,hidden:document.querySelector('#posts').hidden,
-        menu:document.querySelector('#contents').hidden,
-        bounds:document.querySelector('#posts h2 a[href*="Post14-"]').getBoundingClientRect().toJSON()
-      })))
       await page.locator('#posts h2 a[href*="Post14-"]').click()
       await checkMorph(reader,desktop)
       const menuPlayer='#contents [data-simran]'
@@ -436,8 +431,13 @@ async function run(){
       await page.locator('#contents [data-simran="paused"]').waitFor({timeout:5000})
       await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.ask-play'),'::before').opacity)===0,null,{timeout:3000})
       const menuIcon=page.locator('#contents .simran-wave')
-      if(!await menuIcon.evaluate(el=>getComputedStyle(el).clipPath.includes('88% 50%')))
-        throw Error('Menu and mobile play icons out of sync')
+      // The Ask glow fades in 220ms. Both play icons need their full 260ms.
+      await page.waitForFunction(()=>['#contents [data-simran]', '.simran-mobile'].every(selector=>{
+        const button=document.querySelector(selector)
+        const wave=button.querySelector('.simran-wave')
+        return button.dataset.simran==='paused' && getComputedStyle(wave).clipPath.includes('88% 50%') &&
+          [...wave.children].every(bar=>bar.offsetWidth===4 && bar.offsetHeight===18)
+      }),null,{timeout:2000})
       await page.emulateMedia({reducedMotion:'reduce'})
       const pausedIcon=page.locator('.simran-mobile[data-simran="paused"] .simran-wave')
       if(!await menuIcon.evaluate(el=>getComputedStyle(el).transitionDuration==='0s'))
