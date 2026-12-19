@@ -15,7 +15,20 @@ let levels, loadingLevels, waveTimer
 // Soft low notes through bright overtones, with a little of the shared
 // vocal envelope to keep the cards in time with the rest of the site.
 const cardBands = ['Common','Uncommon','Rare','Epic','Mythic']
+function rarityLevel(rarity, bands, voice) {
+  const index = cardBands.indexOf(rarity)
+  return index < 0 ? voice : .7*bands[index]/255 + .3*voice
+}
 function lightCollection(doc, bands, voice) {
+  // A discovery can appear before the collection opens. Only light the
+  // existing notice, without creating one or touching its dismissal timer.
+  const notice = doc?.querySelector('.guide-discovery button[data-rarity]')
+  if (notice) {
+    if (bands) {
+      const level = rarityLevel(notice.dataset.rarity, bands, voice)
+      notice.style.setProperty('--notice-light', (.22*level).toFixed(3))
+    } else notice.style.removeProperty('--notice-light')
+  }
   const album = doc?.getElementById('guide-collection')
   if (!album || album.hidden || album.inert) return
   for (const card of album.querySelectorAll('button.guide-tile[data-rarity]')) {
@@ -30,8 +43,7 @@ function lightCollection(doc, bands, voice) {
       halo.setAttribute('aria-hidden', 'true')
       card.prepend(halo)
     }
-    const index = cardBands.indexOf(card.dataset.rarity)
-    const level = index < 0 ? voice : .7*bands[index]/255 + .3*voice
+    const level = rarityLevel(card.dataset.rarity, bands, voice)
     halo.style.setProperty('--card-light',level.toFixed(3))
   }
 }
@@ -176,7 +188,7 @@ function openStory(url) {
     target.target = '_top'
     const style = doc.createElement('link')
     style.rel = 'stylesheet'
-    style.href = new URL('./simran.css?v=6', import.meta.url).href
+    style.href = new URL('./simran.css?v=7', import.meta.url).href
     doc.head.append(target, style)
     for (const button of buttons) {
       const copy = doc.importNode(button, true)

@@ -128,3 +128,20 @@ html:has(.simran-reader[open]) { overflow: hidden }
   background: radial-gradient(ellipse 48% 37% at 36% 30%, var(--tier), transparent),
               radial-gradient(ellipse 45% 37% at 67% 42%, #ff99e6, transparent);
 }
+
+/* Match the card's sound band without moving the label or its hit area. */
+.guide-discovery button[data-rarity]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle 27px at 28px 50%, var(--tier), transparent);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.quiet) .guide-discovery button[data-rarity]::before {
+    opacity: var(--notice-light, 0);
+    transition: opacity 240ms ease-out;
+  }
+}
