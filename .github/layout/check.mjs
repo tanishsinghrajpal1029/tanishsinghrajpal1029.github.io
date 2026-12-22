@@ -353,6 +353,8 @@ async function run(){
       for(const id of routes){
         await page.evaluate(id=>{location.hash=id},id)
         await page.locator('#'+id).waitFor({state:'visible'})
+        await page.locator('.reveal-scene[aria-expanded="false"]').click()
+        await page.locator('.scene-art canvas').waitFor({state:'visible'})
         await page.evaluate(()=>{window.sceneHalo=null})
         await checkScene(true)
         if(id==='map') await page.waitForFunction(()=>[...document.querySelectorAll('.electron-halo')]
@@ -377,6 +379,7 @@ async function run(){
       await reader.locator('.top > [data-simran="playing"]').waitFor({timeout:10000})
       await checkWave(reader,'.top > [data-simran]',true)
       await iconLight(reader,'.top .ask-play')
+      await reader.locator('.reveal-scene[aria-expanded="false"]').click()
       await page.waitForFunction(()=>document.querySelector('.simran-reader iframe')?.contentWindow.sceneHalo>.111,null,{timeout:7000})
       console.log('Story lighting verified')
       await reader.locator('a[href*="../Post9-"]').click()

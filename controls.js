@@ -12,7 +12,7 @@ function route(){
  document.querySelectorAll('.research-card').forEach(card=>card.hidden=card!==topic)
  document.querySelectorAll('.subjects a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+topic.id))
  el('.top nav a[href="#research"]').toggleAttribute('aria-current',view.id==='research'||view.id==='carton')
- document.title=(view.id==='intro'?'Spectrum':view.id==='carton'?'The carton experiment':view.querySelector('h2').innerText)+' · Tanish Singh Rajpal'
+ document.title=(view.id==='intro'?'Quantum Information & Chemistry':view.id==='carton'?'The carton experiment':view.querySelector('h2').innerText)+' · Tanish Singh Rajpal'
  if(target!==view&&view.contains(target)&&!target.matches('.research-card'))target.scrollIntoView({behavior:'instant'})
  else scrollTo({top:0,behavior:'instant'})
  dispatchEvent(new Event('viewchange'))

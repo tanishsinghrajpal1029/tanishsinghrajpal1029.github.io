@@ -7,7 +7,7 @@
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
   stylesheet.href = asset('assets/spectrum-guide.css?v=unseen29');
-  document.head.append(stylesheet);
+  if (!document.querySelector('link[href*="assets/spectrum-guide.css"]')) document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
   guide.className = 'site-guide';

@@ -1,0 +1,72 @@
+body.page .top nav>a:nth-child(3),.spectrum-band .beam-links,#random{display:none}
+.top > [data-simran]{border-color:transparent;color:var(--muted);padding:0}
+body.page .top nav>a:nth-child(5){padding:0;border:none}
+body.page .top nav a,.top nav button{font-weight:450}
+body .stage{min-height:clamp(540px,74svh,840px);padding-bottom:54px}
+.stage .optics{top:3%;height:84%}
+.stage .nameplate h1{font-size:min(6.8vw,108px);letter-spacing:-.067em;margin:24px 0 12px}
+#intro .nameplate p{color:#c6cedf;max-width:23em;font-size:clamp(17px,1.36vw,22px);line-height:1.56;text-wrap:pretty;margin-bottom:26px}
+.stage .quick{gap:14px}
+#intro .quick a,.paper-actions a:first-child{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:40px;padding:0 21px;font-size:14px;font-weight:550;border:1px solid #c1d5f24a;gap:8px;transition:background .2s}
+#intro .quick a:first-child,.paper-actions a:first-child{background:#a4efde;color:#071812;border-color:transparent}
+#intro .quick a:first-child:hover,.paper-actions a:first-child:hover{background:#d3fff4}
+.quick a span{margin:0}
+#intro .railguide{min-height:56px;padding:9px 0;border-top:0}
+#intro .railguide a{display:block}
+#intro .railguide:has(#peek:not([hidden]))>a{display:none}
+#work{scroll-margin-top:80px;padding-top:clamp(36px,4vw,68px)}
+#intro .strip-head{margin:0 0 22px}
+#intro .strip-head h2{font-size:clamp(30px,3.2vw,52px);letter-spacing:-.052em}
+#intro .strip-head a{color:var(--accent);font-size:14px}
+#work>a{display:grid;grid-template-columns:17% 1fr auto auto;gap:24px;align-items:center;border-top:1px solid var(--line);padding:28px 0;font:500 clamp(20px,2vw,32px)/1.25 var(--font-sans);letter-spacing:-.034em}
+#work>a:last-child{border-bottom:1px solid var(--line)}
+#work small,#work em{font:500 12px var(--font-sans);letter-spacing:.04em}
+#work small{color:var(--tone);text-transform:uppercase}
+#work em{color:var(--muted)}
+#work p{font:400 clamp(15px,1.14vw,18px)/1.45 var(--font-sans);letter-spacing:-.01em;color:var(--muted);margin:7px 0 0}
+#work a:is(:hover,:focus-visible) div,#work>a span{color:var(--tone)}
+#moments{padding-block:76px}
+body .spectrum-band:not([hidden]){display:grid;grid-template-columns:1fr auto;grid-template-rows:auto;padding:32px 0;align-items:center}
+body .spectrum-band .page-name{font-size:clamp(36px,4vw,66px);margin-top:10px}
+body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
+.scene-art{margin-inline:auto}
+.reveal-scene{font:500 14px var(--font-sans);color:var(--accent);padding:12px 0;align-self:center}
+.reveal-scene:hover{text-decoration:underline}
+.paper-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:18px 0;font-size:15px}
+#research>.related{display:none}
+@media(max-width:840px){
+ body .stage{min-height:0;padding:34px 0 0}
+ .stage .nameplate h1{font-size:10vw;margin:16px 0 4px}
+ #intro .nameplate p{font-size:16px;max-width:34em;margin-bottom:18px}
+ .stage .optics{height:clamp(294px,41svh,380px);top:0}
+ #intro .quick a{font-size:13px;padding:0 16px}
+ #work>a{grid-template-columns:1fr auto;gap:10px;padding:22px 0}
+ #work>a div{grid-column:1/-1;grid-row:2}
+ #work>a span{display:none}
+ #moments{padding-block:48px}
+}
+@media(max-width:560px){
+ #intro .strip-head{flex-wrap:wrap;gap:4px 12px;margin-bottom:16px}
+ #intro .strip-head a,.reveal-scene{font-size:12px}
+ body .spectrum-band:not([hidden]){padding:18px 0;gap:6px;grid-template-columns:1fr}
+ body .spectrum-band .scene-box{grid-row:3}
+ .reveal-scene{justify-self:start;padding:6px 0}
+ #work small,#work em{font-size:11px}
+}
+#intro .railguide a[href="#work"]{font-size:20px;padding:6px 14px 6px 0}
+#intro .nameplate p{max-width:24em}
+@media(max-width:840px){#intro .nameplate p{max-width:35em}}
+/* Reserve the navigation footprint before the guide upgrades the controls. */
+.top nav .ask,.top nav #menu,.top nav .ask-play{min-height:36px;min-width:32px}
+.top nav>.ask{min-width:59px}
+.top nav .ask-controls{align-items:center}
+.top nav .ask-play{margin-right:0}
+.film img{height:auto;aspect-ratio:1.4;object-fit:cover}
+@media(max-width:600px){
+ .top nav .ask,.top nav #menu,.top nav .ask-play{min-height:40px}
+ .top nav .ask-play{min-width:34px}
+ .top nav>.ask{min-width:66px}
+ .top nav{gap:9px}
+}
+@media(max-width:365px){.top nav>a:nth-child(n){display:none}}
+.monogram .home-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

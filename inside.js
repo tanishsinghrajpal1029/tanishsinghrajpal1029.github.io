@@ -21,6 +21,18 @@ let selected=0
 const motion=document.createElement('button')
 motion.className='motion-key'
 band.querySelector('.band-title').append(motion)
+const reveal=document.createElement('button')
+const scene=q('.scene-box',band)
+scene.id='interactive-scene'
+reveal.className='reveal-scene'
+reveal.setAttribute('aria-controls',scene.id)
+function revealScene(open){
+ scene.hidden=motion.hidden=!open
+ reveal.setAttribute('aria-expanded',String(open))
+ reveal.textContent=open?'Close visualization ×':'Explore in 3D　＋'
+}
+reveal.onclick=()=>revealScene(scene.hidden)
+band.append(reveal)
 let paused=reduce.matches
 function playback(){
  document.body.classList.toggle('quiet',paused)
@@ -31,6 +43,7 @@ q('#stop')?.addEventListener('click',()=>{paused=q('#stop').textContent.includes
 const presets={about:[4,'About me'],research:[0,'Research'],projects:[2,'Playground'],posts:[3,'Field notes'],publications:[3,'Publications'],experience:[4,'Experience'],recognition:[4,'Recognition'],recruiters:[4,'Résumé & CV'],contact:[4,'Contact'],reach:[4,'Reach out'],carton:[0,'Networks'],map:[0,'Research map']}
 function update(){
  const id=article?'posts':q('.view:not([hidden])').id
+ revealScene(false)
  band.hidden=id==='intro'
  if(band.hidden)return
  const [i,title]=presets[id]
@@ -41,7 +54,7 @@ function update(){
 
  q('.page-name').textContent=title
  const current=article?q('.article-main article'):q('#'+id)
- if(!paused&&current)current.animate([{opacity:.3,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
+
  if(!article&&id!=='intro')scrollTo({top:0,behavior:'instant'})
 }
 addEventListener('viewchange',update);update()
@@ -63,7 +76,7 @@ original.rel='noopener'
 original.textContent='Open full resolution ↗'
 const pdf=original.cloneNode()
 pdf.textContent='Open original PDF ↗'
-zoom.append(original,pdf)
+// Attach gallery links only when there is a real destination.
 const certificates=all('.certificate-preview a')
 const storyImages=all('.article-main img[data-story-gallery]')
 const galleryImages=storyImages.length?storyImages:certificates.map(link=>q('img',link))
@@ -165,19 +178,21 @@ function showImage(img,index=-1){
  gallery.hidden=!browsing
  const position=browsing?(index+1)+' of '+galleryImages.length:''
  q('span',gallery).textContent=position
- full.src=img.src
+ full.src=img.dataset.full||img.src
  full.alt=img.alt
  caption.setAttribute('aria-live','polite')
  caption.textContent=img.alt
  zoom.setAttribute('aria-label',browsing?(storyImages.length?'Image ':'Certificate ')+position+' · '+img.alt:img.alt)
  dismiss.setAttribute('aria-label',browsing?'Close '+itemName:'Close photograph')
  original.hidden=!browsing
- original.href=img.src
+ original.href=full.src
+ if(browsing)zoom.insertBefore(original,strip)
+ else original.remove()
  const source=browsing&&img.closest('a[href$=".pdf"]')
  if(!source&&document.activeElement===pdf)dismiss.focus()
  pdf.hidden=!source
- if(source)pdf.href=source.href
- else pdf.removeAttribute('href')
+ if(source){pdf.href=source.href;zoom.insertBefore(pdf,strip)}
+ else pdf.remove()
  if(!zoom.open)zoom.showModal()
  syncThumbnails(index)
 }
@@ -244,6 +259,7 @@ function chooser(parent,labels,select){
  return bar
 }
 const photo=q('.photo-frame img'),cap=q('.profile-feature figcaption')
+const portraitFull=photo.dataset.full
 const scenes=[
  [photo.getAttribute('src'),photo.alt,cap.textContent,'#posts'],
  ['Posts/Post1-yquantum-2026/images/yquantum-team-enhanced.jpg','The YQuantum team at Yale','My first quantum portfolio project at YQuantum.','Posts/Post1-yquantum-2026/index.html'],
@@ -251,6 +267,7 @@ const scenes=[
  ['Posts/Post6-google-san-francisco/images/google-sf-solo-original.jpeg','Visiting Google San Francisco','A conversation about interviews at Google.','Posts/Post6-google-san-francisco/index.html']]
 chooser(q('.photo-frame'),['Stanford','Yale','Duke','Google'],i=>{
  const [file,alt,text,url]=scenes[i]
+ photo.dataset.full=i?file:portraitFull
  photo.src=file;photo.alt=alt;cap.innerHTML=text+' <a href="'+url+'">'+(i?'Read the story':'Field notes')+' ↗</a>'
  if(!paused)photo.animate([{opacity:.25},{opacity:1}],{duration:400})
 })
