@@ -109,3 +109,7 @@ body.landing{overflow-x:clip}
 .wrap .about-copy p{font-size:clamp(17px,1.3vw,19px);line-height:1.62;margin:0 0 1.2em}
 .about-layout{align-items:start}
 #about .related{margin-bottom:30px}
+
+.optics .white-beam{position:absolute;z-index:2;left:-7%;top:-5%;height:44px;transform-origin:left center;touch-action:none;user-select:none;cursor:grab}
+.optics .white-beam:active{cursor:grabbing}
+.optics .white-beam:focus-visible{outline:1px solid #c4eaff;outline-offset:-5px;border-radius:24px}
