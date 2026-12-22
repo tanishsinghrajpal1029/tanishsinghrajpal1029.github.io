@@ -32,21 +32,34 @@ function light(a,b,R,color,strength=1){
  grad.addColorStop(0,'#fff');grad.addColorStop(.05,color+'ee');grad.addColorStop(.27,color+'56');grad.addColorStop(1,color+'00')
  g.save();g.globalAlpha*=strength;g.fillStyle=grad;g.fillRect(a-R,b-R,2*R,2*R);g.restore()
 }
+// Draw and hit-test the same curve, even as the glass moves under the pointer.
+let exit
+function rayY(k,ey,i,off=0){
+ return exit[1]+(ey-exit[1])*(k*k*(3-2*k)*.55+.45*k)+sin(PI*k)*r*(off+.048*sin(time*1.2+i+k*6))
+}
 function render(){
  g.clearRect(0,0,w,h)
  g.globalCompositeOperation='lighter'
  light(x,y,r*2.5,'#4761bf',.19)
  for(let [u,v,d] of stars){g.fillStyle='#bdcdff';g.globalAlpha=.33+.21*sin(35*u+time);g.fillRect(u*w,v*h,d,d)}
  g.globalAlpha=1
- const yaw=-.38+.16*sin(time*.56)+rx*.43,pitch=.16+.1*cos(time*.65)+ry*.29
+ // One phase for the outward turn, glass expansion and five beams.
+ const phase=time*.56,turn=sin(phase),outward=(1+turn)*.5,pulse=outward**2
+ const yaw=-.38+.16*turn+rx*.43,pitch=.16+.1*cos(time*.65)+ry*.29
  function project(X,Y,Z){
  const A=X*cos(yaw)+Z*sin(yaw),B=Z*cos(yaw)-X*sin(yaw),C=Y*cos(pitch)-B*sin(pitch),D=Y*sin(pitch)+B*cos(pitch)
- const m=r*4.5/(4.5-D)
+ const m=r*(1+.04*pulse)*4.5/(4.5-D)
  return [x+(A+C*.13)*m,y+(C-A*.13)*m]
  }
  const tri=[[-.05,-1.06],[-1,.76],[1,.76]]
  const [A,B,C,D,E,F]=[.42,-.42].flatMap(z=>tri.map(([u,v])=>project(u,v,z)))
- const entry=[x-r*.5,y+r*.08],exit=[x+r*.44,y-r*.07]
+ // Refract at fixed points on the two sloping faces in prism coordinates.
+ function facePoint([u,v]){
+  const t=.56
+  return project(tri[0][0]*(1-t)+u*t,tri[0][1]*(1-t)+v*t,0)
+ }
+ const entry=facePoint(tri[1])
+ exit=facePoint(tri[2])
  g.save();g.translate(x,y);g.rotate(-.26)
  for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,r*(1.29+i*.17),r*(1.29+i*.17),0,0,PI*2);g.strokeStyle='#a3bfff1c';g.lineWidth=.7;g.stroke()}
  for(let i=0;i<100;i++){let a=i*PI/50,t=r*1.46;line([[t*cos(a),t*sin(a)],[(t+((i%5)?3:7))*cos(a),(t+((i%5)?3:7))*sin(a)]],'#bcd3ff50',.75)}
@@ -62,25 +75,24 @@ function render(){
  const col=colors[i],z=i-2,focus=active===i
  g.globalAlpha=active<0 ? .85 : focus?1:.19
  function ray(k,off){
- const b=sin(PI*k)
- return [exit[0]+k*(ex-exit[0]),exit[1]+(ey-exit[1])*(k*k*(3-2*k)*.55+.45*k)+b*r*(off+.048*sin(time*1.2+i+k*6))]
+ return [exit[0]+k*(ex-exit[0]),rayY(k,ey,i,off)]
  }
  const center=Array.from({length:71},(_,j)=>ray(j/70,0))
- line(center,col+'11',focus?30:17)
+ line(center,col+'11',(focus?30:17)*(1+.5*pulse))
  for(let j=0;j<19;j++){
  const ps=[]
  for(let k=0;k<=70;k++)ps.push(ray(k/70,(j-9)*.005+.035*sin(time+k*.08+j*.32)))
  line(ps,col+'38',focus?1.2:.65)
  }
- line(center,col+'b0',focus?2:.9)
+ line(center,col+'b0',(focus?2:.9)*(1+.65*pulse))
  for(let j=0;j<grains.length;j++){
  const [a,b,t,d]=grains[j],k=(a+time*(.035+d*.06))%1
  const [px,py]=ray(k,b*(.16+d*.38)+.04*sin(time+t))
  g.fillStyle=col+(d>.87?'cc':'55');g.fillRect(px,py,d*1.5+.2,d*1.5+.2)
  }
- const point=ray((time*.24+i*.23)%1,0)
- light(...point,focus?23:10,col,.8)
- light(ex,ey,focus?40:18,col,.66)
+ const point=ray(outward,0)
+ light(...point,(focus?23:10)*(1+.65*pulse),col,max(0,cos(phase)))
+ light(ex,ey,(focus?40:18)*(1+.85*pulse),col,.58+.42*pulse)
  })
  g.globalAlpha=1
  g.globalCompositeOperation='source-over'
@@ -103,7 +115,7 @@ function render(){
  for(let i=0;i<6;i++)line([entry,[exit[0],exit[1]+(i-3)*r*.044]],colors[i%5]+'a0',1.6)
  g.restore()
  light(...A,r*.23,'#a2d4ff',.72);light(...B,r*.13,'#80caff',.75)
- light(...entry,r*.32,'#68b6ff');light(...exit,r*(.46),colors[active]||'#ffc5df')
+ light(...entry,r*.32,'#68b6ff');light(...exit,r*(.41+.15*pulse),colors[active]||'#ffc5df')
  line([entry,exit],'#ffffffce',1.4)
 }
 function frame(now){
@@ -138,10 +150,12 @@ box.onpointermove=e=>{
  const b=c.getBoundingClientRect(),u=e.clientX-b.left,v=e.clientY-b.top
  if(!reduce.matches&&playing){tx=u/w*2-1;ty=v/h*2-1;dirty=true}
  if(e.target===q('.glass'))highlight(-1);if(e.target!==c)return
- const k=(u-x-r*.44)/(targets[0][0]-x-r*.44)
+ if(!exit)return
  let near=-1,dist=24
- if(k>.13&&k<1.05)targets.forEach(([,ey],i)=>{
- const d=Math.abs(y-r*.07+(ey-y+r*.07)*(k*k*(3-2*k)*.55+.45*k)+sin(k*PI)*r*.048*sin(time*1.2+i+k*6)-v)
+ targets.forEach(([ex,ey],i)=>{
+ const k=(u-exit[0])/(ex-exit[0])
+ if(k<=.13||k>=1.05)return
+ const d=Math.abs(rayY(k,ey,i)-v)
  if(d<dist){dist=d;near=i}
  })
  c.style.cursor=near>=0?'pointer':'default';highlight(near)
