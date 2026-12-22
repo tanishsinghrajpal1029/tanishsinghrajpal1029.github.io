@@ -104,7 +104,7 @@
     send({...current,entry:false,from:'',ms});
   }
   function resume(){
-    if(!current||excluded()||document.querySelector('.simran-reader[open]')||started!==null||document.visibilityState!=='visible'||!document.hasFocus())return;
+    if(!current||excluded()||started!==null||document.visibilityState!=='visible'||!document.hasFocus())return;
     const left=1800000-(Date.now()-lastActivity);
     if(left<=0)return;
     started=performance.now();
@@ -119,7 +119,6 @@
       resume();
     }
   }
-  addEventListener('storyopen',pause);
   addEventListener('blur',pause);
   addEventListener('pagehide',pause);
   addEventListener('focus',activity);

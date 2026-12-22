@@ -312,25 +312,7 @@ function setupScenes(){
  const host=q('.scene-art',band),tip=q('.scene-tip',band)
  const {sin,cos,PI,min,max,abs,pow}=Math,TAU=2*PI
  const colors=paths.map(p=>p[2])
- // Use the player's five bands for light only. Blend adjacent bands as
- // points move across the scene so rotation never causes a brightness jump.
- const glow=[0,0,0,0,0]
- const electrons=all('.research-atom .electron-halo')
- let levels=null
- function resetGlow(){
-  levels=null
-  glow.fill(0)
-  for(const electron of electrons)electron.style.removeProperty('--simran-halo')
- }
- addEventListener('scenelevels',event=>{
-  levels=paused||reduce.matches?null:event.detail
-  if(key==='map'){
-   electrons.forEach((el,i)=>el.style.setProperty('--simran-halo',String(.1+.18*(levels?.[i]||0)/255)))
-  }
- })
- addEventListener('viewchange',resetGlow)
- reduce.addEventListener('change',()=>{resetGlow();wake()})
- motion.addEventListener('click',resetGlow)
+ reduce.addEventListener('change',wake)
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
  canvas.setAttribute('aria-hidden','true')
  canvas.width=1320;canvas.height=600;g.scale(3,3)
@@ -470,13 +452,7 @@ function setupScenes(){
   const gr=g.createLinearGradient(a[0],a[1],b[0],b[1])
   cs.forEach((s,i)=>gr.addColorStop(i/(cs.length-1),s));return gr
  }
- function halo(x,y,r,c,alpha=.5,background=false){
-  if(!background){
-   const bandX=max(0,min(4,x/110)),i=Math.floor(bandX)
-   const light=glow[i]+(glow[min(4,i+1)]-glow[i])*(bandX-i)
-   alpha=min(1,alpha*(1+.32*light))
-   r*=1+.2*light
-  }
+ function halo(x,y,r,c,alpha=.5){
   const l=g.createRadialGradient(x,y,0,x,y,r)
   l.addColorStop(0,c);l.addColorStop(.25,c+'66');l.addColorStop(1,c+'00')
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=alpha;g.fillStyle=l;g.fillRect(x-r,y-r,r*2,r*2);g.restore()
@@ -519,8 +495,7 @@ function setupScenes(){
   path([...front,front[0]],c+'ed',.85,grad(front[0],front[2],c+'af','#1a243b','#11192c',c+'64'))
  }
  function field(){
-  const average=glow.reduce((sum,v)=>sum+v,0)/glow.length
-  g.clearRect(0,0,440,200);halo(220,100,159+24*average,accent,.11+.13*average,true)
+  g.clearRect(0,0,440,200);halo(220,100,159,accent,.11)
   stars.forEach(([u,v,s],i)=>{g.fillStyle=i%3?'#dce8ff55':accent+'99';g.fillRect((u+440+rx*8*s+sin(t*.3+i)*s*3)%440,v+ry*6*s,s,s)})
  }
  // Wide constellations share a pivot. Fit the vertical extent when pitched toward the viewer.
@@ -707,12 +682,6 @@ function setupScenes(){
    const u=min(1,(now-tween.start)/550),ease=u*u*(3-2*u)
    yawOffset=tween.x+tween.dx*ease;pitchOffset=tween.y+tween.dy*ease
    if(u===1)tween=null
-  }
-  const ease=1-Math.exp(-min(now-last,80)/240)
-  for(let i=0;i<glow.length;i++){
-   const target=levels&&!paused&&!reduce.matches?levels[i]/255:0
-   glow[i]+=ease*(target-glow[i])
-   if(glow[i]<.001)glow[i]=0
   }
   last=now;paint()
   if(!paused)wake()

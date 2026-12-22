@@ -540,28 +540,6 @@
     streak=0
     startFlight(now)
   }
-  // Both discovery and replay share the recording clock and the same render
-  // path. Match the collection card's band, keeping the reveal timing intact.
-  let flightLevels=null, sampledAt=0
-  function sampleFlight(event){
-    flightLevels=event.detail
-    sampledAt=performance.now()
-  }
-  window.addEventListener('simranlevels',sampleFlight)
-  window.addEventListener('scenelevels',sampleFlight)
-  function flightLight(now,still){
-    if(still)return flight.light=0
-    const levels=now-sampledAt<400?flightLevels:null
-    let target=0
-    if(levels){
-      const voice=(levels[0]+2*levels[1]+3*levels[2]+2*levels[3]+levels[4])/(9*255)
-      target=flight.band<0?voice:.7*levels[flight.band]/255+.3*voice
-    }
-    const dt=Math.max(0,Math.min(80,now-flight.lastLight))
-    flight.lastLight=now
-    flight.light+=(target-flight.light)*(1-Math.exp(-dt/240))
-    return flight.light
-  }
   function startFlight(now,replay){
     const canvas=document.createElement('canvas')
     const ctx=canvas.getContext('2d')
@@ -573,8 +551,7 @@
     canvas.setAttribute('role','img')
     canvas.setAttribute('aria-label',label)
     document.body.append(canvas)
-    flight={canvas,ctx,start:now,scene,duration,render:create(),
-      band:scenes.indexOf(scene),light:0,lastLight:now}
+    flight={canvas,ctx,start:now,scene,duration,render:create()}
     if(navSymbol){
       const preview=document.createElement('canvas')
       preview.width=preview.height=72
@@ -609,8 +586,7 @@
     const p=progress*progress*(3-2*progress),curl=4*p*(1-p)
     const cx=still?ox:ox+(span*.5-ox)*p+size*.1*Math.sin(t*2)*p
     const cy=still?oy:oy+(h*.48-oy)*p+size*(.06*Math.cos(t*4)*p-.27*curl)
-    const light=flightLight(now,still)
-    const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,size*(1.45+.045*light))
+    const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,size*1.45)
     if(scene===rareScene&&!still){
       const heat=Math.min(1,Math.max(0,(t-3.5)*1.5))
       glow.addColorStop(0,'rgb('+Math.round(100*heat)+',4,20)')
@@ -634,7 +610,7 @@
       const py=cy+y*scale+scatter*Math.cos(phase+t*5)
       const radius=Math.max(.45,r*size/220)
       const shimmer=.63+.36*Math.sin(phase+t*5)
-      ctx.globalAlpha=still ? .62 : Math.min(1,p*6)*(shimmer+.12*light*(1-shimmer))
+      ctx.globalAlpha=still ? .62 : Math.min(1,p*6)*shimmer
       ctx.fillStyle=color
       ctx.fillRect(px-radius,py-radius,2*radius,2*radius)
       if(mini){

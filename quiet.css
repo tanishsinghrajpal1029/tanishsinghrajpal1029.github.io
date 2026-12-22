@@ -1,5 +1,4 @@
 body.page .top nav>a:nth-child(3),.spectrum-band .beam-links,#random{display:none}
-.top > [data-simran]{border-color:transparent;color:var(--muted);padding:0}
 body.page .top nav>a:nth-child(5){padding:0;border:none}
 body.page .top nav a,.top nav button{font-weight:450}
 body .stage{min-height:clamp(540px,74svh,840px);padding-bottom:54px}

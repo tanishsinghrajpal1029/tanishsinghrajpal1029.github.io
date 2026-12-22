@@ -5,18 +5,9 @@ const colors=paths.map((a,i)=>{a.style.setProperty('--y',(14+i*18)+'%');return a
 const stars=Array.from({length:520},()=>[random(),random(),random()**4*1.5+.22])
 const grains=Array.from({length:650},()=>[random(),random()-.5,random()*6.28,random()])
 let w,h,r,x,y,targets=[],time=0,last=0,playing=!reduce.matches,visible=true,active=-1,tx=0,ty=0,rx=0,ry=0,dirty=true
-// The same five bands as the player, softened over several canvas frames.
-// Only light changes. The prism geometry and pointer targets stay fixed.
-const glow = [0,0,0,0,0]
-let bands = null
-addEventListener('simranlevels', event => { bands = event.detail })
-function resetLight(){
- bands=null
- glow.fill(0)
- dirty=true
-}
-addEventListener('viewchange',resetLight)
-reduce.addEventListener('change',resetLight)
+function invalidate(){dirty=true}
+addEventListener('viewchange',invalidate)
+reduce.addEventListener('change',invalidate)
 function fit(){
  const b=c.getBoundingClientRect()
  w=b.width;h=b.height;if(!w||!h)return
@@ -44,9 +35,8 @@ function light(a,b,R,color,strength=1){
 function render(){
  g.clearRect(0,0,w,h)
  g.globalCompositeOperation='lighter'
- const warmth=(glow[0]+glow[1]+glow[2]+glow[3]+glow[4])/5
- light(x,y,r*2.5,'#4761bf',.19+.15*warmth)
- for(let [u,v,d] of stars){g.fillStyle='#bdcdff';g.globalAlpha=.33+.21*sin(35*u+time)+.26*warmth;g.fillRect(u*w,v*h,d,d)}
+ light(x,y,r*2.5,'#4761bf',.19)
+ for(let [u,v,d] of stars){g.fillStyle='#bdcdff';g.globalAlpha=.33+.21*sin(35*u+time);g.fillRect(u*w,v*h,d,d)}
  g.globalAlpha=1
  const yaw=-.38+.16*sin(time*.56)+rx*.43,pitch=.16+.1*cos(time*.65)+ry*.29
  function project(X,Y,Z){
@@ -70,27 +60,27 @@ function render(){
  line([[0,y+.3*r],entry,exit],'#e3faffc5',1.3)
  targets.forEach(([ex,ey],i)=>{
  const col=colors[i],z=i-2,focus=active===i
- g.globalAlpha=active<0 ? .85+.15*glow[i] : focus?1:.19
+ g.globalAlpha=active<0 ? .85 : focus?1:.19
  function ray(k,off){
  const b=sin(PI*k)
- return [exit[0]+k*(ex-exit[0]),exit[1]+(ey-exit[1])*(k*k*(3-2*k)*.55+.45*k)+b*r*(off*(1+.42*glow[i])+.048*sin(time*1.2+i+k*6))]
+ return [exit[0]+k*(ex-exit[0]),exit[1]+(ey-exit[1])*(k*k*(3-2*k)*.55+.45*k)+b*r*(off+.048*sin(time*1.2+i+k*6))]
  }
  const center=Array.from({length:71},(_,j)=>ray(j/70,0))
- line(center,col+'11',focus?30:17+12*glow[i])
+ line(center,col+'11',focus?30:17)
  for(let j=0;j<19;j++){
  const ps=[]
  for(let k=0;k<=70;k++)ps.push(ray(k/70,(j-9)*.005+.035*sin(time+k*.08+j*.32)))
  line(ps,col+'38',focus?1.2:.65)
  }
- line(center,col+'b0',focus?2:.9+.85*glow[i])
+ line(center,col+'b0',focus?2:.9)
  for(let j=0;j<grains.length;j++){
  const [a,b,t,d]=grains[j],k=(a+time*(.035+d*.06))%1
  const [px,py]=ray(k,b*(.16+d*.38)+.04*sin(time+t))
  g.fillStyle=col+(d>.87?'cc':'55');g.fillRect(px,py,d*1.5+.2,d*1.5+.2)
  }
  const point=ray((time*.24+i*.23)%1,0)
- light(...point,focus?23:10+12*glow[i],col,.8)
- light(ex,ey,focus?40:18+14*glow[i],col,.66)
+ light(...point,focus?23:10,col,.8)
+ light(ex,ey,focus?40:18,col,.66)
  })
  g.globalAlpha=1
  g.globalCompositeOperation='source-over'
@@ -113,18 +103,12 @@ function render(){
  for(let i=0;i<6;i++)line([entry,[exit[0],exit[1]+(i-3)*r*.044]],colors[i%5]+'a0',1.6)
  g.restore()
  light(...A,r*.23,'#a2d4ff',.72);light(...B,r*.13,'#80caff',.75)
- light(...entry,r*.32,'#68b6ff');light(...exit,r*(.46+.21*warmth),colors[active]||'#ffc5df')
+ light(...entry,r*.32,'#68b6ff');light(...exit,r*(.46),colors[active]||'#ffc5df')
  line([entry,exit],'#ffffffce',1.4)
 }
 function frame(now){
  if(visible&&w&&!document.hidden&&now-last>=32&&(playing||dirty)){
  if(playing)time+=min(now-last,55)*.001
- const ease=1-Math.exp(-min(now-last,80)/240)
- for(let i=0;i<glow.length;i++){
-   const level=playing && !reduce.matches && bands ? bands[i]/255 : 0
-   glow[i]+=ease*(level-glow[i])
-   if(glow[i]<.001)glow[i]=0
- }
  rx+=(tx-rx)*.13;ry+=(ty-ry)*.13
  render();last=now;dirty=Math.abs(tx-rx)+Math.abs(ty-ry)>.001
  }
@@ -166,7 +150,7 @@ box.onpointerleave=()=>{tx=ty=0;highlight(-1)}
 c.onclick=()=>{if(active>=0)paths[active].click()}
 const toggle=q('#stop')
 function label(){toggle.textContent=playing?'Ⅱ　Pause motion':'▶　Play motion'}
-toggle.onclick=()=>{playing=!playing;resetLight();label()}
+toggle.onclick=()=>{playing=!playing;invalidate();label()}
 new ResizeObserver(fit).observe(box)
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dirty=true}).observe(c)
 addEventListener('viewchange',()=>{highlight(-1);fit()})
