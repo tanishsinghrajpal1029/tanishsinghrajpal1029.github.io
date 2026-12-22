@@ -1,0 +1,38 @@
+{
+  "name": "Tanish Singh Rajpal",
+  "url": "https://tanishsinghrajpal.com/",
+  "description": "Graduate student at Carnegie Mellon University’s Information Networking Institute studying quantum information and molecular modeling.",
+  "profiles": [
+    "https://www.linkedin.com/in/tanish-singh-rajpal",
+    "https://github.com/tanishsinghrajpal1029"
+  ],
+  "publications": [
+    {
+      "title": "What can a quantum network promise about the entangled pairs it delivers?",
+      "url": "https://arxiv.org/abs/2611.29730",
+      "status": "Preprint"
+    },
+    {
+      "title": "NeuroCrypt: A Neuro-Symbolic AI Ecosystem for Advanced Cryptographic Data Security and Transmission",
+      "url": "https://doi.org/10.1109/TAI.2025.3577605",
+      "status": "Published"
+    },
+    {
+      "title": "Blockchain-Based Digital Health Passport: A Decentralized Framework for Secure and Interoperable Health Data Management",
+      "url": "https://doi.org/10.1109/ZINC65316.2025.11100281",
+      "status": "Published"
+    },
+    {
+      "title": "TAV-Cart: Transaction Assistance and Validation Cart System for Effortless Shopping and Checkout",
+      "url": "https://doi.org/10.1109/ICACCM61117.2024.11059075",
+      "status": "Published"
+    },
+    {
+      "title": "AI Based Goalkeeper for Penalty Shot Prediction Using RNN and Pattern Matching Algorithm",
+      "url": "https://doi.org/10.1109/ISDFS60797.2024.10527307",
+      "status": "Published"
+    }
+  ],
+  "writing": "https://tanishsinghrajpal.com/feed.xml",
+  "contact": "https://tanishsinghrajpal.com/#contact"
+}

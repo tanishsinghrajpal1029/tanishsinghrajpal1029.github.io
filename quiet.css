@@ -80,3 +80,6 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
 .research-detail-body :is(th,td){border-bottom:1px solid var(--line);padding:.7em .6em .7em 0;text-align:left;vertical-align:top}
 .research-detail-body ol{padding-left:1.4em}
 .card-art img{height:auto}
+.research-detail-body dd{margin:.25em 0 1em}
+.research-detail-body ul{padding-left:1.4em}
+.research-detail-body code{font-size:.9em;overflow-wrap:anywhere}
