@@ -259,7 +259,7 @@ function chooser(parent,labels,select){
  return bar
 }
 const photo=q('.photo-frame img'),cap=q('.profile-feature figcaption')
-const portraitFull=photo.dataset.full
+const portraitFull=photo.dataset.full,portraitSet=photo.srcset
 const scenes=[
  [photo.getAttribute('src'),photo.alt,cap.textContent,'#posts'],
  ['Posts/Post1-yquantum-2026/images/yquantum-team-enhanced.jpg','The YQuantum team at Yale','My first quantum portfolio project at YQuantum.','Posts/Post1-yquantum-2026/index.html'],
@@ -268,6 +268,8 @@ const scenes=[
 chooser(q('.photo-frame'),['Stanford','Yale','Duke','Google'],i=>{
  const [file,alt,text,url]=scenes[i]
  photo.dataset.full=i?file:portraitFull
+ if(i)photo.removeAttribute('srcset')
+ else photo.srcset=portraitSet
  photo.src=file;photo.alt=alt;cap.innerHTML=text+' <a href="'+url+'">'+(i?'Read the story':'Field notes')+' ↗</a>'
  if(!paused)photo.animate([{opacity:.25},{opacity:1}],{duration:400})
 })
@@ -790,13 +792,13 @@ function setupScenes(){
      ['Can you test a pair and still use it?','Testing a pair can consume it. Randomly testing some pairs gives evidence about the average quality of the ones you keep.','Try the carton experiment',()=>location.hash='carton'],
      ['Two numbers, two sources','A certificate from 3,000 pairs came out to 0.818. A model predicted 0.817. The close agreement raises a question about what each number guarantees.']],
     'chemistry-research':[
-     ['Can a test catch a mistake you planted?','I deliberately introduced faults to check whether randomized perturbations could catch parameters that had been tied together incorrectly.'],
-     ['Different positions, shared parameters','Symmetry can require two parts of a molecular model to share a parameter. I built that constraint into the trainable Hamiltonian.'],
-     ['Where does a model start learning?','Before training, I calibrated integrals from PySCF against reference Slater–Koster tables to set the starting parameters.']],
+     ['What is a Hamiltonian?','A Hamiltonian describes the energy of a physical system. For a molecule, it accounts for how its particles move and interact.'],
+     ['Why symmetry?','Turning an isolated molecule in space should leave its energy unchanged. That is one example of the symmetry a model should respect.'],
+     ['What do the shapes show?','The shapes illustrate atomic orbitals. Try rotating them to see the different orientations.']],
     'security-research':[
      ['Why count packets?','A larger authentication certificate can spill across multiple packets. Try changing the message size in the illustration while keeping packet capacity fixed.','Change message size',()=>controls[0].click()],
-     ['What would make a faster handshake convincing?','My thesis targets a 40% reduction in flow completion time under elevated wireless error rates. That is a goal for the simulation to test.'],
-     ['Two baselines for one experiment','I compare IPv4 and IPv6 separately to see which effects come from the protocol and which come from the proposed architecture.']]
+     ['Where does delay come from?','Every request that needs a reply has to wait for the round trip. Longer paths make each exchange more expensive.'],
+     ['Why simulate a network?','A simulation lets researchers vary one condition, such as link delay, while keeping the others fixed.']]
    }
    topics[key].forEach(([title,body,label,open])=>add(title,body,label||'Explore the study',open||(()=>reveal(q('#'+key+' details')))))
    if(key==='entanglement-research')[9,14].forEach(story)

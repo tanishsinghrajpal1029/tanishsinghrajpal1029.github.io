@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0">
+  <channel>
+    <title>Tanish Singh Rajpal | Field notes</title>
+    <link>https://tanishsinghrajpal.com/#posts</link>
+    <description>Research notes, talks, games and visits by Tanish Singh Rajpal</description>
+    <language>en</language>
+    <item>
+      <title>Can you trust an entangled pair you can’t check?</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post14-qubithub-fall-fest/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post14-qubithub-fall-fest/</guid>
+      <description>I brought an egg carton to QubitHUB’s Qiskit Fall Fest to explain what random tests can tell us about delivered entanglement.</description>
+      <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Second place at the Quantum Error Correction Decoder Hackathon</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post15-qec-decoder-hackathon/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post15-qec-decoder-hackathon/</guid>
+      <description>Abhinaya Nagalla and I built and benchmarked a decoder for an [[18,4,4]] qLDPC code in 12 hours. Team Popeyes finished second out of 91 teams.</description>
+      <pubDate>Fri, 13 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>The Last Call wins Best of Quantum Playground</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post13-qollab-ionq-last-call/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post13-qollab-ionq-last-call/</guid>
+      <description>An AR horror game about interference and which-path information, recognized with a global specialty award at Qollab × IonQ and first place at the CMU node.</description>
+      <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Exact states, noisy hardware: two awards at DuQuantum</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post12-duquantum-duke-2026/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post12-duquantum-duke-2026/</guid>
+      <description>Third place in the Google Quantum AI Challenge, MLH Best Use of Gemini, and a 5:30 a.m. lesson in trusting hardware measurements.</description>
+      <pubDate>Fri, 30 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>A lesson in presence at Stanford DEFCON</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post11-stanford-defcon-tsai/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post11-stanford-defcon-tsai/</guid>
+      <description>Hearing former President Tsai Ing-wen speak reminded me that I want to learn both the substance of an issue and how to hold a room while speaking about it.</description>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Talking quantum error correction at Q-FARM</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post10-harry-zhou-qfarm/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post10-harry-zhou-qfarm/</guid>
+      <description>Prof. Harry Zhou’s seminar connected high-rate quantum codes to hardware constraints, and I had the chance to share an early draft of my own work with him.</description>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>What can a quantum network promise about the entangled pairs it delivers?</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post9-certifying-entanglement/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post9-certifying-entanglement/</guid>
+      <description>Per-pair guarantees need a model; hidden random tests can certify the average quality of kept pairs without one.</description>
+      <pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Phase Hunter and a week at Q-SITE Hacks 2026</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post8-qsite-2026/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post8-qsite-2026/</guid>
+      <description>Three podium finishes, a close IonQ fourth place, and Phase Hunter: a playable experiment about quantum phases and noise.</description>
+      <pubDate>Tue, 29 Sep 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Can a quantum memory protect itself? Notes on AutoQEC at Stanford</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post7-autoqec-stanford/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post7-autoqec-stanford/</guid>
+      <description>What I learned from Zelong Yin’s Q-FARM talk on machine discovery of autonomous quantum error-correction schemes—and why the optimization objective matters.</description>
+      <pubDate>Wed, 09 Sep 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Inside Google San Francisco: learning to enjoy the interview</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post6-google-san-francisco/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post6-google-san-francisco/</guid>
+      <description>An on-site visit with Amit Chahal, a remarkable view of Google’s San Francisco campus, and practical advice on CVs, interviews, and showing how you think.</description>
+    </item>
+    <item>
+      <title>Be a builder. Develop judgment. Ask better questions.</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post5-ini-alumni-ai-judgment/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post5-ini-alumni-ai-judgment/</guid>
+      <description>What stayed with me from Arushi Grover’s INI alumni talk: genuine relationships, strong judgment, and communicating effectively with AI systems.</description>
+    </item>
+    <item>
+      <title>At Stanford Medicine: understanding biology to point it somewhere new</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post4-stanford-ai-bio/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post4-stanford-ai-bio/</guid>
+      <description>Reflections on an AI × Bio seminar with Naima Sharaf and Jason Sheltzer, and the connections between biological mechanisms, engineering, and AI.</description>
+    </item>
+    <item>
+      <title>A first visit to Stanford: quantum sensing and simulation</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post3-stanford-quantum-sensing/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post3-stanford-quantum-sensing/</guid>
+      <description>Notes from the final afternoon of Stanford Q-FARM’s Quantum Computational Sensing workshop: two talks, a poster session, and new questions.</description>
+    </item>
+    <item>
+      <title>Learning across the quantum stack</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post2-qiskit-quantum-excellence/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post2-qiskit-quantum-excellence/</guid>
+      <description>Earning IBM Quantum’s Qiskit Global Summer School 2026 Quantum Excellence credential, and connecting the coursework to my research interests.</description>
+    </item>
+    <item>
+      <title>From portfolios to quantum circuits at YQuantum</title>
+      <link>https://tanishsinghrajpal.com/Posts/Post1-yquantum-2026/</link>
+      <guid>https://tanishsinghrajpal.com/Posts/Post1-yquantum-2026/</guid>
+      <description>Our team’s third-place project in the Capgemini and The Hartford challenge track: portfolio optimization using QAOA.</description>
+      <pubDate>Sun, 05 Apr 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

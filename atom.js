@@ -24,7 +24,7 @@
     chemistry: {
       kind: 'Current research · CMU Chemistry',
       title: 'Learning chemical Hamiltonians',
-      description: 'With Prof. David Yaron, I am extending DFTBML in PyTorch, testing symmetry constraints on shared Hamiltonian parameters, and calibrating PySCF integrals against reference Slater–Koster tables.',
+      description: 'With Prof. David Yaron, I study machine learning for molecular energies and the role of physical symmetry.',
       link: '#chemistry-research', label: 'Explore the chemistry work ↗', color: '#91ddc2'
     },
     algorithms: {
@@ -36,7 +36,7 @@
     security: {
       kind: 'Master’s thesis · quantum-safe systems',
       title: 'Quantum security',
-      description: 'My thesis studies how post-quantum certificates affect enterprise Wi-Fi authentication, using ns-3 to evaluate protocols, network behavior, and a hybrid backbone.',
+      description: 'My thesis studies how post-quantum certificates affect enterprise Wi-Fi authentication.',
       link: '#security-research', label: 'Read about the thesis ↗', color: '#e7c589'
     },
     qec: {

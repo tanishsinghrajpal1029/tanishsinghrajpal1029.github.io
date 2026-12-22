@@ -69,3 +69,14 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
 }
 @media(max-width:365px){.top nav>a:nth-child(n){display:none}}
 .monogram .home-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.privacy{background:#070910;color:#f5f6ff;--muted:#bdc5d8;--accent:#a4efde}
+.privacy main{max-width:44rem;margin:auto;padding:4rem 6vw 6rem;box-sizing:content-box}
+.privacy h1{font:600 clamp(34px,6vw,64px)/1.1 var(--font-sans);letter-spacing:-.055em;margin:42px 0 20px}
+.privacy h2{font:500 24px/1.25 var(--font-sans);letter-spacing:-.03em;margin:36px 0 14px}
+.privacy p{color:var(--muted);font:400 17px/1.65 var(--font-sans);margin:0 0 1em}
+.privacy a,.research-detail-body a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.research-detail-body h4{font:500 1.1em/1.4 var(--font-sans);margin:1.4em 0 .5em}
+.research-detail-body table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.93em}
+.research-detail-body :is(th,td){border-bottom:1px solid var(--line);padding:.7em .6em .7em 0;text-align:left;vertical-align:top}
+.research-detail-body ol{padding-left:1.4em}
+.card-art img{height:auto}
