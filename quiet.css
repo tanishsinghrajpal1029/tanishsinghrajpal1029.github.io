@@ -83,3 +83,13 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
 .research-detail-body dd{margin:.25em 0 1em}
 .research-detail-body ul{padding-left:1.4em}
 .research-detail-body code{font-size:.9em;overflow-wrap:anywhere}
+
+#work > p, .film article p {
+  font: 400 clamp(15px, 1.14vw, 18px)/1.55 var(--font-sans);
+  color: var(--muted);
+  letter-spacing: -.01em;
+}
+#work > p {max-width: 75ch; margin: 0 0 26px}
+.film article {flex: 1; min-width: 0}
+.film article a {display: block; width: 100%}
+.film article p {margin: 10px 0 0; max-width: 50ch}
