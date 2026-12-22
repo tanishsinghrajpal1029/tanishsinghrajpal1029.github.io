@@ -33,8 +33,9 @@ function light(a,b,R,color,strength=1){
  g.save();g.globalAlpha*=strength;g.fillStyle=grad;g.fillRect(a-R,b-R,2*R,2*R);g.restore()
 }
 // Draw and hit-test the same curve, even as the glass moves under the pointer.
-let exit
+let exits=[]
 function rayY(k,ey,i,off=0){
+ const exit=exits[i]
  return exit[1]+(ey-exit[1])*(k*k*(3-2*k)*.55+.45*k)+sin(PI*k)*r*(off+.048*sin(time*1.2+i+k*6))
 }
 function render(){
@@ -45,6 +46,11 @@ function render(){
  g.globalAlpha=1
  // One phase for the outward turn, glass expansion and five beams.
  const phase=time*.56,turn=sin(phase),outward=(1+turn)*.5,pulse=outward**2
+ // One forward pass per turn. The white crest arrives as the glass begins
+ // expanding, then the five crests reach their labels at maximum expansion.
+ const cycle=(phase/(2*PI)+.75)%1
+ const incoming=(cycle-.32)/.23,inside=(cycle-.55)/.16,beyond=(cycle-.71)/.29
+ const white=sin(PI*min(1,max(0,(cycle-.28)/.4)))**2
  const yaw=-.38+.16*turn+rx*.43,pitch=.16+.1*cos(time*.65)+ry*.29
  function project(X,Y,Z){
  const A=X*cos(yaw)+Z*sin(yaw),B=Z*cos(yaw)-X*sin(yaw),C=Y*cos(pitch)-B*sin(pitch),D=Y*sin(pitch)+B*cos(pitch)
@@ -54,12 +60,18 @@ function render(){
  const tri=[[-.05,-1.06],[-1,.76],[1,.76]]
  const [A,B,C,D,E,F]=[.42,-.42].flatMap(z=>tri.map(([u,v])=>project(u,v,z)))
  // Refract at fixed points on the two sloping faces in prism coordinates.
- function facePoint([u,v]){
-  const t=.56
+ function facePoint([u,v],t){
   return project(tri[0][0]*(1-t)+u*t,tri[0][1]*(1-t)+v*t,0)
  }
- const entry=facePoint(tri[1])
- exit=facePoint(tri[2])
+ const entry=facePoint(tri[1],.56)
+ exits=colors.map((_,i)=>facePoint(tri[2],.56+(i-2)*.045))
+ const source=[0,y+.3*r]
+ // Soft band along the beam, with no point light at the second face.
+ function crest(a,b,k,col,width){
+  if(k<-.22||k>1.22)return
+  const at=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+  line([a,b],fade(at(k-.22),at(k+.22),[col+'00',col+'ce',col+'00']),width)
+ }
  g.save();g.translate(x,y);g.rotate(-.26)
  for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,r*(1.29+i*.17),r*(1.29+i*.17),0,0,PI*2);g.strokeStyle='#a3bfff1c';g.lineWidth=.7;g.stroke()}
  for(let i=0;i<100;i++){let a=i*PI/50,t=r*1.46;line([[t*cos(a),t*sin(a)],[(t+((i%5)?3:7))*cos(a),(t+((i%5)?3:7))*sin(a)]],'#bcd3ff50',.75)}
@@ -68,11 +80,13 @@ function render(){
  const u=j/35-.5
  const ps=[]
  for(let i=0;i<=60;i++){const k=i/60;ps.push([entry[0]*k,entry[1]+(1-k)*r*(.21+u*.38+sin(k*7+time+j*.13)*.17)])}
- line(ps,'#b5deff2b',.85)
+ line(ps,'#b5deff2b',.85+.45*white)
  }
- line([[0,y+.3*r],entry,exit],'#e3faffc5',1.3)
+ line([source,entry],'#cbebff25',5+6*white)
+ line([source,entry],'#e3faffd0',1.3+white)
+ crest(source,entry,incoming,'#ffffff',3.4)
  targets.forEach(([ex,ey],i)=>{
- const col=colors[i],z=i-2,focus=active===i
+ const exit=exits[i],col=colors[i],focus=active===i
  g.globalAlpha=active<0 ? .85 : focus?1:.19
  function ray(k,off){
  return [exit[0]+k*(ex-exit[0]),rayY(k,ey,i,off)]
@@ -90,8 +104,7 @@ function render(){
  const [px,py]=ray(k,b*(.16+d*.38)+.04*sin(time+t))
  g.fillStyle=col+(d>.87?'cc':'55');g.fillRect(px,py,d*1.5+.2,d*1.5+.2)
  }
- const point=ray(outward,0)
- light(...point,(focus?23:10)*(1+.65*pulse),col,max(0,cos(phase)))
+ if(beyond>=0)light(...ray(beyond,0),focus?23:15,col,sin(PI*beyond))
  light(ex,ey,(focus?40:18)*(1+.85*pulse),col,.58+.42*pulse)
  })
  g.globalAlpha=1
@@ -112,11 +125,15 @@ function render(){
  let t=j/68
  line([[x-r,y+r*(t-.53)],[x+r,y+r*(t-.49-.55*sin(time*.4+t*2))]],colors[j%5]+'14',.7)
  }
- for(let i=0;i<6;i++)line([entry,[exit[0],exit[1]+(i-3)*r*.044]],colors[i%5]+'a0',1.6)
  g.restore()
+ exits.forEach((exit,i)=>{
+  g.globalAlpha=active<0 ? .88 : active===i?1:.32
+  line([entry,exit],colors[i]+'c0',1.4+.4*pulse)
+  crest(entry,exit,inside,colors[i],3)
+ })
+ g.globalAlpha=1
  light(...A,r*.23,'#a2d4ff',.72);light(...B,r*.13,'#80caff',.75)
- light(...entry,r*.32,'#68b6ff');light(...exit,r*(.41+.15*pulse),colors[active]||'#ffc5df')
- line([entry,exit],'#ffffffce',1.4)
+ light(...entry,r*(.27+.19*white),'#a9e5ff',.74+.26*white)
 }
 function frame(now){
  if(visible&&w&&!document.hidden&&now-last>=32&&(playing||dirty)){
@@ -150,9 +167,10 @@ box.onpointermove=e=>{
  const b=c.getBoundingClientRect(),u=e.clientX-b.left,v=e.clientY-b.top
  if(!reduce.matches&&playing){tx=u/w*2-1;ty=v/h*2-1;dirty=true}
  if(e.target===q('.glass'))highlight(-1);if(e.target!==c)return
- if(!exit)return
+ if(!exits.length)return
  let near=-1,dist=24
  targets.forEach(([ex,ey],i)=>{
+ const exit=exits[i]
  const k=(u-exit[0])/(ex-exit[0])
  if(k<=.13||k>=1.05)return
  const d=Math.abs(rayY(k,ey,i)-v)
