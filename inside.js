@@ -699,7 +699,7 @@ function setupScenes(){
  const preview=document.createElement('dialog')
  preview.className='section-find'
  preview.setAttribute('aria-labelledby','find-title')
- preview.innerHTML='<button class="find-close" aria-label="Close preview">×</button><div class="tagline-mini"></div><h2 id="find-title"></h2><p></p><footer><button class="find-open"></button><button class="find-next">Another find　↻</button></footer>'
+ preview.innerHTML='<button class="find-close" aria-label="Close preview">×</button><div class="tagline-mini"></div><h2 id="find-title">Explore this section</h2><p></p><footer><button class="find-open"></button><button class="find-next">Another find　↻</button></footer>'
  document.body.append(preview)
  q('.find-close',preview).onclick=()=>preview.close()
  preview.onclick=e=>{

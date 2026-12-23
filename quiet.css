@@ -17,13 +17,13 @@ body .stage{min-height:clamp(540px,74svh,840px);padding-bottom:54px}
 #intro .strip-head{margin:0 0 22px}
 #intro .strip-head h2{font-size:clamp(30px,3.2vw,52px);letter-spacing:-.052em}
 #intro .strip-head a{color:var(--accent);font-size:14px}
-#work>a{display:grid;grid-template-columns:17% 1fr auto auto;gap:24px;align-items:center;border-top:1px solid var(--line);padding:28px 0;font:500 clamp(20px,2vw,32px)/1.25 var(--font-sans);letter-spacing:-.034em}
-#work>a:last-child{border-bottom:1px solid var(--line)}
+#work>.work-row{display:grid;grid-template-columns:17% 1fr auto auto;gap:24px;align-items:center;border-top:1px solid var(--line);padding:28px 0;font:500 clamp(20px,2vw,32px)/1.25 var(--font-sans);letter-spacing:-.034em}
+#work>.work-row:last-child{border-bottom:1px solid var(--line)}
 #work small,#work em{font:500 12px var(--font-sans);letter-spacing:.04em}
 #work small{color:var(--tone);text-transform:uppercase}
 #work em{color:var(--muted)}
 #work p{font:400 clamp(15px,1.14vw,18px)/1.45 var(--font-sans);letter-spacing:-.01em;color:var(--muted);margin:7px 0 0}
-#work a:is(:hover,:focus-visible) div,#work>a span{color:var(--tone)}
+#work .work-row:is(:hover,:focus-within) a,#work>.work-row span{color:var(--tone)}
 #moments{padding-block:76px}
 body .spectrum-band:not([hidden]){display:grid;grid-template-columns:1fr auto;grid-template-rows:auto;padding:32px 0;align-items:center}
 body .spectrum-band .page-name{font-size:clamp(36px,4vw,66px);margin-top:10px}
@@ -39,9 +39,9 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
  #intro .nameplate p{font-size:16px;max-width:34em;margin-bottom:18px}
  .stage .optics{height:clamp(294px,41svh,380px);top:0}
  #intro .quick a{font-size:13px;padding:0 16px}
- #work>a{grid-template-columns:1fr auto;gap:10px;padding:22px 0}
- #work>a div{grid-column:1/-1;grid-row:2}
- #work>a span{display:none}
+ #work>.work-row{grid-template-columns:1fr auto;gap:10px;padding:22px 0}
+ #work>.work-row div{grid-column:1/-1;grid-row:2}
+ #work>.work-row span{display:none}
  #moments{padding-block:48px}
 }
 @media(max-width:560px){
@@ -93,3 +93,30 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
 .film article {flex: 1; min-width: 0}
 .film article a {display: block; width: 100%}
 .film article p {margin: 10px 0 0; max-width: 50ch}
+
+#work .work-row {position: relative}
+#work .work-row a {font: inherit; color: inherit}
+#work .work-row a::after {content: ""; position: absolute; inset: 0}
+.field-questions {padding-bottom: 3rem}
+.field-questions details {border-top: 1px solid var(--line)}
+.field-questions summary {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1em; padding: 1em 0; cursor: pointer; list-style: none;
+  font: 500 clamp(17px,1.55vw,25px)/1.35 var(--font-sans);
+  letter-spacing: -.025em;
+}
+.field-questions summary::-webkit-details-marker {display: none}
+.field-questions summary::after {content: "+"; color: var(--accent)}
+.field-questions details[open] summary::after {content: "−"}
+.field-questions p {
+  color: var(--muted); max-width: 68ch; margin: 0 0 1em;
+  font: 400 clamp(16px,1.15vw,19px)/1.6 var(--font-sans);
+}
+.field-questions a, .field-questions summary:hover {color: var(--accent)}
+.field-questions details a {display: inline-block; margin-bottom: 1.6em}
+.share-links {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.4em;
+  padding-top: 1em; border-top: 1px solid var(--line);
+  font: 400 15px/1.5 var(--font-sans); color: var(--muted)
+}
+.share-links a {padding: .8em 0}
