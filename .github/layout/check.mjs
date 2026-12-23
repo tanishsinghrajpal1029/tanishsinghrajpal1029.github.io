@@ -182,6 +182,12 @@ async function run(){
       const result=await page.evaluate(scan,input)
       await page.emulateMedia({reducedMotion:'no-preference'})
 
+      const deferred=new Set(['/assets/guide-archive.json','/atom.js','/lesson.js','/scenes.js'])
+      const requested=[]
+      page.on('request',request=>{
+        const path=new URL(request.url()).pathname
+        if(deferred.has(path))requested.push(path)
+      })
       const errors=[]
       page.on('pageerror',error=>errors.push(error.message))
       await page.goto(origin+'/?test=1')
@@ -189,6 +195,7 @@ async function run(){
       await page.locator('#dismiss').click()
       await page.locator('#stop').click()
       await page.locator('#stop').click()
+      if(requested.length)throw Error('Early homepage requests '+requested)
       await page.locator('.top .ask').click()
       const chatInput=page.locator('.site-guide__form input')
       await chatInput.fill('Surprise me')
@@ -197,6 +204,7 @@ async function run(){
         await page.waitForFunction(s=>['.guide-mark','.nav-atom'].every(selector=>
           document.querySelector(selector)?.dataset.state===s),state,{timeout:4000})
       }
+      if(requested.join()!=='/assets/guide-archive.json')throw Error('Unexpected Ask requests '+requested)
       await page.locator('.guide-atom').click()
       await page.waitForFunction(()=>{
         const reaction=document.querySelector('.guide-atom').dataset.reaction
@@ -207,8 +215,12 @@ async function run(){
       for(const id of routes){
         await page.evaluate(id=>{location.hash=id},id)
         await page.locator('#'+id).waitFor({state:'visible'})
+        if(id==='map'||id==='carton')await page.locator('#'+id+'[data-activity="ready"]').waitFor()
         await page.locator('.reveal-scene[aria-expanded="false"]').click()
         await page.locator('.scene-art canvas').waitFor({state:'visible'})
+      }
+      for(const path of deferred){
+        if(requested.filter(p=>p===path).length!==1)throw Error('Expected one request for '+path)
       }
       await page.locator('.motion-key').click()
       await page.locator('.motion-key').click()

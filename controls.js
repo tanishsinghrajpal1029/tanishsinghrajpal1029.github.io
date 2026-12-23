@@ -2,6 +2,25 @@
 const el=s=>document.querySelector(s),body=document.body
 body.classList.add('page')
 el('.ask').onclick=()=>el('.site-guide__launcher')?.click()
+function loadActivity(view){
+ const src={map:'atom.js?v=3',carton:'lesson.js'}[view.id]
+ if(!src||view.dataset.activity)return
+ view.dataset.activity='loading'
+ const script=document.createElement('script')
+ script.src=src
+ script.onload=()=>{view.dataset.activity='ready'}
+ script.onerror=()=>{
+  delete view.dataset.activity
+  script.remove()
+  const retry=document.createElement('button')
+  retry.dataset.retry=''
+  retry.textContent='Retry loading activity'
+  retry.onclick=()=>{retry.remove();loadActivity(view)}
+  view.prepend(retry)
+ }
+ view.querySelector('[data-retry]')?.remove()
+ document.head.append(script)
+}
 function route(){
  const target=document.getElementById(location.hash.slice(1))||el('#intro')
  const view=target.closest('.view')||el('#intro')
@@ -15,6 +34,7 @@ function route(){
  document.title=(view.id==='intro'?'Quantum Information & Chemistry':view.id==='carton'?'The carton experiment':view.querySelector('h2').innerText)+' · Tanish Singh Rajpal'
  if(target!==view&&view.contains(target)&&!target.matches('.research-card'))target.scrollIntoView({behavior:'instant'})
  else scrollTo({top:0,behavior:'instant'})
+ loadActivity(view)
  dispatchEvent(new Event('viewchange'))
 }
 if(el('#intro')){
