@@ -90,6 +90,12 @@ async function scan({pages,widths}){
     function check(root){
       count++
       if(doc.documentElement.scrollWidth>width+1) issue('horizontal overflow')
+      if(width<=720 && doc.querySelector('.top nav #menu')){
+        for(const id of ['about','research']){
+          const link=doc.querySelector('.top nav > a[href$="#'+id+'"]')
+          if(!link?.getBoundingClientRect().width)issue('missing mobile link '+id)
+        }
+      }
       let right=0
       for(const n of doc.querySelectorAll('.top>.monogram,.top>nav>*')){
         const b=n.getBoundingClientRect()

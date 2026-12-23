@@ -67,7 +67,31 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
  .top nav>.ask{min-width:66px}
  .top nav{gap:9px}
 }
-@media(max-width:365px){.top nav>a:nth-child(n){display:none}}
+/* Keep both primary destinations available alongside the two Ask controls. */
+@media(max-width:720px){
+ .top nav>a:is([href$="#about"],[href$="#research"]){
+   display:inline-flex;align-items:center;min-height:40px;white-space:nowrap
+ }
+}
+@media(max-width:380px){
+ .top{padding-inline:3vw}
+ .top nav{gap:8px}
+}
+@media(max-width:359px){
+ .top nav{font-size:13px}
+ .top nav #menu{font-size:0;min-width:36px}
+ .top nav #menu b{font-size:19px;margin:0}
+}
+@media(max-width:319px){
+ .top .monogram strong{display:none}
+ .top nav{gap:6px}
+}
+@media(max-width:269px){
+ .top{padding-inline:4px}
+ .top nav{gap:4px;font-size:12px}
+ .top nav #menu{min-width:32px}
+ .top .monogram svg{width:24px}
+}
 .monogram .home-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .privacy{background:#070910;color:#f5f6ff;--muted:#bdc5d8;--accent:#a4efde}
 .privacy main{max-width:44rem;margin:auto;padding:4rem 6vw 6rem;box-sizing:content-box}
