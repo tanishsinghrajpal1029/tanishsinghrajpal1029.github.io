@@ -144,3 +144,18 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
   font: 400 15px/1.5 var(--font-sans); color: var(--muted)
 }
 .share-links a {padding: .8em 0}
+
+@media(max-width:720px){
+ .top nav[data-underline]{position:relative}
+ .top nav[data-underline] > a[aria-current]{text-decoration:none}
+ .top nav[data-underline]::after{
+   content:"";position:absolute;left:0;bottom:5px;pointer-events:none;
+   height:2px;border-radius:2px;background-color:var(--accent);
+   width:var(--tab-width);transform:translateX(var(--tab-x))
+ }
+}
+@media(max-width:720px) and (prefers-reduced-motion:no-preference){
+ body:not(.quiet) .top nav[data-underline]::after{
+   transition:transform .28s cubic-bezier(.22,.75,.25,1),width .28s cubic-bezier(.22,.75,.25,1),background-color .24s
+ }
+}

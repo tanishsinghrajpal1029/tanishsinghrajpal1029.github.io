@@ -18,6 +18,21 @@ function route(){
  dispatchEvent(new Event('viewchange'))
 }
 if(el('#intro')){
+ const nav=el('.top nav')
+ const tabs=[nav.querySelector('[href="#about"]'),nav.querySelector('[href="#research"]')]
+ const mobile=matchMedia('(max-width:720px)')
+ function alignUnderline(){
+  const current=mobile.matches && tabs.find(link=>link.hasAttribute('aria-current'))
+  nav.toggleAttribute('data-underline',!!current)
+  if(!current)return
+  const rect=current.getBoundingClientRect()
+  nav.style.setProperty('--tab-x',(rect.left-nav.getBoundingClientRect().left)+'px')
+  nav.style.setProperty('--tab-width',rect.width+'px')
+ }
+ addEventListener('viewchange',alignUnderline)
+ mobile.addEventListener('change',alignUnderline)
+ const sizes=new ResizeObserver(alignUnderline)
+ for(const item of [nav,...tabs])sizes.observe(item)
  addEventListener('hashchange',route)
  route()
 }
