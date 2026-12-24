@@ -296,15 +296,16 @@ const photo=q('.photo-frame img'),cap=q('.profile-feature figcaption')
 const portraitFull=photo.dataset.full,portraitSet=photo.srcset
 const scenes=[
  [photo.getAttribute('src'),photo.alt,cap.textContent,'#posts'],
+ ['assets/portrait.webp','Visiting Stanford University','At Stanford University during a campus visit.','#posts'],
  ['Posts/Post1-yquantum-2026/images/yquantum-team-enhanced.jpg','The YQuantum team at Yale','My first quantum portfolio project at YQuantum.','Posts/Post1-yquantum-2026/index.html'],
  ['Posts/Post12-duquantum-duke-2026/images/team-popeyes-gemini-award.jpeg','Team Popeyes at DuQuantum','Our team at the DuQuantum awards presentation.','Posts/Post12-duquantum-duke-2026/index.html'],
  ['Posts/Post6-google-san-francisco/images/google-sf-solo-original.jpeg','Visiting Google San Francisco','A conversation about interviews at Google.','Posts/Post6-google-san-francisco/index.html']]
-chooser(q('.photo-frame'),['Stanford','Yale','Duke','Google'],i=>{
+chooser(q('.photo-frame'),['Portrait','Stanford','Yale','Duke','Google'],i=>{
  const [file,alt,text,url]=scenes[i]
  photo.dataset.full=i?file:portraitFull
  if(i)photo.removeAttribute('srcset')
  else photo.srcset=portraitSet
- photo.src=file;photo.alt=alt;cap.innerHTML=text+' <a href="'+url+'">'+(i?'Read the story':'Field notes')+' ↗</a>'
+ photo.src=file;photo.alt=alt;cap.innerHTML=text+' <a href="'+url+'">'+(i>1?'Read the story':'Field notes')+' ↗</a>'
  if(!paused)photo.animate([{opacity:.25},{opacity:1}],{duration:400})
 })
 const projects=all('#projects .row')

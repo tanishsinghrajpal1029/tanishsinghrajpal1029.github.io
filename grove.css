@@ -1,0 +1,19 @@
+body.page:not(.landing){
+ --paper:#071e1b;--wash:#10372f;--ink:#f1fcf7;--muted:#b6d1c6;--line:#a9edce38;--accent:#84edc7;
+ background:radial-gradient(ellipse at 80% 0,color-mix(in srgb,var(--accent) 9%,transparent),transparent 60%),var(--paper);background-attachment:fixed
+}
+body.page:has(#about:not([hidden])){--accent:#bce59c}
+body.page:has(#posts:not([hidden])){--accent:#f6d18b}
+body.page:has(#projects:not([hidden])){--accent:#82dce2}
+body.page:has(#experience:not([hidden])){--accent:#adceff}
+body.page:has(#recognition:not([hidden])){--accent:#ffc1a2}
+body.page:has(#contact:not([hidden])){--accent:#b4edda}
+body.page .page-name{background-image:linear-gradient(145deg,#fff 20%,#daf4e8 62%,var(--accent))}
+body.page :is(.document-card,.message-panel){background:linear-gradient(140deg,#123e34,#092923 70%)}
+body.page :is(.section-find,#find,.toolbar select,.field select,input,textarea){background:#10372f;color:var(--ink)}
+body.page :is(.related a,.section-find p,#find p,.section-find .find-close,.guide-reset,.site-guide__message details){color:var(--muted)}
+body.page .related a:hover{color:var(--accent);border-color:currentColor}
+body.page .picker button:not([aria-pressed=true]){color:var(--ink)}
+body.page .scene-art text{fill:var(--ink)}
+body.page .photo-frame img{aspect-ratio:1;object-position:center;height:auto}
+body.page .photo-frame img:not([src$="leafy-portrait.png"]){aspect-ratio:1.4}
