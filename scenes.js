@@ -45,7 +45,7 @@ export function setupScenes({q,all,band,paths,reduce,article,motion,state,games,
   key=view==='research'?q('.research-card:not([hidden])').id:view
   if(previous!==key){direct=false;yawOffset=pitchOffset=rx=ry=tx=ty=0;tween=null}
   accent=document.body.style.getPropertyValue('--beam')||'#9ed5ff'
-  const picker=all('#'+view+' .picker button')
+  const picker=all('#'+view+' .picker button').slice(view==='about'?1:0)
   chosen=picker.findIndex(b=>b.getAttribute('aria-pressed')==='true')
   const oldFocus=controls.findIndex(b=>b===document.activeElement)
   controls=[];hover=-1

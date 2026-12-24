@@ -44,7 +44,7 @@ function loadScene(){
  if(loadingScene)return
  const tip=q('.scene-tip',band)
  tip.textContent='Loading visualization…'
- loadingScene=import('./scenes.js?v=1').then(({setupScenes})=>{
+ loadingScene=import('./scenes.js?v=2').then(({setupScenes})=>{
   loadingScene=null
   if(scene.hidden)return
   scheduleScene=setupScenes({q,all,band,paths,reduce,article,motion,state,games,jump})
