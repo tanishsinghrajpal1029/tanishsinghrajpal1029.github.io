@@ -13,6 +13,11 @@ const band=document.createElement('div')
 band.className='spectrum-band'
 band.innerHTML='<div class="band-title"><a href="'+root+'#intro">← Spectrum</a><div class="page-name"></div></div><div class="scene-box"><div class="scene-art"></div><div class="scene-tip" aria-live="polite"></div></div><nav class="beam-links" aria-label="Explore the spectrum"></nav>'
 main.prepend(band)
+if(article){
+ const back=q('.back',main)
+ back.textContent='← All field notes'
+ q('.band-title a',band).replaceWith(back)
+}
 const rail=q('.beam-links',band)
 paths.forEach(([name,id,color])=>{
  const a=document.createElement('a');a.href=root+'#'+id;a.textContent=name;a.style.setProperty('--ray',color);rail.append(a)

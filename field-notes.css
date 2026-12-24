@@ -1,0 +1,61 @@
+/* One reading size across the biography and field notes. */
+body.page{--reading-size:clamp(17px,1.42vw,19px)}
+body.page #about .about-copy p,
+body.page.reading .article-main :is(p.summary,.prose p,.prose li){
+ font:400 var(--reading-size)/1.68 var(--font-sans);
+ letter-spacing:normal;color:var(--muted);max-width:68ch;text-wrap:pretty
+}
+body.page #about .about-copy p{margin:0 0 1.25em}
+body.page.reading{background:#faf5e9;--accent:#f6d18b}
+body.page.reading .article-main{
+ --ink:#212b22;--muted:#39463d;--line:#70451f35;--paper:#faf5e9;--wash:#efe6d4;--accent:#92411e;
+ width:min(90%,1320px);color:var(--ink);color-scheme:light
+}
+.reading .article-main .spectrum-band:not([hidden]){
+ padding:18px 0;grid-template-columns:1fr auto;align-items:center;gap:6px;border-bottom:1px solid var(--line);isolation:isolate
+}
+.reading .article-main .spectrum-band:not(:has(.scene-box:not([hidden])))::before{
+ content:"";position:absolute;inset:0 17% 0 auto;width:clamp(155px,25vw,380px);z-index:-1;pointer-events:none;
+ background:url(assets/sunlit.png) right bottom/230% auto no-repeat;opacity:.27;filter:sepia(.25);
+ mask-image:linear-gradient(to top,black,transparent 98%),linear-gradient(90deg,transparent,black 25%,black 70%,transparent);mask-composite:intersect
+}
+.reading .article-main .scene-box:not([hidden]){background:#0b3027;border-radius:14px;color:#f1fcf7}
+.reading .article-main .page-name{display:none}
+.reading .article-main .back{margin:0;display:inline-flex;font:500 15px/1.4 var(--font-sans);letter-spacing:0}
+.reading .article-main article{max-width:780px;margin:0 auto}
+.reading .article-main .article-header{margin:clamp(30px,4vw,56px) auto 28px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.reading .article-main .eyebrow{letter-spacing:.12em;font:600 12px/1.5 var(--font-sans);color:var(--accent);text-transform:uppercase}
+.reading .article-main .article-header h1{font:400 clamp(36px,4.4vw,60px)/1.08 Georgia,serif;letter-spacing:-.038em;margin:12px 0 18px;text-wrap:balance}
+.reading .article-main .summary{margin:0 0 21px}
+.reading .article-main .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;color:#5d5446;font:14px/1.4 var(--font-sans)}
+.reading .article-main .meta>*+*::before{content:"·";margin:0 10px;color:var(--accent)}
+.reading .article-main .tags{margin:14px 0 0;gap:6px}
+.reading .article-main .tag{border:none;background:#efe6d4;border-radius:5px;color:#58472f;padding:5px 10px;font:13px/1.3 var(--font-sans)}
+.reading .article-main .prose{max-width:none}
+.reading .article-main .prose :is(h2,h3){color:var(--ink);font:600 clamp(24px,2.2vw,32px)/1.2 var(--font-sans);letter-spacing:-.026em;margin:1.45em 0 .5em}
+.reading .article-main .prose p{margin:0 0 1.15em}
+.reading .article-main .prose a{text-decoration:underline;text-decoration-thickness:1px}
+.reading .article-main .prose a:hover{text-decoration-thickness:2px}
+.reading .article-main figure{margin:28px 0}
+.reading .article-main :is(.photo-grid,.award-gallery) figure{margin:0}
+.reading .article-main figcaption{margin-top:10px;color:#595447;font:14px/1.5 var(--font-sans)}
+.reading .article-main .article-end{border-top:1px solid var(--line);margin-top:38px;padding:24px 0}
+.reading .article-main .next-links{justify-content:space-between}
+.reading .article-main footer{color:var(--muted)}
+.reading #contents a[href$="#posts"]{--dot:#f6d18b}
+.reading #contents a[href$="#about"]{--dot:#bce59c}
+.reading #contents a[href$="#publications"]{--dot:#d2beff}
+.reading #contents a[href$="#projects"]{--dot:#82dce2}
+.reading #contents a[href$="#research-atom"]{--dot:#91dcff}
+.reading #contents a[href$="#experience"]{--dot:#adceff}
+.reading #contents a[href$="#recognition"]{--dot:#ffc1a2}
+.reading #contents a[href$="#recruiters"]{--dot:#ffbcaa}
+@media(max-width:720px){
+ .reading .article-main .spectrum-band:not([hidden]){padding:12px 0}
+ .reading .article-main .spectrum-band:not(:has(.scene-box:not([hidden])))::before{right:31%;width:29%;background-size:265% auto}
+ .reading .article-main .back{font-size:14px}
+ .reading .article-main .spectrum-band .reveal-scene{margin:0;align-self:center}
+ .reading .article-main .meta{font-size:13px}
+ .reading .article-main .meta>*+*::before{margin:0 6px}
+ .reading .article-main .article-header{padding-bottom:19px;margin-bottom:21px}
+}
