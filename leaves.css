@@ -1,7 +1,7 @@
-:where(body.page:has(:is(#about,#posts,#projects,#experience,#recognition,#research):not([hidden]))) .spectrum-band:where(:not([hidden]):not(:has(.scene-box:not([hidden])))){
+:where(body.page:has(:is(#about,#posts,#projects,#experience,#recognition,#research,#publications,#recruiters,#map,#reach,#carton):not([hidden]))) .spectrum-band:where(:not([hidden]):not(:has(.scene-box:not([hidden])))){
  position:relative;isolation:isolate
 }
-:where(body.page:has(:is(#about,#posts,#projects,#experience,#recognition,#research):not([hidden]))) .spectrum-band:where(:not([hidden]):not(:has(.scene-box:not([hidden]))))::before{
+:where(body.page:has(:is(#about,#posts,#projects,#experience,#recognition,#research,#publications,#recruiters,#map,#reach,#carton):not([hidden]))) .spectrum-band:where(:not([hidden]):not(:has(.scene-box:not([hidden]))))::before{
  content:"";position:absolute;top:0;right:19%;width:clamp(210px,28vw,460px);height:100%;pointer-events:none;z-index:-1;
  background:url(assets/sunlit.png) left top / 218% auto no-repeat;
  mask-image:linear-gradient(black 10%,transparent 68%),linear-gradient(90deg,transparent,black 21%,black 68%,transparent);

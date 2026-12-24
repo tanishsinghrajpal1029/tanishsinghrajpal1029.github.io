@@ -26,6 +26,11 @@ function route(){
  const view=target.closest('.view')||el('#intro')
  document.querySelectorAll('.view').forEach(v=>v.hidden=v!==view)
  document.querySelectorAll('.top nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view.id))
+ const menuId=({map:'research-atom',carton:'research',reach:'contact'})[view.id]||view.id
+ document.querySelectorAll('#contents a').forEach(a=>{
+  if(a.hash==='#'+menuId)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ })
  body.classList.toggle('landing',view.id==='intro')
  const topic=target.closest('.research-card')||el('#entanglement-research')
  document.querySelectorAll('.research-card').forEach(card=>card.hidden=card!==topic)
