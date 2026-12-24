@@ -1,0 +1,29 @@
+body.page:has(#research:not([hidden])){--accent:#84edc7;--paper:#071e1b;--wash:#143d34;background:radial-gradient(ellipse at 80% 0,#10392f,transparent 60%),var(--paper);background-attachment:fixed}
+body:has(#research:not([hidden])) .spectrum-band:not([hidden]){padding:22px 0 8px;border:0;gap:4px}
+body:has(#research:not([hidden])) .page-name{font-size:clamp(34px,3.5vw,54px);letter-spacing:-.045em;margin:8px 0}
+#research .subjects{margin:0;gap:clamp(16px,2.3vw,40px);border-bottom:1px solid var(--line)}
+#research .subjects a{padding:12px 1px;border-radius:0;background:transparent;color:var(--muted);border:0;border-bottom:2px solid transparent;font-size:15px}
+#research .subjects a:is([aria-current],:hover){border-color:var(--accent);color:var(--accent)}
+#research .research-card{border-top:0;padding-top:clamp(24px,3.2vw,48px)}
+#research .research-overview{align-items:start}
+#research .research-visual{background:linear-gradient(140deg,#123e34,#092923 70%);border:1px solid #8ceac635;margin-top:0}
+#research .research-copy h3{letter-spacing:-.035em;line-height:1.13;margin:16px 0}
+#research .research-meta{color:var(--accent);letter-spacing:.09em}
+#research .status:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:8px}
+#security-research .research-copy{display:flex;flex-direction:column}
+#security-research .research-summary{margin:0 0 22px;color:#d6eae2;max-width:54ch}
+#security-research .kicker{order:2;margin:14px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
+#security-research .research-date{order:3;margin:6px 0}
+#security-research .research-result{border-top:1px solid var(--line);padding-top:20px}
+#security-research .research-result strong{font-size:24px}
+#security-research .research-scope{font-size:15px;margin:8px 0}
+#security-research .di-accent-border{fill:#195445}
+#security-research .di-overline{letter-spacing:1px}
+@media(max-width:540px){#research .subjects a{font-size:14px}#research .research-meta{letter-spacing:0;gap:5px}#research .research-result{gap:8px}#research .research-result strong{font-size:20px}}
+.wrap.edition #research{padding-top:0;margin-top:0}
+#research .research-meta{margin-bottom:4px}
+#security-research .research-summary{text-wrap:pretty}
+@media(min-width:350px) and (max-width:840px){
+ body:has(#research:not([hidden])) .spectrum-band:not([hidden]){grid-template-columns:minmax(0,1fr) auto}
+ body:has(#research:not([hidden])) .reveal-scene{align-self:end;margin-bottom:6px}
+}
