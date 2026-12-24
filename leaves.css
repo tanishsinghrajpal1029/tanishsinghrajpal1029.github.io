@@ -1,0 +1,26 @@
+:where(body.page:has(:is(#about,#posts,#projects,#experience,#recognition,#research):not([hidden]))) .spectrum-band:where(:not([hidden]):not(:has(.scene-box:not([hidden])))){
+ position:relative;isolation:isolate
+}
+:where(body.page:has(:is(#about,#posts,#projects,#experience,#recognition,#research):not([hidden]))) .spectrum-band:where(:not([hidden]):not(:has(.scene-box:not([hidden]))))::before{
+ content:"";position:absolute;top:0;right:19%;width:clamp(210px,28vw,460px);height:100%;pointer-events:none;z-index:-1;
+ background:url(assets/sunlit.png) left top / 218% auto no-repeat;
+ mask-image:linear-gradient(black 10%,transparent 68%),linear-gradient(90deg,transparent,black 21%,black 68%,transparent);
+ mask-composite:intersect;opacity:.49;mix-blend-mode:screen
+}
+body.page:has(:is(#about,#posts):not([hidden])) main.wrap .spectrum-band:not([hidden])::before{
+ mix-blend-mode:multiply;opacity:.29;filter:brightness(1.6) saturate(.75);transform:scaleX(-1)
+}
+@media(max-width:840px){
+ body.page:not(.landing) main.wrap .spectrum-band:not([hidden])::before{right:-4vw;width:36vw;background-size:273% auto;mask-image:linear-gradient(black 8%,transparent 48%),linear-gradient(90deg,transparent,black 40%,black 80%,transparent)}
+ body.page:has(#research:not([hidden])) main.wrap .spectrum-band:not([hidden])::before{height:55%}
+}
+body.page:has(:is(#posts,#experience,#recognition):not([hidden])) .spectrum-band::before{background-position:right bottom;transform:rotate(180deg);background-size:200% auto}
+body.page:has(#recognition:not([hidden])) .spectrum-band::before{filter:sepia(.6);transform:scaleY(-1)}
+body.page:has(#projects:not([hidden])) .spectrum-band::before{filter:hue-rotate(35deg)}
+@media(min-width:841px){body.page:has(#research:not([hidden])) .spectrum-band::before{width:23vw;right:23%}}
+body.page:has(:is(#posts,#experience,#recognition):not([hidden])) main.wrap .spectrum-band::before{
+ transform:scaleY(-1);background-position:right bottom;background-size:230% auto;
+ mask-image:linear-gradient(to top,black,transparent 66%),linear-gradient(90deg,transparent,black 29%,black 75%,transparent)
+}
+body.page:has(#posts:not([hidden])) main.wrap .spectrum-band::before{filter:sepia(.25) saturate(.9);opacity:.32}
+@media(max-width:840px){body.page:has(:is(#posts,#experience,#recognition):not([hidden])) main.wrap .spectrum-band::before{height:57%;background-size:270% auto}}
