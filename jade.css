@@ -1,0 +1,29 @@
+body.page.landing,body.page:not(.landing),body.privacy{
+ --paper:#09251e;--ink:#f1fcf7;--line:#adf6d32e;--muted:#b6ccc4;--wash:#112d25;
+}
+body.page.landing,body.privacy{--accent:#88f3cb;background:var(--paper)}
+body.page .top{background:#09251ee8}
+body.page #contents,body.page .site-guide .site-guide__panel,body.page .lightbox,body.page .figure-modal{background:#09211b}
+body.page .site-guide .site-guide__header{background:#10362b}
+#intro .nameplate p,.stage .tagline-mini,.stage .railguide{color:#bfd7cc}
+#intro .quick a:first-child,.paper-actions a:first-child{background:#91f4cb}
+#intro .quick a:first-child:hover,.paper-actions a:first-child:hover{background:#c5ffe6}
+body.page.landing{background:radial-gradient(ellipse 47vw 39vh at 68% 43vh,#19785485,transparent),var(--paper)}
+/* Reveal only the botanical corners of the banner. The canvas supplies all optics. */
+.stage:before,.stage:after{content:"";position:absolute;pointer-events:none;z-index:-1;background-image:url(assets/sunlit.png);background-repeat:no-repeat;mix-blend-mode:screen}
+.stage:before,.stage:after{mask-composite:intersect;filter:saturate(.8)}
+.stage:before{
+ top:0;left:21%;width:38%;aspect-ratio:3.75;background-size:208% auto;background-position:left top;
+ mask-image:linear-gradient(black 36%,transparent),linear-gradient(90deg,transparent,black 28%,black 71%,transparent);
+ opacity:.46
+}
+.stage:after{
+ right:-4vw;bottom:30px;width:44%;aspect-ratio:4.7;background-size:225% auto;background-position:right bottom;
+ mask-image:linear-gradient(transparent,black 46%,black 59%,transparent),linear-gradient(90deg,transparent,black 32%,black 75%,transparent);
+ opacity:.41
+}
+.stage .nameplate h1{background-image:linear-gradient(120deg,#fff 15%,#c9f5d9 90%);background-clip:text}
+@media(max-width:820px){
+ .stage:before{left:auto;right:-4vw;width:46%;transform:scaleX(-1)}
+ .stage:after{width:55%;bottom:48px;opacity:.38}
+}
