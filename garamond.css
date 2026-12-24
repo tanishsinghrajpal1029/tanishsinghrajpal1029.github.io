@@ -1,0 +1,33 @@
+@font-face{font-family:"EB Garamond";src:url("assets/fonts/EBGaramond.ttf") format("truetype");font-weight:400 800;font-display:swap}
+:root{--display:"EB Garamond",Georgia,serif;--ui:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{--font-sans:var(--ui);font-family:var(--ui)}
+body :is(nav,button,input,textarea,select,footer,figcaption,.meta,.tag,.eyebrow){font-family:var(--ui)}
+body.page .stage .nameplate h1{
+ font-family:var(--display);font-weight:520;letter-spacing:-.026em;line-height:.98;
+ font-size:min(7.15vw,114px);padding-bottom:.16em
+}
+@media(max-width:840px){body.page .stage .nameplate h1{font-size:9.45vw;letter-spacing:-.038em;line-height:1.07}}
+body.page:has(.view:is(#about,#research,#posts,[id]):not([hidden])) main.wrap .spectrum-band .page-name{
+ font:500 clamp(40px,4.9vw,74px)/1.04 var(--display);letter-spacing:-.022em
+}
+@media(max-width:840px){body.page:has(.view:is(#about,#research,#posts,[id]):not([hidden])) main.wrap .spectrum-band .page-name{font-size:clamp(32px,9.35vw,48px)}}
+body :is(main,.article-main) :is(h1,h2,h3):not(.subheading,.section-label),
+body.page #intro .strip-head h2,
+body.page #posts .post-card h2,
+body.page #recognition .row h3,
+body.page #contact .contact-card h3,
+body.page #publications .citation em,
+body.page #projects .row h3,
+body.page #research .research-copy h3,
+body.page.reading .article-main .article-header h1,
+body.page.reading .article-main .prose :is(h2,h3),
+body.page.privacy :is(h1,h2),
+body #lesson h1,body #lesson h2{
+ font-family:var(--display)!important;font-weight:500!important;letter-spacing:-.02em!important;line-height:1.1!important
+}
+body.page.reading .article-main .article-header h1{font-size:clamp(38px,4.8vw,65px);text-wrap:balance}
+body.page #posts .post-card h2{font-size:clamp(32px,3.4vw,54px)}
+body.page #publications .citation em{font-style:normal}
+body.page #intro .stage .nameplate h1{letter-spacing:-.026em!important;line-height:1!important;font-weight:520!important}
+body.page :is(.research-visual,.atom-diagram,.atom-detail,.lab .steps,.toolbar,.picker,.spectrum-band .scene-art) :is(text,h3,h4,button){font-family:var(--ui)!important}
+body:not(.page) :is(p,li,button,input,label,nav a,.tag,.meta,.logo){font-family:var(--ui)!important}
