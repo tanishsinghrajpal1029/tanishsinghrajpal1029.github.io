@@ -31,3 +31,14 @@ body.page #publications .citation em{font-style:normal}
 body.page #intro .stage .nameplate h1{letter-spacing:-.026em!important;line-height:1!important;font-weight:520!important}
 body.page :is(.research-visual,.atom-diagram,.atom-detail,.lab .steps,.toolbar,.picker,.spectrum-band .scene-art) :is(text,h3,h4,button){font-family:var(--ui)!important}
 body:not(.page) :is(p,li,button,input,label,nav a,.tag,.meta,.logo){font-family:var(--ui)!important}
+
+.profile-feature figcaption a{white-space:nowrap}
+@media(max-width:600px){
+.reading .article-main .meta{gap:4px 14px;line-height:1.6}
+.reading .article-main .meta>*+*::before{content:none}
+.reading .article-main .meta>span:last-child{flex-basis:100%;font-weight:600}
+.reading .article-main .meta>span:last-child::before{content:"By ";margin:0;color:inherit}
+body.page .profile-feature .picker button,body.page #projects .picker button{min-height:40px}
+body.page #projects .picker{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+body.page #projects .picker button{font-size:clamp(12px,3.5vw,14px);text-align:center;padding-inline:0}
+}

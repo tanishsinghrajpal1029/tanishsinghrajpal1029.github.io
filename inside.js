@@ -310,7 +310,7 @@ chooser(q('.photo-frame'),['Portrait','Stanford','Yale','Duke','Google'],i=>{
  photo.dataset.full=i?file:portraitFull
  if(i)photo.removeAttribute('srcset')
  else photo.srcset=portraitSet
- photo.src=file;photo.alt=alt;cap.innerHTML=text+' <a href="'+url+'">'+(i>1?'Read the story':'Field notes')+' ↗</a>'
+ photo.src=file;photo.alt=alt;cap.innerHTML=text+' <span aria-hidden="true"> · </span> <a href="'+url+'">'+(i>1?'Read the story':'Field notes')+' ↗</a>'
  if(!paused)photo.animate([{opacity:.25},{opacity:1}],{duration:400})
 })
 const projects=all('#projects .row')
