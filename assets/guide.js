@@ -5,7 +5,7 @@
   const asset = path => new URL(path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = asset('assets/spectrum-guide.css?v=unseen29');
+  stylesheet.href = asset('assets/spectrum-guide.css?v=answers1');
   if (!document.querySelector('link[href*="assets/spectrum-guide.css"]')) document.head.append(stylesheet);
 
   const guide = document.createElement('aside');
@@ -1377,6 +1377,12 @@
         ['Where is his academic CV?',direct.cv]
       ].filter(([,doc])=>!documents.includes(doc)).map(([question,doc])=>({question,doc}))
     }
+    const last=thread.turns.at(-1)
+    if(last?.links?.length===1&&catalog[last.links[0]]?.href.endsWith('#about')){
+      const options=['What was his undergraduate degree?', 'What is his thesis about?', 'When is he applying for a PhD?', 'What is his undergraduate GPA?', 'When will he graduate?']
+      const recent=thread.turns.slice(-5).map(t=>t.ask.toLowerCase())
+      return options.filter(q=>!recent.includes(q.toLowerCase())).slice(0,limit).map(question=>({question}))
+    }
     if(!entry)return []
     const recent=thread.turns.slice(-8)
     const asked=new Set(recent.map(turn=>turn.ask.toLowerCase()))
@@ -1530,6 +1536,71 @@
     if(/^(?:research(?:es|ing)?|reserach|reasearch)(?: (?:areas?|topics?|projects?|work|interests?|directions?))?$/.test(topic))return 'research'
     if(/^(?:resources?|resourses?|links?|materials?)$/.test(topic))return 'resources'
   }
+  // Answer common questions only from facts found in published passages.
+  function publishedAnswer(raw){
+    const q=compact(raw.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' '))
+    const prior=thread.turns.at(-1)?.links?.[0]
+    const find=part=>catalog.findIndex(e=>e.href?.includes(part))
+    const bio=find('#about'),thesis=find('#security-research'),game=find('/Post13-')
+    const get=(id,re)=>catalog[id]?.passages?.find(p=>re.test(p.text))?.text||''
+    const source=(id,text)=>text&&id>=0?{id,text}:null
+    const unknown={text:'I couldn’t verify that in Tanish’s published material. Try asking about his studies, research or projects.'}
+    if(/\b(favou?rite|pizza|salary|phone number|home address|birthday|date of birth|personal email|private email)\b/.test(q))return unknown
+    if(/^(?:how (?:can|do) i (?:email|e mail) (?:him|tanish|you)|(?:what is |whats |give me )?(?:tanishs |his |your )?(?:email|e mail)(?: address)?)$/.test(q)){
+      const address=document.querySelector('#reach a[href^="mailto:"]')?.getAttribute('href').slice(7)
+      return source(catalog.indexOf(direct.contact),address?'You can email Tanish at '+address+'.':'Use the email link or message form on the contact page.')
+    }
+    if(/\b(last call|quantum horror game)\b/.test(q)||prior===game&&/\b(it|that game|the game|teammates?|team)\b/.test(q)){
+      const line=get(game,/The Last Call, which I built/)
+      if(/\b(win|won|awards?|prizes?|recognition)\b/.test(q)){
+        const award=line.match(/received the (.+?) at the (.+?)\./)
+        return award?source(game,'The Last Call won the '+award[1]+' at the '+award[2]+'.'):null
+      }
+      if(/\b(who|team|teammates?|built|collaborators?)\b/.test(q)){
+        const team=line.match(/which I built with (.+?) as (.+?),/)
+        return team?source(game,'Tanish and '+team[1]+' built The Last Call as '+team[2]+'.'):null
+      }
+      return null
+    }
+    if(/\b(thesis|dissertation)\b/.test(q)||prior===thesis&&!/\b(graduate|graduation|degree|gpa|masters|undergraduate|phd)\b/.test(q)&&/\b(advis\w+|reader|defen\w+|supervis\w+|when|who|topic)\b/.test(q)){
+      const credits=get(thesis,/Advisors:/)
+      if(/\breaders?\b/.test(q))return source(thesis,credits.split('Reader: ')[1])
+      if(/\b(advis\w+|supervis\w+|mentors?|who)\b/.test(q))return source(thesis,credits.split('Advisors: ')[1]?.split(' · ')[0])
+      if(/\b(defen\w+|deadline|due|when)\b/.test(q))return source(thesis,get(thesis,/Thesis defense/))
+      if(/\b(results?|findings?|grade|score)\b/.test(q))return unknown
+      if(/\b(about|topic|focus|cover|study|studies|what|whats)\b/.test(q)||q.endsWith('thesis'))
+        return source(thesis,get(thesis,/My thesis studies/).replace(/^My thesis/,'Tanish’s thesis'))
+      return null
+    }
+    const intro=get(bio,/graduate student at/)
+    const degree=intro.match(/graduate student at (.+?), finishing an? (.+?) in ([A-Z][a-z]+ \d{4})\./)
+    if(!degree)return null
+    const [,school,program,date]=degree
+    const college=intro.split('My undergraduate degree is in ')[1]
+    const gpa=college?.match(/([\d.]+\/[\d.]+) GPA/)?.[1]
+    const under=/\b(bachelors?|undergrad\w*|btech|b tech|valedictorian)\b/.test(q)
+    const grad=/\b(masters?|ms|cmu|carnegie mellon|graduate school|graduate gpa)\b/.test(q)
+    const asksGpa=/\b(gpa|cgpa|grade point average)\b/.test(q)
+    if(asksGpa&&/\b(required|minimum|average for|admission|high school)\b/.test(q))return unknown
+    if(asksGpa&&grad&&!under)return {text:'I couldn’t verify a graduate GPA. The GPA listed in About is for his undergraduate degree.',id:bio}
+    if(asksGpa&&gpa)return source(bio,'Tanish’s undergraduate GPA was '+gpa+'.')
+    if(/\b(phd|ph d|doctoral|doctorate)\b/.test(q)&&/\b(apply\w*|plans?|start|pursu\w*|when|doing)\b/.test(q))
+      return source(bio,get(bio,/applying to PhD/).split('.')[0].replace(/^I.m /,'Tanish is ')+'.')
+    if(/\b(phd|ph d|doctoral|doctorate|paper|project|conference|research|internship|coursework|tuition|scholarship|high school|professor)\b/.test(q))return null
+    if(under&&college){
+      if(/\b(when|where|school|college|university|year)\b/.test(q))return unknown
+      return source(bio,'Tanish earned his undergraduate degree in '+college.split(',')[0]+' and graduated as valedictorian.')
+    }
+    const timing=/\b(graduation|graduate|graduating|finishing|finish|completion|complete)\b/.test(q)&&/\b(when|date|year|month|how soon|expected|graduation)\b/.test(q)
+    const studying=/\b(degree|major|masters|ms|studying|pursuing|enrolled|(?:academic |graduate |masters )?programme?|specialization|grad school)\b/.test(q)||/\b(what|where)\b.*\b(study|studies|attend|go to school)\b/.test(q)
+    const brief=prior===bio&&/^(?:and |what about )?(?:when|where|which (?:school|university|institute)|when exactly|when does he finish|what year|what month|what is he studying)$/.test(q)
+    if(brief&&/where|institute|university|school/.test(q))return source(bio,'He studies at '+school+'.')
+    if((timing||studying||brief)&&!/\b(programming|programs|computer program|award|won|job|cost|age|born|start|started|why|who|another|second|grade|accepted|admission|rejected|how many)\b/.test(q)){
+      if((timing&&!studying)||(brief&&/when|year|month/.test(q)))return source(bio,'Tanish expects to finish his '+program+' in '+date+'.')
+      return source(bio,'Tanish is pursuing an '+program+' at '+school+'. He expects to graduate in '+date+'.')
+    }
+    return null
+  }
   async function respond(raw,starter){
     let query=conversationalQuery(starter?.command||raw)
     const old=thread.topic, current=catalog[old?.id]
@@ -1546,6 +1617,12 @@
       saveThread()
       paintTurn(turn)
       nextQuestions()
+    }
+    const fact=!starter?.command&&!starter?.find&&publishedAnswer(raw)
+    if(fact){
+      if(fact.id===undefined)return reply(fact.text)
+      remember(fact.id,-1,fact.text)
+      return reply(fact.text,[fact.id])
     }
     if(follow&&!follow.find&&!follow.command){
       if(follow.doc)return reply(follow.doc===direct.contact?'Here’s how to reach Tanish.':follow.doc===direct.posts?'Here are all the posts.':'Here’s the document.',[catalog.indexOf(follow.doc)])
@@ -1773,11 +1850,11 @@
     if(version!==epoch)return
     const hit=top[result?.index]
     if(!offline)note.textContent=local?'On-device AI · Website and selected linked sources. Reset clears this tab’s chat.':cloudNote
-    if(hit&&result.extract&&result.answer&&hit.text.includes(result.answer)){
+    if(hit&&!result.blocked&&result.extract&&result.answer&&hit.text.includes(result.answer)){
       remember(hit.docId,hit.i,hit.text)
       return reply(result.answer,[hit.docId],'From the site')
     }
-    if(hit&&!result.extract&&result.answer&&result.quote){
+    if(hit&&!result.blocked&&!result.extract&&result.answer&&result.quote&&compact(hit.text).includes(compact(result.quote))){
       remember(hit.docId,hit.i,hit.text)
       return reply(result.answer,[hit.docId],'','',result.quote)
     }
@@ -1789,7 +1866,7 @@
         remember(credit.docId,credit.i,credit.text)
         return reply(credit.text.split(/(?<=[.!?])\s+/)[0],[credit.docId],'From the site')
       }
-      return reply(missing,preferred===undefined?[]:[preferred])
+      return reply(missing)
     }
     if(explicit&&preferred!==old?.id&&topicTerms.length&&matches(topicTerms,catalog[preferred].title)===topicTerms.length)remember(preferred,-1,catalog[preferred].summary)
     if(offline){
@@ -1799,7 +1876,7 @@
         return reply(excerpt(item.text,440),[item.docId],'From the site')
       }
     }
-    return reply(missing,preferred===undefined?[]:[preferred])
+    return reply(missing)
   }
   function runInThread(action){
     const version=epoch
@@ -1855,7 +1932,7 @@
     lastSource=null
     messages.replaceChildren()
     subtitle.textContent=next?'Exploring '+next.name:originalSubtitle
-    input.placeholder=next?'Ask a question or say “surprise me”':originalPlaceholder
+    input.placeholder=next?'Ask about Tanish…':originalPlaceholder
     choices()
     animateMark()
     if(panelOpen)welcome()

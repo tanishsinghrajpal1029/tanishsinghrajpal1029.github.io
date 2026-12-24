@@ -637,3 +637,16 @@ body > canvas.spectrum-flight {
   color:color-mix(in srgb,var(--tier) 65%,white);
   filter:drop-shadow(0 0 3px color-mix(in srgb,var(--tier) 70%,transparent));
 }
+
+/* Keep the guide readable on both the cream and dark section themes. */
+body.page .site-guide .site-guide__panel{
+  --guide-bg:#10372c;--guide-ink:#f0fcf6;--guide-soft:#c3dcd3;--guide-line:#396254;
+  --guide-accent:#94edcc;--accent:#94edcc;--muted:#c3dcd3;--ink:#f0fcf6;
+  color:var(--guide-ink)
+}
+body.page .site-guide .site-guide__panel .site-guide__form button,
+body.page .site-guide .site-guide__panel .site-guide__message--user{background:#94edcc;color:#08271f}
+body.page .site-guide .site-guide__panel .site-guide__form button:hover{background:#bdf7df}
+body.page .site-guide .site-guide__form input::placeholder{color:#b6cdc4;opacity:1}
+body.page .site-guide .site-guide__form input{font-size:16px}
+body.page .site-guide .site-guide__form button{min-height:44px;font-size:14px}
