@@ -32,7 +32,7 @@ body.page.reading .article-main{
 .reading .article-main .tags{margin:14px 0 0;gap:6px}
 .reading .article-main .tag{border:none;background:#efe6d4;border-radius:5px;color:#58472f;padding:5px 10px;font:13px/1.3 var(--font-sans)}
 .reading .article-main .prose{max-width:none}
-.reading .article-main .prose :is(h2,h3){color:var(--ink);font:600 clamp(24px,2.2vw,32px)/1.2 var(--font-sans);letter-spacing:-.026em;margin:1.45em 0 .5em}
+.reading .article-main .prose :is(:is(h2,h1:where([data-heading])),h3){color:var(--ink);font:600 clamp(24px,2.2vw,32px)/1.2 var(--font-sans);letter-spacing:-.026em;margin:1.45em 0 .5em}
 .reading .article-main .prose p{margin:0 0 1.15em}
 .reading .article-main .prose a{text-decoration:underline;text-decoration-thickness:1px}
 .reading .article-main .prose a:hover{text-decoration-thickness:2px}
@@ -42,14 +42,14 @@ body.page.reading .article-main{
 .reading .article-main .article-end{border-top:1px solid var(--line);margin-top:38px;padding:24px 0}
 .reading .article-main .next-links{justify-content:space-between}
 .reading .article-main footer{color:var(--muted)}
-.reading #contents a[href$="#posts"]{--dot:#f6d18b}
-.reading #contents a[href$="#about"]{--dot:#bce59c}
-.reading #contents a[href$="#publications"]{--dot:#d2beff}
-.reading #contents a[href$="#projects"]{--dot:#82dce2}
-.reading #contents a[href$="#research-atom"]{--dot:#91dcff}
-.reading #contents a[href$="#experience"]{--dot:#adceff}
-.reading #contents a[href$="#recognition"]{--dot:#ffc1a2}
-.reading #contents a[href$="#recruiters"]{--dot:#ffbcaa}
+.reading #contents a[data-route="posts"]{--dot:#f6d18b}
+.reading #contents a[data-route="about"]{--dot:#bce59c}
+.reading #contents a[data-route="publications"]{--dot:#d2beff}
+.reading #contents a[data-route="projects"]{--dot:#82dce2}
+.reading #contents a[data-route="research-atom"]{--dot:#91dcff}
+.reading #contents a[data-route="experience"]{--dot:#adceff}
+.reading #contents a[data-route="recognition"]{--dot:#ffc1a2}
+.reading #contents a[data-route="recruiters"]{--dot:#ffbcaa}
 @media(max-width:720px){
  .reading .article-main .spectrum-band:not([hidden]){padding:12px 0}
  .reading .article-main .spectrum-band:not(:has(.scene-box:not([hidden])))::before{right:31%;width:29%;background-size:265% auto}

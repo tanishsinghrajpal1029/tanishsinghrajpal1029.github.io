@@ -15,7 +15,7 @@ body .stage{min-height:clamp(540px,74svh,840px);padding-bottom:54px}
 #intro .railguide:has(#peek:not([hidden]))>a{display:none}
 #work{scroll-margin-top:80px;padding-top:clamp(36px,4vw,68px)}
 #intro .strip-head{margin:0 0 22px}
-#intro .strip-head h2{font-size:clamp(30px,3.2vw,52px);letter-spacing:-.052em}
+#intro .strip-head :is(h2,h1:where([data-heading])){font-size:clamp(30px,3.2vw,52px);letter-spacing:-.052em}
 #intro .strip-head a{color:var(--accent);font-size:14px}
 #work>.work-row{display:grid;grid-template-columns:17% 1fr auto auto;gap:24px;align-items:center;border-top:1px solid var(--line);padding:28px 0;font:500 clamp(20px,2vw,32px)/1.25 var(--font-sans);letter-spacing:-.034em}
 #work>.work-row:last-child{border-bottom:1px solid var(--line)}
@@ -52,7 +52,7 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
  .reveal-scene{justify-self:start;padding:6px 0}
  #work small,#work em{font-size:11px}
 }
-#intro .railguide a[href="#work"]{font-size:20px;padding:6px 14px 6px 0}
+#intro .railguide a[data-route="work"]{font-size:20px;padding:6px 14px 6px 0}
 #intro .nameplate p{max-width:24em}
 @media(max-width:840px){#intro .nameplate p{max-width:35em}}
 /* Reserve the navigation footprint before the guide upgrades the controls. */
@@ -69,7 +69,7 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
 }
 /* Keep both primary destinations available alongside the two Ask controls. */
 @media(max-width:720px){
- .top nav>a:is([href$="#about"],[href$="#research"]){
+ .top nav>a:is([data-route="about"],[data-route="research"]){
    display:inline-flex;align-items:center;min-height:40px;white-space:nowrap
  }
 }
@@ -96,7 +96,7 @@ body .spectrum-band .scene-box{grid-column:1/-1;grid-row:2}
 .privacy{background:#070910;color:#f5f6ff;--muted:#bdc5d8;--accent:#a4efde}
 .privacy main{max-width:44rem;margin:auto;padding:4rem 6vw 6rem;box-sizing:content-box}
 .privacy h1{font:600 clamp(34px,6vw,64px)/1.1 var(--font-sans);letter-spacing:-.055em;margin:42px 0 20px}
-.privacy h2{font:500 24px/1.25 var(--font-sans);letter-spacing:-.03em;margin:36px 0 14px}
+.privacy :is(h2,h1:where([data-heading])){font:500 24px/1.25 var(--font-sans);letter-spacing:-.03em;margin:36px 0 14px}
 .privacy p{color:var(--muted);font:400 17px/1.65 var(--font-sans);margin:0 0 1em}
 .privacy a,.research-detail-body a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .research-detail-body h4{font:500 1.1em/1.4 var(--font-sans);margin:1.4em 0 .5em}

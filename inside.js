@@ -11,7 +11,7 @@ const paths=[
 const main=q('main')
 const band=document.createElement('div')
 band.className='spectrum-band'
-band.innerHTML='<div class="band-title"><a href="'+root+'#intro">← Spectrum</a><div class="page-name"></div></div><div class="scene-box"><div class="scene-art"></div><div class="scene-tip" aria-live="polite"></div></div><nav class="beam-links" aria-label="Explore the spectrum"></nav>'
+band.innerHTML='<div class="band-title"><a href="/">← Spectrum</a><div class="page-name"></div></div><div class="scene-box"><div class="scene-art"></div><div class="scene-tip" aria-live="polite"></div></div><nav class="beam-links" aria-label="Explore the spectrum"></nav>'
 main.prepend(band)
 if(article){
  const back=q('.back',main)
@@ -20,7 +20,26 @@ if(article){
 }
 const rail=q('.beam-links',band)
 paths.forEach(([name,id,color])=>{
- const a=document.createElement('a');a.href=root+'#'+id;a.textContent=name;a.style.setProperty('--ray',color);rail.append(a)
+ const a=document.createElement('a');a.href=({
+  "intro": "/",
+  "about": "/about/",
+  "research": "/research/",
+  "chemistry-research": "/research/chemistry/",
+  "security-research": "/research/security/",
+  "publications": "/publications/",
+  "projects": "/projects/",
+  "experience": "/experience/",
+  "recognition": "/recognition/",
+  "posts": "/writing/",
+  "recruiters": "/resume/",
+  "contact": "/contact/",
+  "reach": "/contact/message/",
+  "map": "/interactive-atom/",
+  "carton": "/carton-experiment/",
+  "work": "/#work",
+  "research-atom": "/interactive-atom/#research-atom",
+  "entanglement-research": "/research/"
+})[id];a.textContent=name;a.style.setProperty('--ray',color);rail.append(a)
 })
 let selected=0
 const motion=document.createElement('button')
@@ -77,8 +96,8 @@ function update(){
  band.hidden=id==='intro'
  if(band.hidden)return
  const [i,title]=presets[id]
- selected=location.hash==='#chemistry-research'?1:i
- if(id==='research'&&location.hash==='#security-research')selected=-1
+ selected=document.body.dataset.section==='chemistry-research'?1:i
+ if(id==='research'&&document.body.dataset.section==='security-research')selected=-1
  document.body.style.setProperty('--beam',paths[selected]?.[2]||'#b1baa9')
  all('a',rail).forEach((a,i)=>a.toggleAttribute('aria-current',i===selected))
 
@@ -301,10 +320,10 @@ const photo=q('.photo-frame img'),cap=q('.profile-feature figcaption')
 const portraitFull=photo.dataset.full,portraitSet=photo.srcset
 const scenes=[
  [photo.getAttribute('src'),photo.alt,cap.textContent,'#posts'],
- ['assets/portrait.webp','Visiting Stanford University','At Stanford University during a campus visit.','#posts'],
- ['Posts/Post1-yquantum-2026/images/yquantum-team-enhanced.jpg','The YQuantum team at Yale','My first quantum portfolio project at YQuantum.','Posts/Post1-yquantum-2026/index.html'],
- ['Posts/Post12-duquantum-duke-2026/images/team-popeyes-gemini-award.jpeg','Team Popeyes at DuQuantum','Our team at the DuQuantum awards presentation.','Posts/Post12-duquantum-duke-2026/index.html'],
- ['Posts/Post6-google-san-francisco/images/google-sf-solo-original.jpeg','Visiting Google San Francisco','A conversation about interviews at Google.','Posts/Post6-google-san-francisco/index.html']]
+ ['/assets/portrait.webp','Visiting Stanford University','At Stanford University during a campus visit.','#posts'],
+ ['/Posts/Post1-yquantum-2026/images/yquantum-team-enhanced.jpg','The YQuantum team at Yale','My first quantum portfolio project at YQuantum.','/Posts/Post1-yquantum-2026/index.html'],
+ ['/Posts/Post12-duquantum-duke-2026/images/team-popeyes-gemini-award.jpeg','Team Popeyes at DuQuantum','Our team at the DuQuantum awards presentation.','/Posts/Post12-duquantum-duke-2026/index.html'],
+ ['/Posts/Post6-google-san-francisco/images/google-sf-solo-original.jpeg','Visiting Google San Francisco','A conversation about interviews at Google.','/Posts/Post6-google-san-francisco/index.html']]
 chooser(q('.photo-frame'),['Portrait','Stanford','Yale','Duke','Google'],i=>{
  const [file,alt,text,url]=scenes[i]
  photo.dataset.full=i?file:portraitFull
@@ -314,7 +333,7 @@ chooser(q('.photo-frame'),['Portrait','Stanford','Yale','Duke','Google'],i=>{
  if(!paused)photo.animate([{opacity:.25},{opacity:1}],{duration:400})
 })
 const projects=all('#projects .row')
-for(const [id,path,label] of [[1,'Posts/Post12-duquantum-duke-2026/images/team-popeyes-gemini-award.jpeg','Team Popeyes at the DuQuantum awards presentation'],[4,'Posts/Post1-yquantum-2026/images/yquantum-presentation-enhanced.jpg','Presenting the portfolio optimization project at YQuantum']]){
+for(const [id,path,label] of [[1,'/Posts/Post12-duquantum-duke-2026/images/team-popeyes-gemini-award.jpeg','Team Popeyes at the DuQuantum awards presentation'],[4,'/Posts/Post1-yquantum-2026/images/yquantum-presentation-enhanced.jpg','Presenting the portfolio optimization project at YQuantum']]){
  const fig=document.createElement('figure')
  fig.className='project-visual'
  fig.innerHTML='<img loading="lazy" alt="'+label+'" src="'+path+'"><figcaption>'+label+'</figcaption>'
@@ -370,7 +389,7 @@ function sectionFor(key,title){
   const result=[]
   const add=(title,body,label,open)=>result.push({title,body,label,open})
   const story=n=>{
-   const a=q('.post-card .post-title a[href^="Posts/Post'+n+'-"]')
+   const a=q('.post-card .post-title a[href^="/Posts/Post'+n+'-"]')
    if(a)add(clean(a),excerpt(q('p',a.closest('.post-card'))),'Open story',()=>a.click())
   }
   const rows=selector=>all('#'+key+' '+selector)

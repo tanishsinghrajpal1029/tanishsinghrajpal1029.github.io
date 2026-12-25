@@ -7,7 +7,7 @@ function loadActivity(view){
  if(!src||view.dataset.activity)return
  view.dataset.activity='loading'
  const script=document.createElement('script')
- script.src=src
+ script.src='/'+src+(src.includes('?')?'&':'?')+'sections=1'
  script.onload=()=>{view.dataset.activity='ready'}
  script.onerror=()=>{
   delete view.dataset.activity
@@ -21,30 +21,70 @@ function loadActivity(view){
  view.querySelector('[data-retry]')?.remove()
  document.head.append(script)
 }
+const paths = {
+  "intro": "/",
+  "about": "/about/",
+  "research": "/research/",
+  "chemistry-research": "/research/chemistry/",
+  "security-research": "/research/security/",
+  "publications": "/publications/",
+  "projects": "/projects/",
+  "experience": "/experience/",
+  "recognition": "/recognition/",
+  "posts": "/writing/",
+  "recruiters": "/resume/",
+  "contact": "/contact/",
+  "reach": "/contact/message/",
+  "map": "/interactive-atom/",
+  "carton": "/carton-experiment/",
+  "work": "/#work",
+  "research-atom": "/interactive-atom/#research-atom",
+  "entanglement-research": "/research/"
+}
+// Only this page's content is active in the static document. Reattach the
+// inert sections for the existing shared controls, Ask and the photo gallery.
+if(body.dataset.section && window.sectionSupport){
+ const sections=window.sectionSupport
+ document.querySelectorAll('template[data-support]').forEach(t=>{
+   t.innerHTML=sections[t.dataset.support]
+   t.replaceWith(t.content)
+ })
+ delete window.sectionSupport
+}
 function route(){
- const target=document.getElementById(location.hash.slice(1))||el('#intro')
+ const id=location.hash.slice(1)
+ const page=body.dataset.section
+ if(Object.hasOwn(paths,id) && paths[id].split('#')[0]!==paths[page]){
+   const url=new URL(paths[id],location.origin)
+   url.search=location.search
+   location.replace(url)
+   return
+ }
+ const current=page==='research'?'entanglement-research':page
+
+ const target=document.getElementById(id)||document.getElementById(current)
  const view=target.closest('.view')||el('#intro')
  document.querySelectorAll('.view').forEach(v=>v.hidden=v!==view)
- document.querySelectorAll('.top nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view.id))
+ document.querySelectorAll('.top nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.route===view.id))
  const menuId=({map:'research-atom',carton:'research',reach:'contact'})[view.id]||view.id
  document.querySelectorAll('#contents a').forEach(a=>{
-  if(a.hash==='#'+menuId)a.setAttribute('aria-current','page')
+  if(a.dataset.route===menuId)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  })
  body.classList.toggle('landing',view.id==='intro')
  const topic=target.closest('.research-card')||el('#entanglement-research')
  document.querySelectorAll('.research-card').forEach(card=>card.hidden=card!==topic)
- document.querySelectorAll('.subjects a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+topic.id))
- el('.top nav a[href="#research"]').toggleAttribute('aria-current',view.id==='research'||view.id==='carton')
- document.title=(view.id==='intro'?'Quantum Information & Chemistry':view.id==='carton'?'The carton experiment':view.querySelector('h2').innerText)+' · Tanish Singh Rajpal'
+ document.querySelectorAll('.subjects a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.route===topic.id))
+ el('.top nav a[data-route="research"]').toggleAttribute('aria-current',view.id==='research'||view.id==='carton')
+
  if(target!==view&&view.contains(target)&&!target.matches('.research-card'))target.scrollIntoView({behavior:'instant'})
  else scrollTo({top:0,behavior:'instant'})
  loadActivity(view)
  dispatchEvent(new Event('viewchange'))
 }
-if(el('#intro')){
+if(body.dataset.section){
  const nav=el('.top nav')
- const tabs=[nav.querySelector('[href="#about"]'),nav.querySelector('[href="#research"]')]
+ const tabs=[nav.querySelector('[data-route="about"]'),nav.querySelector('[data-route="research"]')]
  const mobile=matchMedia('(max-width:720px)')
  function alignUnderline(){
   const current=mobile.matches && tabs.find(link=>link.hasAttribute('aria-current'))
@@ -66,7 +106,7 @@ function show(open){contents.hidden=!open;menu.setAttribute('aria-expanded',open
 menu.onclick=()=>show(contents.hidden)
 document.addEventListener('click',e=>{if(!menu.contains(e.target))show(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!contents.hidden){show(false);menu.focus()}})
-if(!el('#posts'))return
+if(!el('#posts')||!el('#reach'))return
 const posts=[...document.querySelectorAll('.post-card')],search=el('#post-search'),topic=el('#post-category'),place=el('#post-location')
 for(const v of [...new Set(posts.map(p=>p.dataset.location))].sort())place.add(new Option(v,v))
 function filter(){

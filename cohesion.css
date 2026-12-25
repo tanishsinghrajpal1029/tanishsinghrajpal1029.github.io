@@ -44,14 +44,14 @@ body.page:has(#carton:not([hidden])){--accent:#ffce89;background:linear-gradient
 body.page #contents{border:1px solid #b1efd331;border-radius:0 0 16px 16px;padding:12px;width:min(300px,91vw);color:#ecfaf4}
 body.page #contents a{display:flex;align-items:center;gap:12px;padding:10px 14px;font-size:16px;color:inherit;border:0;border-radius:8px;text-decoration:none}
 body.page #contents a:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,#84edc7)}
-#contents [href="#about"]{--dot:#bce59c}
-#contents [href="#research-atom"]{--dot:#91dcff}
-#contents [href="#publications"]{--dot:#d2beff}
-#contents [href="#projects"]{--dot:#82dce2}
-#contents [href="#experience"]{--dot:#adceff}
-#contents [href="#recognition"]{--dot:#ffc1a2}
-#contents [href="#posts"]{--dot:#f6d18b}
-#contents [href="#recruiters"]{--dot:#ffbcaa}
+#contents [data-route="about"]{--dot:#bce59c}
+#contents [data-route="research-atom"]{--dot:#91dcff}
+#contents [data-route="publications"]{--dot:#d2beff}
+#contents [data-route="projects"]{--dot:#82dce2}
+#contents [data-route="experience"]{--dot:#adceff}
+#contents [data-route="recognition"]{--dot:#ffc1a2}
+#contents [data-route="posts"]{--dot:#f6d18b}
+#contents [data-route="recruiters"]{--dot:#ffbcaa}
 body.page #contents a:is(:hover,[aria-current]){color:var(--dot,#84edc7);background:#ffffff10}
 @media(max-width:840px){
  body.page:has(.view:is(#about,#research,#posts,[id]):not([hidden])) main.wrap .spectrum-band:not([hidden]):not(:has(.scene-box:not([hidden]))){padding:16px 0;grid-template-columns:1fr}

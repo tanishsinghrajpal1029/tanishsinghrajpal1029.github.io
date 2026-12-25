@@ -1,0 +1,891 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://formspree.io; script-src 'self' https://static.cloudflareinsights.com ; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://formspree.io https://cloudflareinsights.com https://static.cloudflareinsights.com https://spectrum-observatory.tanishsinghrajpal.workers.dev https://ask-spectrum-tsr.tanishsinghrajpal.workers.dev">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#03110e"><meta property="og:site_name" content="Tanish Singh Rajpal"><link rel="alternate" type="application/rss+xml" title="Field notes" href="https://tanishsinghrajpal.com/feed.xml"><link rel="manifest" href="site.webmanifest"><link rel="dns-prefetch" href="https://arxiv.org">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Tanish Singh Rajpal | Quantum Information &amp; Chemistry</title><link rel="stylesheet" href="atom.css?v=2"><link rel="stylesheet" href="style.css?v=hierarchy1"><link rel="stylesheet" href="lesson.css"><link rel="stylesheet" href="prism.css?v=hierarchy1"><link rel="stylesheet" href="inside.css?v=hierarchy1">
+<meta name="description" content="Tanish Singh Rajpal studies entanglement certification and differentiable quantum-chemical models at Carnegie Mellon University.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tanish Singh Rajpal | Quantum Information &amp; Chemistry">
+<meta property="og:description" content="Quantum information and molecular modeling: entanglement certification, learning chemical Hamiltonians, and reliable physical systems.">
+<meta property="og:url" content="https://tanishsinghrajpal.com/">
+<meta property="og:image" content="https://tanishsinghrajpal.com/social-card.png">
+<meta property="og:image:alt" content="Tanish Singh Rajpal — learning and verification for quantum information systems">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tanish Singh Rajpal | Research">
+<meta name="twitter:description" content="Learning and verification for quantum information systems.">
+<meta name="twitter:image" content="https://tanishsinghrajpal.com/social-card.png">
+<link rel="icon" href="favicon.ico?v=classic-restored" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/brand-mark.svg?v=classic-restored">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png?v=classic-restored">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=classic-restored">
+<link rel="stylesheet" href="assets/spectrum-guide.css?v=answers1"><link rel="stylesheet" href="quiet.css?v=8"><link rel="canonical" href="https://tanishsinghrajpal.com/">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","@id":"https://tanishsinghrajpal.com/#tanish","name":"Tanish Singh Rajpal","url":"https://tanishsinghrajpal.com/","affiliation":{"@type":"CollegeOrUniversity","@id":"https://www.cmu.edu/#university","name":"Carnegie Mellon University","url":"https://www.cmu.edu/"},"sameAs":["https://www.linkedin.com/in/tanish-singh-rajpal","https://github.com/tanishsinghrajpal1029"],"knowsAbout":["Quantum information","Quantum networks","Molecular modeling","Machine learning"],"jobTitle":"Graduate student","image":"https://tanishsinghrajpal.com/assets/leafy-portrait.png","description":"Graduate student at Carnegie Mellon University’s Information Networking Institute studying quantum information and molecular modeling."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Tanish Singh Rajpal","url":"https://tanishsinghrajpal.com/","@id":"https://tanishsinghrajpal.com/#website","publisher":{"@type":"Person","@id":"https://tanishsinghrajpal.com/#tanish","name":"Tanish Singh Rajpal","jobTitle":"Graduate student"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://tanishsinghrajpal.com/","name":"Tanish Singh Rajpal | Quantum Information & Chemistry","description":"Tanish Singh Rajpal studies entanglement certification and differentiable quantum-chemical models at Carnegie Mellon University.","@id":"https://tanishsinghrajpal.com/#profile","mainEntity":{"@id":"https://tanishsinghrajpal.com/#tanish"},"author":{"@type":"Person","@id":"https://tanishsinghrajpal.com/#tanish","name":"Tanish Singh Rajpal","jobTitle":"Graduate student"},"isPartOf":{"@id":"https://tanishsinghrajpal.com/#website"},"mentions":[{"@id":"https://arxiv.org/abs/2611.29730"},{"@id":"https://doi.org/10.1109/TAI.2025.3577605"},{"@id":"https://doi.org/10.1109/ZINC65316.2025.11100281"},{"@id":"https://doi.org/10.1109/ICACCM61117.2024.11059075"},{"@id":"https://doi.org/10.1109/ISDFS60797.2024.10527307"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Can you trust an entangled pair you can’t check?","startDate":"2026-11-24T11:00:00-06:00","eventAttendanceMode":"https://schema.org/OnlineEventAttendanceMode","organizer":{"@type":"Organization","name":"QubitHUB"},"performer":{"@id":"https://tanishsinghrajpal.com/#tanish"},"url":"https://tanishsinghrajpal.com/Posts/Post14-qubithub-fall-fest/","location":{"@type":"VirtualLocation","url":"https://www.youtube.com/watch?v=6UzENUG8Yto"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ScholarlyArticle","name":"What can a quantum network promise about the entangled pairs it delivers?","url":"https://arxiv.org/abs/2611.29730","author":[{"@type":"Person","@id":"https://tanishsinghrajpal.com/#tanish","name":"Tanish Singh Rajpal","jobTitle":"Graduate student"},{"@type":"Person","name":"Michael Mattarock"}],"@id":"https://arxiv.org/abs/2611.29730","datePublished":"2026-11-22","creativeWorkStatus":"Preprint","identifier":"arXiv:2611.29730"},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1109/TAI.2025.3577605","url":"https://doi.org/10.1109/TAI.2025.3577605","name":"NeuroCrypt: A Neuro-Symbolic AI Ecosystem for Advanced Cryptographic Data Security and Transmission","datePublished":"2026","author":[{"@id":"https://tanishsinghrajpal.com/#tanish"},{"@type":"Person","familyName":"Naithani","givenName":"A."}],"isPartOf":{"@type":"CreativeWork","name":"IEEE Transactions on Artificial Intelligence"}},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1109/ZINC65316.2025.11100281","url":"https://doi.org/10.1109/ZINC65316.2025.11100281","name":"Blockchain-Based Digital Health Passport: A Decentralized Framework for Secure and Interoperable Health Data Management","datePublished":"2025","author":[{"@type":"Person","familyName":"Naithani","givenName":"A."},{"@id":"https://tanishsinghrajpal.com/#tanish"}],"isPartOf":{"@type":"CreativeWork","name":"2025 IEEE Zooming Innovation in Consumer Technologies Conference (ZINC)"}},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1109/ICACCM61117.2024.11059075","url":"https://doi.org/10.1109/ICACCM61117.2024.11059075","name":"TAV-Cart: Transaction Assistance and Validation Cart System for Effortless Shopping and Checkout","datePublished":"2024","author":[{"@type":"Person","familyName":"Naithani","givenName":"A."},{"@id":"https://tanishsinghrajpal.com/#tanish"},{"@type":"Person","familyName":"Mistry","givenName":"V."}],"isPartOf":{"@type":"CreativeWork","name":"2024 International Conference on Advances in Computing, Communication and Materials (ICACCM)"}},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1109/ISDFS60797.2024.10527307","url":"https://doi.org/10.1109/ISDFS60797.2024.10527307","name":"AI Based Goalkeeper for Penalty Shot Prediction Using RNN and Pattern Matching Algorithm","datePublished":"2024","author":[{"@type":"Person","familyName":"Naithani","givenName":"A."},{"@type":"Person","familyName":"Jain","givenName":"V."},{"@id":"https://tanishsinghrajpal.com/#tanish"},{"@type":"Person","familyName":"Mistry","givenName":"V."}],"isPartOf":{"@type":"CreativeWork","name":"2024 12th International Symposium on Digital Forensics and Security (ISDFS)"}}]}</script>
+<link rel="stylesheet" href="jade.css"><link rel="stylesheet" href="grove.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="variation.css?v=hierarchy1"><link rel="stylesheet" href="leaves.css?v=unified1"><link rel="stylesheet" href="cohesion.css"><link rel="stylesheet" href="field-notes.css"><link rel="preload" href="assets/fonts/EBGaramond.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="garamond.css?v=hierarchy1"></head><body class="page landing"><header class="top"><a class="monogram" href="#intro" title="Home"><svg viewBox="-28 -28 56 56" width="43" height="43" aria-hidden="true"><ellipse rx="25" ry="10" transform="rotate(0)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(18)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(36)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(54)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(72)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(90)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(108)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(126)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(144)" stroke="currentColor" stroke-width="1.3" fill="none"/><ellipse rx="25" ry="10" transform="rotate(162)" stroke="currentColor" stroke-width="1.3" fill="none"/></svg><strong>TSR</strong><span lang="pa-Guru">ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥</span><i class="home-label"> Home</i></a><nav><a href="#about">About</a><a href="#research">Research</a><a href="#projects">Playground</a><a href="#posts">Field notes</a><a href="#contact">Contact ↗</a><button class="ask">Ask ✧</button><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="contents">Menu <b aria-hidden="true">☰</b></button></nav><div id="contents" hidden><a href="#intro">Home</a><a href="#about">About</a><a href="#research-atom">Research map</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#projects">Playground</a><a href="#experience">Experience</a><a href="#recognition">Recognition</a><a href="#posts">Field notes</a><a href="#recruiters">Résumé &amp; CV</a><a href="#contact">Contact</a></div></header><main class="wrap edition">
+<div id="intro" class="view">
+<div class="stage">
+<div class="nameplate"><div class="tagline-mini">Carnegie Mellon University</div>
+<h1>Tanish <br>Singh Rajpal<span>.</span></h1>
+<p>I study entanglement in quantum networks and build machine learning models for molecules. Sometimes I turn the physics into games.</p>
+<div class="quick"><a href="https://arxiv.org/abs/2611.29730" aria-label="Read preprint on certifying delivered entanglement on arXiv" target="_blank" rel="noopener noreferrer">Read preprint <span>↗</span></a><a href="Tanish_Rajpal_CV.pdf" target="_blank" rel="noopener">View CV <span>↗</span></a></div>
+</div>
+<div class="optics" aria-label="Interactive portfolio prism">
+<canvas aria-hidden="true"></canvas>
+<button class="glass" aria-label="Choose a surprise from the archive" title="Surprise me"></button>
+<div class="paths">
+<a href="#entanglement-research" style="--c:#ff9079;--y:14%">Networks</a>
+<a href="#chemistry-research" style="--c:#ffc360;--y:32%">Chemistry</a>
+<a href="#projects" style="--c:#6beace;--y:50%">Playground</a>
+<a href="#posts" style="--c:#8ebfff;--y:68%">Field notes</a>
+<a href="#about" style="--c:#c6a0ff;--y:86%">My path</a>
+</div>
+</div>
+<div class="railguide"><a href="#work" aria-label="Scroll to selected work">↓</a><button id="random">✧　Surprise me</button><button id="stop">Ⅱ　Pause motion</button></div>
+</div>
+<section id="work" aria-labelledby="work-title">
+<div class="strip-head"><h2 id="work-title">Selected work</h2><a href="#publications">All publications ↗</a></div>
+<p>My path into quantum information started with a routing problem. I wanted to know how to get entangled pairs across a network. Then I started wondering what the person at the other end could actually trust. In quantum chemistry, I ask a related question. If I rotate a molecule without changing its shape, will a model still predict the same energy?</p>
+<div class="work-row" style="--tone:#ff9987"><small>01　 Networks</small><div><a href="#entanglement-research">Certifying delivered entanglement</a><p>What can testing a few pairs tell us about the pairs we keep?</p></div><em>Preprint</em><span>↗</span></div>
+<div class="work-row" style="--tone:#ffc360"><small>02　 Chemistry</small><div><a href="#chemistry-research">Learning chemical Hamiltonians</a><p>How can a model learn molecular energies while preserving symmetry?</p></div><em>Research</em><span>↗</span></div>
+<div class="work-row" style="--tone:#8ebfff"><small>03　 Security</small><div><a href="#security-research">Post-quantum Wi-Fi authentication</a><p>How do larger certificates affect the time it takes to join a network?</p></div><em>Master’s thesis</em><span>↗</span></div>
+</section>
+<div id="moments">
+<div class="strip-head"><div><div class="tagline-mini">Stories &amp; games</div><h2>Beyond the desk</h2></div><a href="#posts">All writing ↗</a></div>
+<div class="film">
+<article><a href="Posts/Post12-duquantum-duke-2026/index.html"><img data-full="assets/team.webp" alt="Team Popeyes at DuQuantum" loading="eager" fetchpriority="low" decoding="async" width="960" height="721" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/b2fa2087da10-360.webp 360w, assets/responsive/b2fa2087da10-720.webp 720w, assets/team.webp 960w" src="assets/responsive/b2fa2087da10-720.webp"><small>Durham　/　DuQuantum</small><b>What the hardware taught us&nbsp;↗</b></a>
+<p>At 5:30 a.m., the hardware results came in. Sometimes a circuit with more gates scored higher. We went back to our simulations to figure out what we’d missed.</p></article>
+<article><a href="Posts/Post13-qollab-ionq-last-call/index.html"><img data-full="assets/last-call.webp" alt="The Last Call" loading="lazy" decoding="async" width="960" height="540" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/c836d1cba077-360.webp 360w, assets/responsive/c836d1cba077-720.webp 720w, assets/last-call.webp 960w" src="assets/responsive/c836d1cba077-720.webp"><small>Quantum Playground</small><b>The Last Call, a quantum horror game&nbsp;↗</b></a>
+<p>Your intercom shows the same call at two doors. In the game Abhinaya Nagalla and I built, tracing the call costs you a clue about who’s outside.</p></article>
+<article><a href="Posts/Post6-google-san-francisco/index.html"><img data-full="assets/visit.webp" alt="At Google San Francisco" loading="lazy" decoding="async" width="768" height="1024" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/f8ae81641ff0-360.webp 360w, assets/responsive/f8ae81641ff0-720.webp 720w, assets/visit.webp 768w" src="assets/responsive/f8ae81641ff0-720.webp"><small>San Francisco　/　Google</small><b>Learning to enjoy the interview&nbsp;↗</b></a>
+<p>At Google in San Francisco, Amit Chahal gave me a reason to enjoy interviews. The moment I get stuck is a chance to show how I think.</p></article>
+</div></div>
+<section class="field-questions" aria-labelledby="questions-title">
+<div class="strip-head"><h2 id="questions-title">Questions I keep coming back to</h2></div>
+<details>
+<summary>How would you check a carton of eggs without breaking them all?</summary>
+<p>Imagine I hand you a carton of eggs and ask you to check the yolks. You can crack a few open, but I get to keep the rest. Would you let me pick which eggs you test?</p>
+<p>That was my starting point for a talk at Qiskit Fall Fest. If you choose the sample at random, I can’t steer you toward the best eggs. A similar idea helps us test entangled pairs. Each test uses up a pair. With enough random tests, we can put a lower bound on the average quality of the pairs we keep.</p>
+<p>Now imagine you only get one egg. How much does that average tell you about breakfast?</p>
+<a href="Posts/Post14-qubithub-fall-fest/">See the egg carton talk ↗</a>
+</details>
+<details>
+<summary>Would you choose the faster quantum network?</summary>
+<p>Suppose two settings on a network give you a choice. One delivers more entangled pairs every second. The other gives you stronger evidence that the pairs are close to the state you asked for. Which number would you want to see first?</p>
+<p>In our analysis of an IonQ link, the median lower bound on fidelity was 0.818 at 1.03 kilohertz. At the faster setting of 1.35 kilohertz, it fell to about 0.65. Those numbers describe what we could certify from the data. The actual quality could be higher.</p>
+<p>If your experiment needs a minimum level of fidelity, knowing the delivery rate alone leaves out the part that could change your decision.</p>
+<a href="Posts/Post9-certifying-entanglement/">Read the network study notes ↗</a>
+</details>
+<details>
+<summary>What can you learn with a limited number of measurements?</summary>
+<p>In Phase Hunter, you’re looking for a boundary between two patterns in a ring of quantum spins. Each measurement spends part of your budget. You could spread your guesses evenly across the map. Or you could spend most of them where you think the pattern changes.</p>
+<p>Now add noise. A faint pattern could mean you’ve found a transition, or it could mean the measurements are unreliable. Would you go back and check the same spot twice?</p>
+<p>Paul Jeon, Sumedhaa Ruhil and I built the game for Q-SITE Hacks. Our notebook lets you compare the map we started with, the noisy version and the one we tried to recover.</p>
+<a href="Posts/Post8-qsite-2026/">Explore Phase Hunter ↗</a>
+</details>
+<details>
+<summary>Why put quantum interference in a horror game?</summary>
+<p>If you hear a familiar voice outside, you might want to know two things. Is it really your friend? And which door should you open?</p>
+<p>In The Last Call, listening combines the signals from both doors. You turn a dial and look for a pattern that helps you tell Mira’s voice from an imitation. Tracing the call gives you a door, but that record removes the interference pattern you need to identify the caller.</p>
+<p>Abhinaya and I gave players only a few calls. That way, the choice of what to measure has consequences you can feel before you ever see a quantum circuit.</p>
+<a href="Posts/Post13-qollab-ionq-last-call/">Try the two-door experiment ↗</a>
+</details>
+<details>
+<summary>What happens when a simulation gets the winner wrong?</summary>
+<p>At DuQuantum, our team had to prepare a particular quantum state on Google’s Willow processor. We could choose which physical qubits to use. The catch was that the qubits and the connections between them had different error rates.</p>
+<p>Counting gates gave us a quick way to compare circuits. Each extra operation is another opportunity for an error. But a shorter circuit can use a less reliable connection, so counting alone can miss a lot.</p>
+<p>When the hardware scores arrived, we changed our final design. Now when I read a benchmark table, I look for the line that says where the numbers came from.</p>
+<a href="Posts/Post12-duquantum-duke-2026/">Read our DuQuantum story ↗</a>
+</details>
+<div class="share-links">Share this site
+<a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ftanishsinghrajpal.com%2F" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ftanishsinghrajpal.com%2F" target="_blank" rel="noopener noreferrer">X ↗</a>
+<a href="mailto:?subject=Tanish%20Singh%20Rajpal&amp;body=https%3A%2F%2Ftanishsinghrajpal.com%2F">Email ↗</a>
+</div>
+</section>
+</div>
+<dialog id="find" aria-labelledby="archive-title"><button id="dismiss" aria-label="Close preview">×</button><div class="tagline-mini">A find from the archive</div><h2 id="archive-title">From the archive</h2><p></p><div><a id="visit">Open story ↗</a><button id="another">Another find　↻</button></div></dialog>
+<div id="carton" class="view"><a class="return" href="#entanglement-research">← Research　/　Networks</a><div class="lab">
+<div class="steps" aria-label="Lesson chapters">
+<button data-step="0">01　The carton</button><i></i><button data-step="1">02　The network</button><i></i><button data-step="2">03　The evidence</button>
+</div>
+<div id="lesson"></div>
+</div>
+<aside class="story-note">
+<a href="#about"><img loading="lazy" width="160" height="160" src="assets/leafy-portrait.png" alt="Tanish Singh Rajpal"></a>
+<div><h2>Why the eggs?</h2>
+<p>I brought an egg carton to QubitHUB’s Qiskit Fall Fest to explain a problem I study at Carnegie Mellon. If testing a pair of particles uses it up, what can I promise you about the pairs you keep?</p>
+<a href="Posts/Post14-qubithub-fall-fest/index.html">Read the story behind the talk ↗</a></div>
+</aside>
+</div><div class="view" id="map" hidden><div class="overview"><div class="quantum-intro" data-reveal>
+          <p class="eyebrow">PhD applicant for Fall 2027</p>
+          <h2>Quantum states.<br><em>Chemical insight.</em></h2>
+          <p class="hero-discipline">Quantum information <span>×</span> Molecular modeling</p>
+          <p class="tagline">I study how to trust a quantum network's output, and how to learn chemical Hamiltonians while preserving their physical structure.</p>
+          <div class="actions">
+            <a class="button primary" href="#research">Explore my research <span aria-hidden="true">&nbsp;↗</span></a>
+            <a class="button" href="#recruiters">Résumé &amp; CV <span aria-hidden="true">&nbsp;↓</span></a>
+          </div>
+          <p class="hero-contact">At Carnegie Mellon. <a href="#reach">Let's talk about the work ↗</a></p>
+          <div class="hero-research-links" aria-label="Research directions">
+            <a href="#entanglement-research"><span>01</span> Entanglement &amp; statistical guarantees <span aria-hidden="true">↗</span></a>
+            <a href="#chemistry-research"><span>02</span> Learning chemical Hamiltonians <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <section class="research-atom" id="research-atom" aria-labelledby="atom-title" data-reveal>
+          <div class="atom-card-header"><p>The research atom</p><span>Select a node ↗</span></div>
+          <h2 id="atom-title">My research, in orbit.</h2>
+          <svg class="atom-diagram" viewBox="0 0 600 480" role="group" aria-label="Atom-shaped research map. Select the nucleus or an electron to explore a research area.">
+            <defs>
+              <radialGradient id="atom-aura"><stop stop-color="#9bdcc3" stop-opacity=".17"/><stop offset="1" stop-color="#9bdcc3" stop-opacity="0"/></radialGradient>
+              <radialGradient id="atom-core-glow"><stop stop-color="#dceac2" stop-opacity=".55"/><stop offset=".5" stop-color="#89cdb1" stop-opacity=".18"/><stop offset="1" stop-color="#89cdb1" stop-opacity="0"/></radialGradient>
+              <radialGradient id="atom-proton" cx="35%" cy="30%"><stop stop-color="#ffdbb4"/><stop offset="1" stop-color="#b66e53"/></radialGradient>
+              <radialGradient id="atom-neutron" cx="35%" cy="30%"><stop stop-color="#b8f0db"/><stop offset="1" stop-color="#386e6a"/></radialGradient>
+              <radialGradient id="atom-cool" cx="35%" cy="30%"><stop stop-color="#d7d8ff"/><stop offset="1" stop-color="#666a9a"/></radialGradient>
+            </defs>
+            <g aria-hidden="true">
+              <circle cx="300" cy="240" r="230" fill="url(#atom-aura)"/>
+              <path class="atom-field-line" d="M300 10V470 M36 240H564"/>
+              <circle class="atom-field-line" cx="300" cy="240" r="165"/>
+              <circle class="atom-field-line" cx="300" cy="240" r="225"/>
+              <ellipse class="atom-orbit" cx="300" cy="240" rx="244" ry="84"/>
+              <ellipse class="atom-orbit warm" cx="300" cy="240" rx="244" ry="84" transform="rotate(55 300 240)"/>
+              <ellipse class="atom-orbit violet" cx="300" cy="240" rx="244" ry="84" transform="rotate(-55 300 240)"/>
+              <ellipse class="atom-trace" cx="300" cy="240" rx="244" ry="84" pathLength="100"/>
+              <ellipse class="atom-trace warm" cx="300" cy="240" rx="244" ry="84" pathLength="100" transform="rotate(55 300 240)"/>
+              <ellipse class="atom-trace violet" cx="300" cy="240" rx="244" ry="84" pathLength="100" transform="rotate(-55 300 240)"/>
+            </g>
+            <g class="atom-node atom-core" style="--node-color:#d9e9bd" data-atom-node="core" role="button" tabindex="0" aria-label="Learning and verification, the methods connecting my research" aria-pressed="true" aria-controls="atom-detail">
+              <title>Learning and verification: the methods connecting my research</title>
+              <circle cx="300" cy="240" r="91" fill="url(#atom-core-glow)"/>
+              <circle class="core-rim" cx="300" cy="240" r="70"/>
+              <circle cx="275" cy="220" r="19" fill="url(#atom-neutron)"/>
+              <circle cx="298" cy="207" r="22" fill="url(#atom-proton)"/>
+              <circle cx="322" cy="222" r="20" fill="url(#atom-cool)"/>
+              <circle cx="279" cy="251" r="21" fill="url(#atom-cool)"/>
+              <circle cx="318" cy="253" r="23" fill="url(#atom-neutron)"/>
+              <circle cx="298" cy="264" r="17" fill="url(#atom-proton)"/>
+              <rect x="223" y="215" width="154" height="55" rx="8" fill="#0c1e27" fill-opacity=".88"/>
+              <text class="core-label" x="300" y="237"><tspan x="300">Learning &amp;</tspan><tspan x="300" dy="23">verification</tspan></text>
+              <text class="core-label-small" x="300" y="295">CORE METHODS</text>
+            </g>
+            <g class="atom-node" style="--node-color:#e7c589" data-atom-node="security" role="button" tabindex="0" aria-label="Quantum security, master’s thesis" aria-pressed="false" aria-controls="atom-detail">
+              <title>Quantum security, master’s thesis</title>
+              <rect x="55" y="15" width="165" height="105" fill="transparent"/>
+              <path class="node-stem" d="M160 40 L160 59"/>
+              <circle class="node-hit" cx="160" cy="40" r="27"/>
+              <circle class="electron-halo" cx="160" cy="40" r="23"/>
+              <circle class="electron-ring" cx="160" cy="40" r="12"/>
+              <circle class="electron" cx="160" cy="40" r="6"/>
+              <text class="node-label" x="137" y="83"><tspan x="137">Quantum</tspan><tspan x="137" dy="20">security</tspan></text>
+            </g>
+            <g class="atom-node" style="--node-color:#91bdec" data-atom-node="qec" role="button" tabindex="0" aria-label="Quantum error correction, research interest" aria-pressed="false" aria-controls="atom-detail">
+              <title>Quantum error correction, research interest</title>
+              <rect x="380" y="15" width="165" height="105" fill="transparent"/>
+              <path class="node-stem" d="M440 40 L440 59"/>
+              <circle class="node-hit" cx="440" cy="40" r="27"/>
+              <circle class="electron-halo" cx="440" cy="40" r="23"/>
+              <circle class="electron-ring" cx="440" cy="40" r="12"/>
+              <circle class="electron" cx="440" cy="40" r="6"/>
+              <text class="node-label" x="463" y="83"><tspan x="463">Error</tspan><tspan x="463" dy="20">correction</tspan></text>
+            </g>
+            <g class="atom-node" style="--node-color:#f0ad91" data-atom-node="networks" role="button" tabindex="0" aria-label="Entanglement certification, current research" aria-pressed="false" aria-controls="atom-detail">
+              <title>Entanglement certification, current research</title>
+              <rect x="422" y="210" width="168" height="110" fill="transparent"/>
+              <path class="node-stem" d="M544 240 L529 256"/>
+              <circle class="node-hit" cx="544" cy="240" r="27"/>
+              <circle class="electron-halo" cx="544" cy="240" r="23"/>
+              <circle class="electron-ring" cx="544" cy="240" r="12"/>
+              <circle class="electron" cx="544" cy="240" r="6"/>
+              <text class="node-label" x="494" y="281"><tspan x="494">Entanglement</tspan><tspan x="494" dy="20">certification</tspan></text>
+            </g>
+            <g class="atom-node" style="--node-color:#91ddc2" data-atom-node="chemistry" role="button" tabindex="0" aria-label="Quantum chemistry with Professor David Yaron, current research" aria-pressed="false" aria-controls="atom-detail">
+              <title>Quantum chemistry with Professor David Yaron, current research</title>
+              <rect x="380" y="360" width="165" height="110" fill="transparent"/>
+              <path class="node-stem" d="M440 440 L440 420"/>
+              <circle class="node-hit" cx="440" cy="440" r="27"/>
+              <circle class="electron-halo" cx="440" cy="440" r="23"/>
+              <circle class="electron-ring" cx="440" cy="440" r="12"/>
+              <circle class="electron" cx="440" cy="440" r="6"/>
+              <text class="node-label" x="463" y="397"><tspan x="463">Quantum</tspan><tspan x="463" dy="20">chemistry</tspan></text>
+            </g>
+            <g class="atom-node" style="--node-color:#b7adf0" data-atom-node="algorithms" role="button" tabindex="0" aria-label="Quantum algorithms, circuits and optimization projects" aria-pressed="false" aria-controls="atom-detail">
+              <title>Quantum algorithms, circuits and optimization projects</title>
+              <rect x="55" y="360" width="165" height="110" fill="transparent"/>
+              <path class="node-stem" d="M160 440 L160 420"/>
+              <circle class="node-hit" cx="160" cy="440" r="27"/>
+              <circle class="electron-halo" cx="160" cy="440" r="23"/>
+              <circle class="electron-ring" cx="160" cy="440" r="12"/>
+              <circle class="electron" cx="160" cy="440" r="6"/>
+              <text class="node-label" x="137" y="397"><tspan x="137">Quantum</tspan><tspan x="137" dy="20">algorithms</tspan></text>
+            </g>
+          </svg>
+          <p class="atom-hint">Choose an electron to explore the work around it.</p>
+          <div class="atom-detail" id="atom-detail" aria-live="polite">
+            <p class="atom-kind">The nucleus · connecting methods</p>
+            <h3>Learning &amp; verification</h3>
+            <p class="atom-description">The thread through my work: learning useful models, preserving physical structure, and checking the evidence behind their predictions.</p>
+            <a class="atom-destination" href="#research">Explore my research ↗</a>
+          </div>
+        </section>
+      </div><aside class="highlights" aria-labelledby="highlights-title">
+        <h2 id="highlights-title">Selected highlights</h2>
+        <div class="highlights-grid">
+          <a class="highlight highlight--award" href="Posts/Post13-qollab-ionq-last-call/index.html#certificate">
+            <span class="highlight-kind">Global award · Qollab × IonQ</span>
+            <strong>Best of Quantum Playground</strong>
+            <span class="highlight-note">The Last Call · global-round finalist</span>
+            <span class="highlight-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="highlight" href="#chemistry-research">
+            <span class="highlight-kind">CMU Chemistry · DFTBML</span>
+            <strong>Learning chemical Hamiltonians</strong>
+            <span class="highlight-note">Independent study with Prof. David Yaron</span>
+            <span class="highlight-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="highlight" href="#entanglement-research">
+            <span class="highlight-kind">Preprint · arXiv:2611.29730</span>
+            <strong>Certifying delivered entanglement</strong>
+            <span class="highlight-note">50 preregistered jobs on IonQ Forte 1</span>
+            <span class="highlight-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </aside>
+
+      </div><section class="content-section view" id="about" hidden>
+        <h2 class="section-label">About me</h2><div class="related"><a href="#experience">Experience ↗</a><a href="#recognition">Awards &amp; leadership ↗</a><a href="#recruiters">Résumé &amp; CV ↗</a></div>
+        <div class="about-layout">
+          <div class="about-copy" data-reveal>
+            <p class="lede">I'm a graduate student at Carnegie Mellon University's Information Networking Institute, finishing an MS in Information Technology&nbsp;–&nbsp;Information Security in May 2027. My undergraduate degree is in Computer Engineering, where I graduated valedictorian with a 3.83/4.00 GPA.</p>
+            <p>My path into quantum computing came through networking and security. I began by studying reinforcement-learning policies for routing entanglement, then found that routing performance alone does not tell a user whether the pair they receive is good. That question now drives my work on certifying delivered entanglement: I want algorithms to be useful, but I also want to know what evidence supports their promises.</p>
+            <p>I'm applying to PhD programs for Fall 2027 to work on reliable quantum information systems. I am especially interested in quantum error correction and quantum algorithms for chemistry, building on my work in learning, networks, and statistical verification.</p>
+          </div>
+          <figure class="profile-feature" data-reveal>
+            <div class="photo-frame">
+              <img width="1254" height="1254" src="assets/leafy-portrait.png" data-full="assets/leafy-portrait.png" alt="Tanish Singh Rajpal">
+            </div>
+            <figcaption>Tanish Singh Rajpal</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="content-section view" id="research" hidden>
+        <h2 class="section-label">Research</h2>
+  <nav class="subjects" aria-label="Research areas"><a href="#entanglement-research">Networks</a><a href="#chemistry-research">Chemistry</a><a href="#security-research">Security</a></nav><div class="related"><a href="#research-atom">Explore the interactive atom ↗</a><a href="#publications">Publications ↗</a><a href="#projects">Projects ↗</a></div>
+
+        <article class="entry research-card" id="entanglement-research" data-reveal>
+          <div class="research-overview">
+            <figure class="research-visual"><svg class="diagram-svg" viewBox="0 0 400 270" role="img" aria-labelledby="delivery-visual-title delivery-visual-desc">
+<title id="delivery-visual-title">Two guarantees for delivered entanglement</title>
+<desc id="delivery-visual-desc">A model-based guard supports conditional per-user protection. Hidden random tests of delivered pairs certify the kept-pair average, not any individual pair.</desc>
+<path class="di-connector" d="M124 80H160M280 80H314M220 110V148"/>
+<path class="di-arrow" d="M153 76L160 80L153 84 M307 76L314 80L307 84 M216 141L220 148L224 141"/>
+<rect class="di-surface" x="10" y="47" width="114" height="65" rx="10"/>
+<text class="di-title" x="67" y="74" text-anchor="middle">Model guard</text><text class="di-label" x="67" y="94" text-anchor="middle">conditional risk bound</text>
+<rect class="di-surface di-accent-border" x="160" y="47" width="120" height="65" rx="10"/>
+<circle class="di-dot" cx="203" cy="70" r="5"/><circle class="di-dot" cx="237" cy="70" r="5"/><path class="di-accent-line" d="M208 70h24"/>
+<text class="di-title" x="220" y="96" text-anchor="middle">Delivered pairs</text>
+<text class="di-title" x="353" y="83" text-anchor="middle">Keep</text>
+<rect class="di-surface" x="126" y="151" width="188" height="48" rx="10"/>
+<text class="di-title" x="220" y="180" text-anchor="middle">Hidden random tests</text>
+<path class="di-connector" d="M220 200v19"/><path class="di-arrow" d="M216 212L220 219L224 212"/>
+<text class="di-emphasis" x="220" y="243" text-anchor="middle">Certify the kept-pair average</text>
+<text class="di-overline" x="12" y="20">DELIVERY + EVIDENCE</text>
+</svg><figcaption>Model-based protection and measurement-based evidence.</figcaption></figure>
+            <div class="research-copy">
+              <div class="research-meta"><span>01 / Quantum information</span><span class="status">Preprint</span></div>
+              <h3>Certifying delivered entanglement</h3>
+              <p class="kicker">Independent Study, Information Networking Institute, CMU — with Prof. Michael Mattarock</p>
+              <p class="research-summary">Testing an entangled pair uses it up. I study how hidden random tests can certify the average fidelity of the pairs we keep, and how a model can bound each user’s risk.</p>
+              <div class="paper-actions"><a href="https://arxiv.org/abs/2611.29730" aria-label="Read preprint on certifying delivered entanglement on arXiv" target="_blank" rel="noopener noreferrer">Read preprint <span>↗</span></a><a href="#carton">Try the egg carton experiment →</a></div>
+              <div class="research-result"><strong>50</strong><span>Preregistered jobs on <a href="Posts/Post9-certifying-entanglement/#forte">IonQ Forte 1</a></span></div>
+              <p class="research-scope">Bell pairs and 3- and 4-qubit GHZ states tested on one processor.</p>
+              <p class="research-date">Updated December 2026</p>
+            </div>
+          </div>
+          <details class="research-details">
+            <summary>Read more: methods, evidence &amp; limitations</summary>
+            <div class="research-detail-body"><h4 class="research-full-title">What can a quantum network promise about the entangled pairs it delivers?</h4>
+<p>In our <a href="https://arxiv.org/abs/2611.29730">2026 preprint</a>, Michael Mattarock and I separate two questions. How often might a user receive a pair below a quality threshold? And how good are the pairs that users keep, on average?</p>
+<dl>
+<dt><strong>Fidelity</strong></dt><dd>How closely the delivered state matches the target. A value of 1 means a perfect match.</dd>
+<dt><strong>Certificate</strong></dt><dd>A statistical lower bound on average fidelity under stated assumptions.</dd>
+<dt><strong>Model guard</strong></dt><dd>A rule that uses a model to limit an individual user’s risk.</dd>
+</dl>
+<h4>How do you test a pair without using it up?</h4>
+<p>You cannot run a destructive test and still use that same pair. Instead, users test a random sample. The sample gives evidence about the group, while a model provides a separate estimate of the risk to an individual user.</p>
+<ol><li>After delivery, make a hidden random choice to test or keep the pair.</li><li>Measure the test pairs and leave the others available for use.</li><li>Use the test outcomes to update a lower bound on the average fidelity of the pairs kept so far.</li></ol>
+<h4>What did the experiments show?</h4>
+<p>I reanalyzed <a href="Posts/Post9-certifying-entanglement/#datasets">eight experimental datasets</a>. For example, the Oxford records let us ask how much the certificate depends on trusting the measurement settings.</p>
+<p>According to <a href="https://github.com/tanishsinghrajpal1029/safe-entanglement-delivery/blob/main/external_checks/oxford_2022/RESULTS_36.md">our preregistered Oxford reanalysis (2026)</a>, the 95% lower bound exceeded 0.9 after 219,185 kept pairs and stayed above it. However, this calculation assumes that the measurements matched the intended settings. Without that assumption, the final device-independent bound was 0.837.</p>
+<table aria-label="Evidence for entanglement certification"><thead><tr><th scope="col">Source</th><th scope="col">Finding</th><th scope="col">Limit</th></tr></thead><tbody>
+<tr><th scope="row"><a href="Posts/Post9-certifying-entanglement/#ionq">IonQ link</a></th><td>The median certificate was 0.818. I predicted 0.817.</td><td>I drew test samples retrospectively from a 3,000-pair record.</td></tr>
+<tr><th scope="row"><a href="Posts/Post9-certifying-entanglement/#oxford">Oxford records</a></th><td>The lower bound reached 0.917 for 944,576 kept pairs.</td><td>This assumes trusted measurement settings. The device-independent bound was 0.837.</td></tr>
+<tr><th scope="row"><a href="Posts/Post9-certifying-entanglement/#forte">IonQ Forte 1 results</a></th><td>The clean Bell-pair certificate was within 0.003 of measured fidelity.</td><td>All 50 preregistered jobs used one 36-qubit processor.</td></tr></tbody></table>
+<h4>Does faster delivery mean better entanglement?</h4>
+<p>According to <a href="https://github.com/tanishsinghrajpal1029/safe-entanglement-delivery/blob/main/external_checks/ionq_2026/RESULTS_38.md">our IonQ link analysis (2026)</a>, the median certificate was 0.818 at 1.03 kHz. At 1.35 kHz, it fell to about 0.65. If you need high fidelity, you may prefer the slower setting.</p>
+<h4>How can you check the hardware results?</h4>
+<p>The <a href="https://github.com/tanishsinghrajpal1029/safe-entanglement-delivery/blob/main/external_checks/ionq_forte_hw_2026/RESULTS_41a.md">Forte 1 report (<code>RESULTS_41a.md</code>)</a> gives the results of 30 Bell-pair jobs. The clean certificate was 0.976 and the measured fidelity was 0.978. These were local processor runs.</p>
+<ul><li>Compare the measured fidelity with the certificate for the clean state.</li><li>Check how the certificate changed after an injected fault. The observed drop was 0.051, compared with a predicted drop of 0.047.</li><li>For the separate 20 jobs on larger states, see the <a href="Posts/Post9-certifying-entanglement/#forte">three- and four-qubit results</a>.</li></ul>
+<h4>What can simulations tell us about risk?</h4>
+<p>In our <a href="Posts/Post9-certifying-entanglement/#simulations">network simulations</a>, no guarded delivery fell below threshold across about 8.8 million deliveries. That count does not imply zero risk. Deliveries on the same network are correlated. Each of the 36 conditions had 32 independent simulated networks.</p>
+<p>What does that mean for someone using a network? The simulations give evidence about the conditions we tested. They use simplified physics, and the model may drift. An alarm can change future decisions, but it cannot undo earlier deliveries.</p>
+<p class="source">Posted on arXiv on November 22, 2026.</p>
+          <div class="project-links">
+            <a class="pub-link" href="https://arxiv.org/abs/2611.29730" target="_blank" rel="noopener noreferrer">Read the arXiv preprint ↗</a>
+            <a class="pub-link" href="Posts/Post9-certifying-entanglement/index.html">Read the updated research note ↗</a>
+            <a class="pub-link" href="https://github.com/tanishsinghrajpal1029/safe-entanglement-delivery/blob/main/external_checks/ionq_forte_hw_2026/RESULTS_41a.md" target="_blank" rel="noopener noreferrer">IonQ Forte 1 Bell-pair results ↗</a>
+            <a class="pub-link" href="https://github.com/tanishsinghrajpal1029/safe-entanglement-delivery" target="_blank" rel="noopener noreferrer">Code, pre-registrations, and evidence ↗</a>
+            <a class="pub-link" href="https://doi.org/10.5281/zenodo.23287414" target="_blank" rel="noopener noreferrer">Archived code releases ↗</a>
+          </div></div>
+          </details>
+        </article>
+
+        <article class="entry research-card" id="chemistry-research" data-reveal>
+          <div class="research-overview">
+            <figure class="research-visual"><svg class="diagram-svg" viewBox="0 0 400 270" role="img" aria-labelledby="chemistry-visual-title chemistry-visual-desc">
+<title id="chemistry-visual-title">Learning chemical Hamiltonians with physical structure</title>
+<desc id="chemistry-visual-desc">A schematic Hamiltonian matrix illustrating shared parameters under symmetry constraints.</desc>
+<text class="di-overline" x="12" y="20">PHYSICS-GUIDED LEARNING</text>
+<path class="di-bracket" d="M100 52H86v132h14M230 52h14v132h-14"/>
+<g class="di-matrix">
+<rect x="105" y="61" width="24" height="24" rx="4"/><rect x="137" y="61" width="24" height="24" rx="4" opacity=".3"/><rect x="169" y="61" width="24" height="24" rx="4" opacity=".55"/><rect x="201" y="61" width="24" height="24" rx="4" opacity=".2"/>
+<rect x="105" y="93" width="24" height="24" rx="4" opacity=".3"/><rect x="137" y="93" width="24" height="24" rx="4"/><rect x="169" y="93" width="24" height="24" rx="4" opacity=".2"/><rect x="201" y="93" width="24" height="24" rx="4" opacity=".55"/>
+<rect x="105" y="125" width="24" height="24" rx="4" opacity=".55"/><rect x="137" y="125" width="24" height="24" rx="4" opacity=".2"/><rect x="169" y="125" width="24" height="24" rx="4"/><rect x="201" y="125" width="24" height="24" rx="4" opacity=".3"/>
+<rect x="105" y="157" width="24" height="24" rx="4" opacity=".2"/><rect x="137" y="157" width="24" height="24" rx="4" opacity=".55"/><rect x="169" y="157" width="24" height="24" rx="4" opacity=".3"/><rect x="201" y="157" width="24" height="24" rx="4"/>
+</g>
+<text class="di-math" x="275" y="129">H<tspan dy="8" font-size="19">θ</tspan></text>
+<path class="di-connector" d="M67 211h266"/>
+<text class="di-emphasis" x="200" y="239" text-anchor="middle">Shared parameters</text>
+<text class="di-label" x="200" y="260" text-anchor="middle">symmetry constraints</text>
+</svg><figcaption>Symmetry determines which Hamiltonian parameters are shared.</figcaption></figure>
+            <div class="research-copy">
+              <div class="research-meta"><span>02 / Quantum chemistry</span><span class="status">In progress</span></div>
+              <h3>Learning chemical Hamiltonians</h3>
+              <p class="kicker">Quantum chemistry independent study — Advisor: <a href="https://www.cmu.edu/chemistry/people/faculty/yaron.html" target="_blank" rel="noopener noreferrer">Prof. David Yaron</a>, CMU Chemistry</p>
+              <p class="research-summary">I study how DFTBML models molecular energies and how physical symmetry shapes a model’s predictions.</p>
+              <p class="research-date">September 2026–present</p>
+            </div>
+          </div>
+          <details class="research-details">
+            <summary>What is DFTBML?</summary>
+            <div class="research-detail-body"><p>DFTBML combines machine learning with a simplified quantum model of molecules. Hu, He and Yaron describe the approach in their <a href="https://doi.org/10.1021/acs.jctc.3c00491">2023 paper</a>.</p>
+            <p>I use PyTorch to study molecular modeling at Carnegie Mellon. My independent study is in progress.</p></div>
+          </details>
+        </article>
+
+        <article class="entry research-card" id="security-research" data-reveal>
+          <div class="research-overview">
+            <figure class="research-visual"><svg class="diagram-svg" viewBox="0 0 400 270" role="img" aria-labelledby="security-visual-title security-visual-desc">
+<title id="security-visual-title">Enterprise Wi-Fi authentication</title>
+<desc id="security-visual-desc">A wireless client reaches an authentication server through an access point.</desc>
+<text class="di-overline" x="12" y="20">ENTERPRISE WI-FI</text>
+<path class="di-connector" d="M117 98H144 M256 98H283"/><path class="di-arrow" d="M137 94L144 98L137 102 M276 94L283 98L276 102"/>
+<rect class="di-surface" x="12" y="65" width="105" height="66" rx="10"/><text class="di-title" x="64" y="94" text-anchor="middle">Wireless</text><text class="di-title" x="64" y="114" text-anchor="middle">client</text>
+<rect class="di-surface di-accent-border" x="144" y="65" width="112" height="66" rx="10"/><text class="di-title" x="200" y="94" text-anchor="middle">Access point</text><text class="di-label" x="200" y="114" text-anchor="middle">Wi-Fi</text>
+<rect class="di-surface" x="283" y="65" width="105" height="66" rx="10"/><text class="di-title" x="335" y="94" text-anchor="middle">Authentication</text><text class="di-label" x="335" y="114" text-anchor="middle">RADIUS</text>
+<path class="di-accent-line" d="M200 150v15h135v-15"/>
+<text class="di-emphasis" x="267" y="190" text-anchor="middle">Network exchange</text>
+<rect class="di-surface" x="97" y="220" width="206" height="34" rx="17"/><text class="di-label" x="200" y="242" text-anchor="middle">NS-3 · evaluation in progress</text>
+</svg><figcaption>Testing how large post-quantum credentials affect authentication.</figcaption></figure>
+            <div class="research-copy">
+              <div class="research-meta"><span>03 / Master’s thesis</span><span class="status">In progress</span></div>
+              <h3>Post-quantum network authentication</h3>
+              <p class="kicker">Master's Thesis, Information Networking Institute, CMU — Advisors: Prof. Pedro Bustamante &amp; Prof. Michael Mattarock · Reader: Prof. Patrick Tague</p>
+              <p class="research-summary">My thesis studies how larger post-quantum authentication certificates affect the time it takes to join an enterprise Wi-Fi network.</p>
+              <div class="research-result"><strong>NS-3</strong><span>Network simulation in progress</span></div>
+              <p class="research-scope">Thesis defense and final report targeted for Spring 2027.</p>
+              <p class="research-date">August 2026–April 2027</p>
+            </div>
+          </div>
+          <details class="research-details">
+            <summary>Why does certificate size matter for Wi-Fi?</summary>
+            <div class="research-detail-body"><p>A Wi-Fi sign-in can involve several exchanges between a device and an authentication server. A larger certificate may need to travel in several pieces. Each extra exchange can add delay, particularly on a busy or distant network.</p><p>My master’s thesis at Carnegie Mellon examines this question through network simulation. The work is ongoing.</p></div>
+          </details>
+        </article>
+      </section>
+
+      <section class="content-section view" id="publications" hidden>
+        <h2 class="section-label">Publications</h2>
+
+        <h3 class="subheading">Preprints</h3>
+        <article class="publication" data-reveal>
+          <p class="citation"><strong>Rajpal, T. S., &amp; Mattarock, M. (2026).</strong> <em>What can a quantum network promise about the entangled pairs it delivers?</em> <a href="https://arxiv.org/abs/2611.29730" target="_blank" rel="noopener noreferrer">arXiv:2611.29730</a>.</p>
+          <p class="publication-summary">Conditional guarantees for delivered entanglement, evaluated with network simulations, experimental records, and local hardware runs.</p>
+          <details class="publication-details"><summary>Read study summary</summary><p>Develops conditional per-user guarantees for entanglement delivery, an anytime certificate for average kept-pair fidelity, and a statistical check for an optimistic model. Evidence spans eight experimental datasets, network simulations, and 50 preregistered IonQ Forte 1 jobs testing Bell pairs and 3- and 4-qubit GHZ states.</p></details>
+
+          <div class="project-links">
+            <a class="pub-link" href="https://arxiv.org/abs/2611.29730" target="_blank" rel="noopener noreferrer">Read the arXiv preprint ↗</a>
+            <a class="pub-link" href="https://doi.org/10.5281/zenodo.24447997" target="_blank" rel="noopener noreferrer">Companion archive ↗</a>
+            <a class="pub-link" href="https://github.com/tanishsinghrajpal1029/safe-entanglement-delivery" target="_blank" rel="noopener noreferrer">Code, results, and audit trail ↗</a>
+          </div>
+        </article>
+
+        <h3 class="subheading">Journal articles</h3>
+        <article class="publication" data-reveal>
+          <p class="citation"><strong>Rajpal, T. S., &amp; Naithani, A. (2026).</strong> NeuroCrypt: A Neuro-Symbolic AI Ecosystem for Advanced Cryptographic Data Security and Transmission. <span class="venue">IEEE Transactions on Artificial Intelligence, 7</span>(1), 512–521.</p>
+          <p class="publication-summary">A neuro-symbolic approach to symmetric-key generation, evaluated against classical ciphers and neural-network-based attacks.</p>
+          <details class="publication-details"><summary>Read study summary</summary><p>NeuroCrypt pairs a rule-based cryptographic engine with a deep neural network to dynamically generate symmetric keys, aiming to make encryption harder to model and attack than a fixed algorithm. The study compared NeuroCrypt with AES and DES and evaluated it against neural-network-based attacks.</p></details>
+
+          <a class="pub-link" href="https://doi.org/10.1109/TAI.2025.3577605" target="_blank" rel="noopener noreferrer">doi.org/10.1109/TAI.2025.3577605</a>
+        </article>
+
+        <h3 class="subheading">Conference papers</h3>
+        <article class="publication" data-reveal>
+          <p class="citation"><strong>Naithani, A., &amp; Rajpal, T. S. (2025).</strong> Blockchain-Based Digital Health Passport: A Decentralized Framework for Secure and Interoperable Health Data Management. <span class="venue">2025 IEEE Zooming Innovation in Consumer Technologies Conference (ZINC)</span>.</p>
+          <p class="publication-summary">A decentralized health-record framework combining patient-controlled consent, encryption, and off-chain storage.</p>
+          <details class="publication-details"><summary>Read study summary</summary><p>A decentralized health-record system built to guarantee data immutability and patient ownership through a unique identifier and OTP-based consent mechanism, designed for secure interoperability across providers at national scale. It uses a hybrid on/off-chain storage model with public-key encryption and role-based access control, aiming to keep large medical records both secure and compliant without sacrificing scalability.</p></details>
+
+          <a class="pub-link" href="https://doi.org/10.1109/ZINC65316.2025.11100281" target="_blank" rel="noopener noreferrer">doi.org/10.1109/ZINC65316.2025.11100281</a>
+        </article>
+
+        <article class="publication" data-reveal>
+          <p class="citation"><strong>Naithani, A., Rajpal, T. S., &amp; Mistry, V. (2024).</strong> TAV-Cart: Transaction Assistance and Validation Cart System for Effortless Shopping and Checkout. <span class="venue">2024 International Conference on Advances in Computing, Communication and Materials (ICACCM)</span>.</p>
+          <p class="publication-summary">A smart-cart architecture that pairs barcode scanning with weight validation and direct digital checkout.</p>
+          <details class="publication-details"><summary>Read study summary</summary><p>A system design for a smart shopping cart intended as a lower-cost alternative to RFID-based carts: dual barcode scanners and a strain-gauge weight-validation system cross-check that what's scanned matches what's physically in the cart, an LED strip gives real-time feedback, and checkout happens directly through UPI — India's national instant-payment system — removing the need for a cashier line. This is a feasibility and system-architecture study, not a deployed retail pilot.</p></details>
+
+          <a class="pub-link" href="https://doi.org/10.1109/ICACCM61117.2024.11059075" target="_blank" rel="noopener noreferrer">doi.org/10.1109/ICACCM61117.2024.11059075</a>
+        </article>
+
+        <article class="publication" data-reveal>
+          <p class="citation"><strong>Naithani, A., Jain, V., Rajpal, T. S., &amp; Mistry, V. (2024).</strong> AI Based Goalkeeper for Penalty Shot Prediction Using RNN and Pattern Matching Algorithm. <span class="venue">2024 12th International Symposium on Digital Forensics and Security (ISDFS)</span>.</p>
+          <p class="publication-summary">A recurrent neural network and pattern-matching prototype for predicting penalty-shot direction.</p>
+          <details class="publication-details"><summary>Read study summary</summary><p>Built a predictive model — a recurrent neural network combined with a pattern-matching module — that learns a penalty taker's shot-direction tendencies from their history and predicts where they'll shoot next. Tested against four shooting strategies (a fixed repeating pattern, always the same side, fully random, and adaptively shooting away from the keeper's last dive) at 30 shots each: fully random shooting produced the lowest save rate of any strategy, directly showing that unpredictability is a penalty taker's strongest defense against a model trying to read them. Validated against Cristiano Ronaldo's recorded penalty history from the 2014–15 through 2017–18 seasons: the AI model saved 17 of 53 penalties in situations where the real goalkeepers on record saved 13 — a modest but real improvement, and an initial prototype rather than a production system.</p></details>
+
+          <a class="pub-link" href="https://doi.org/10.1109/ISDFS60797.2024.10527307" target="_blank" rel="noopener noreferrer">doi.org/10.1109/ISDFS60797.2024.10527307</a>
+          <span aria-hidden="true"> · </span>
+          <a class="pub-link" href="https://github.com/Akshit-Naithani/AI-Based-Goalkeeper-for-Penalty-Shot-Prediction-Using-RNN-and-Pattern-Matching-Algorithm" target="_blank" rel="noopener noreferrer">Code repository</a>
+        </article>
+      </section>
+
+      <section class="content-section view" id="projects" hidden>
+        <h2 class="section-label">Selected projects</h2>
+        <div class="row" data-reveal>
+          <div>
+            <h3>The Last Call — a quantum interference horror game</h3>
+            <div class="org">Team Popeyes · Qollab × IonQ Global Quantum Hackathon · Global Best of Quantum Playground</div>
+            <figure class="project-visual">
+              <img data-full="Posts/Post13-qollab-ionq-last-call/images/the-last-call-gameplay.png" width="2560" height="1440" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/31304911a976-360.webp 360w, assets/responsive/31304911a976-720.webp 720w, assets/responsive/31304911a976-1280.webp 1280w" src="assets/responsive/31304911a976-720.webp" alt="The Last Call's two-door intercom, phase dial, and evidence chart" loading="lazy" decoding="async">
+              <figcaption>An AR horror game where interference and which-path information determine the choices you can make.</figcaption>
+            </figure>
+            <p>I teamed up with <a href="https://www.linkedin.com/in/abhinaya-nagalla/" target="_blank" rel="noopener noreferrer">Abhinaya Nagalla</a> to build a quantum horror game around one call arriving at two doors. Players listen for interference to identify the caller, trace the path to locate the door, and use a quantum eraser to recover patterns in sorted outcomes. The game runs on a regular screen or in AR; its Qiskit circuits and documented IonQ simulator run are available with the source.</p>
+            <p>The Last Call received the global Best of Quantum Playground specialty award. At the CMU node, it placed first among 12 projects and won Most Novel/Creative and Best Documentation.</p>
+            <div class="project-links">
+              <a class="pub-link" href="https://tanishsinghrajpal.com/the-last-call/" target="_blank" rel="noopener noreferrer">Play The Last Call ↗</a>
+              <a class="pub-link" href="Posts/Post13-qollab-ionq-last-call/index.html">Read the project story ↗</a>
+              <a class="pub-link" href="https://qollab.xyz/explore/hackathon-2026/carnegie-mellon" target="_blank" rel="noopener noreferrer">Official CMU results ↗</a>
+              <a class="pub-link" href="https://qollab.xyz/explore/hackathon-2026/specialty-awards" target="_blank" rel="noopener noreferrer">Global specialty awards ↗</a>
+              <a class="pub-link" href="https://github.com/tanishsinghrajpal1029/the-last-call" target="_blank" rel="noopener noreferrer">Source and validation ↗</a>
+            </div>
+          </div>
+          <span class="meta">October 9–11, 2026</span>
+        </div>
+        <div class="row" data-reveal>
+          <div>
+            <h3>Dicke-state circuits for Willow · Ask the Circuit</h3>
+            <div class="org">Team Popeyes · DuQuantum, Duke University · Google Quantum AI Challenge, Standard Track: third place · MLH Best Use of Gemini</div>
+            <p>I rebuilt a textbook Dicke-state construction for Willow's connectivity and wrote calibration-aware qubit-selection code. I also tested and merged four teammates' branches into one notebook, presented our technical design, and built the project website. Team Popeyes earned a Google Quantum AI Challenge score of 1.2766 ± 0.0127 and won MLH Best Use of Gemini for Ask the Circuit. The organizers' hardware rescoring challenged our simulation rankings and led us to revise the design.</p>
+            <div class="project-links">
+              <a class="pub-link" href="Posts/Post12-duquantum-duke-2026/index.html">Read the hackathon story ↗</a>
+              <a class="pub-link" href="https://tanishsinghrajpal.com/team-popeyes-hackduke-website/" target="_blank" rel="noopener noreferrer">Explore the project ↗</a>
+              <a class="pub-link" href="https://github.com/tanishsinghrajpal1029/Team-Popeyes-DuHack-GoogleQAI" target="_blank" rel="noopener noreferrer">Code and technical write-up ↗</a>
+            </div>
+          </div>
+          <span class="meta">October 24–25, 2026</span>
+        </div>
+        <div class="row" data-reveal>
+          <div>
+            <h3>Cyber SimLab — human-in-the-loop AI for security operations</h3>
+            <div class="org">Carnegie Mellon University · Information Networking Institute practicum</div>
+            <p>On the practicum team, I am helping design an AI-assisted security operations training environment. The project explores how agents can support alert triage and incident investigation while keeping consequential response actions subject to human approval. We are also designing decision and tool-call logs so learners can examine how a recommendation was reached. The project is in progress.</p>
+          </div>
+          <span class="meta">August 2026–present</span>
+        </div>
+        <div class="row" data-reveal>
+          <div>
+            <h3>Phase Hunter — mapping quantum spin phases under noise</h3>
+            <div class="org">Team Lead · Team Popeyes · Q-SITE Hacks 2026 · Quantum Coalition Scientific Track runner-up</div>
+            <figure class="project-visual">
+              <img data-full="phase-hunter-gameplay.png" width="1280" height="1056" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/9dc5d130a045-360.webp 360w, assets/responsive/9dc5d130a045-720.webp 720w, assets/responsive/9dc5d130a045-1280.webp 1280w" src="assets/responsive/9dc5d130a045-720.webp" alt="Phase Hunter browser game showing measurement points on a hidden quantum spin phase map and a player-drawn boundary" loading="lazy" decoding="async">
+              <figcaption>A playable measurement game backed by reproducible PennyLane simulations.</figcaption>
+            </figure>
+            <p>I led Team Popeyes and was the primary developer of Phase Hunter, working with Paul Jeon and Sumedhaa Ruhil. Players use a limited number of measurements to locate a hidden phase boundary in a ring of quantum spins. The accompanying notebook compares clean, noisy, and error-mitigated phase maps. In our simulated setting, the stripe phase lost more correlation signal while the aligned phase lost more classified map area. At the smallest shot budget tested, a lower-noise baseline outperformed error extrapolation.</p>
+            <div class="project-links">
+              <a class="pub-link" href="https://github.com/tanishsinghrajpal1029/phase-hunter-popeyes" target="_blank" rel="noopener noreferrer">Code and notebook ↗</a>
+              <a class="pub-link" href="https://www.youtube.com/watch?v=4ToD93ZoOsI" target="_blank" rel="noopener noreferrer">Watch demo ↗</a>
+            </div>
+          </div>
+          <span class="meta">September 2026</span>
+        </div>
+        <div class="row" data-reveal>
+          <div>
+            <h3>Quantum portfolio optimization using QAOA — Team Lead</h3>
+            <div class="org">Yale University's YQuantum 2026 Hackathon — 3rd place</div>
+            <div class="project-flow" aria-label="Project method: Markowitz portfolio model to QUBO, then Ising Hamiltonian, then QAOA">
+              <div class="project-step">Markowitz portfolio model</div>
+              <div class="project-step">QUBO formulation</div>
+              <div class="project-step">Ising Hamiltonian</div>
+              <div class="project-step">QAOA circuit</div>
+            </div>
+            <p>Built a quantum computing approach to optimizing insurance investment portfolios: mapping classical Markowitz portfolio theory into a QUBO formulation, then converting that into an Ising Hamiltonian solvable with the Quantum Approximate Optimization Algorithm. Led the team's circuit construction and problem formulation work over the hackathon.</p>
+            <a class="pub-link" href="https://github.com/ilayd-a/Optimization-of-Premium-Investment-Portfolios" target="_blank" rel="noopener noreferrer">View repository</a>
+          </div>
+          <span class="meta">April 2026</span>
+        </div>
+      </section>
+
+      <section class="content-section view" id="experience" hidden>
+        <h2 class="section-label">Experience</h2>
+        <div class="row" data-reveal>
+          <div>
+            <h3>SEO &amp; AI Intern</h3>
+            <div class="org">MotionGility · Indore, Madhya Pradesh, India</div>
+            <p>Supported content strategy through AI-assisted keyword research, search-trend analysis, and content-gap reviews. Worked on content optimization and automation to improve search visibility.</p>
+          </div>
+          <span class="meta">February–May 2025</span>
+        </div>
+        <div class="row" data-reveal>
+          <div>
+            <h3>Vulnerability Assessment and Penetration Testing Intern</h3>
+            <div class="org">Newton's Apple, Pune, India</div>
+            <p>Ran penetration testing on a confidential oil company's Android application using Burp Suite and Metasploit, identifying and helping remediate three critical vulnerabilities that protected sensitive operational data. I also worked with the development team on static Java code analysis to identify common security flaws.</p>
+          </div>
+          <span class="meta">October 2023–January 2024</span>
+        </div>
+      </section>
+
+      <section class="content-section view" id="recognition" hidden>
+        <h2 class="section-label">Recognition and leadership</h2>
+        <div class="row certificate-row" data-group="Credentials" data-question="What did Tanish present at Qiskit Fall Fest?" data-reveal>
+          <div>
+            <h3>Qiskit Fall Fest 2026 · Invited talk</h3>
+            <div class="org">QubitHUB · IBM Quantum</div>
+            <p>On November 24, 2026, I used an egg carton at QubitHUB’s online Qiskit Fall Fest to explain how testing a random sample of entangled pairs can tell us about the pairs we keep.</p>
+            <a class="pub-link" href="Posts/Post14-qubithub-fall-fest/index.html">Read about the talk ↗</a> · <a class="pub-link" href="https://www.youtube.com/watch?v=6UzENUG8Yto" rel="noopener noreferrer" target="_blank">Watch the talk ↗</a>
+          </div>
+          <div class="certificate-preview">
+            <span class="meta">November 2026</span>
+            <a href="Posts/Post14-qubithub-fall-fest/images/qiskit-fall-fest-participation.png" aria-label="View IBM Quantum participation certificate">
+              <img data-full="Posts/Post14-qubithub-fall-fest/images/qiskit-fall-fest-participation.png" width="1200" height="675" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/0380a1d15fb4-360.webp 360w, assets/responsive/0380a1d15fb4-720.webp 720w, assets/responsive/0380a1d15fb4-1200.webp 1200w" src="assets/responsive/0380a1d15fb4-720.webp" loading="lazy" alt="IBM Quantum · Qiskit Fall Fest 2026 participation certificate for Tanish Singh Rajpal">
+              View participation certificate <span aria-hidden="true">⤢</span>
+            </a>
+          </div>
+        </div>
+        <div class="row certificate-row" data-group="Competitions" data-question="How did Team Popeyes place in the decoder hackathon?" data-reveal>
+          <div>
+            <h3>Second place · Quantum Error Correction Decoder Hackathon</h3>
+            <div class="org">Team Popeyes · DTU Fysik, NQCP and QMATH</div>
+            <p>Abhinaya Nagalla and I built and benchmarked a quantum error correction decoder in 12 hours. Team Popeyes placed second out of 91 teams.</p>
+            <a class="pub-link" href="Posts/Post15-qec-decoder-hackathon/index.html">Explore the decoder ↗</a>
+          </div>
+          <div class="certificate-preview">
+            <span class="meta">November 2026</span>
+            <a href="Posts/Post15-qec-decoder-hackathon/images/popeyes-second-place.png" aria-label="View Team Popeyes’ second-place certificate">
+              <img data-full="Posts/Post15-qec-decoder-hackathon/images/popeyes-second-place.png" width="1714" height="1210" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/12a3d1b30b0e-360.webp 360w, assets/responsive/12a3d1b30b0e-720.webp 720w, assets/responsive/12a3d1b30b0e-1280.webp 1280w" src="assets/responsive/12a3d1b30b0e-720.webp" loading="lazy" alt="Team Popeyes · Second place at the Quantum Error Correction Decoder Hackathon">
+              View Decoder certificate <span aria-hidden="true">⤢</span>
+            </a>
+          </div>
+        </div>
+        <div class="row certificate-row" data-group="Competitions" data-question="What did The Last Call win?" data-reveal>
+          <div>
+            <h3>Global Best of Quantum Playground · Qollab × IonQ</h3>
+            <div class="org">The Last Call · Team Popeyes · With <a href="https://www.linkedin.com/in/abhinaya-nagalla/" target="_blank" rel="noopener noreferrer">Abhinaya Nagalla</a> · Carnegie Mellon University node</div>
+            <p>Global Quantum Playground specialty-award winner. At the CMU node: first place among 12 projects, Most Novel/Creative, and Best Documentation.</p>
+            <a class="pub-link" href="Posts/Post13-qollab-ionq-last-call/index.html#awards">Read the results and explore the project ↗</a>
+
+            <a class="pub-link" href="https://qollab.xyz/certificates/tanishsinghrajpal" target="_blank" rel="noopener noreferrer">Verify on Qollab ↗</a>
+          </div>
+          <div class="certificate-preview">
+            <span class="meta">October 2026</span>
+            <a href="Posts/Post13-qollab-ionq-last-call/certificates/qollab-best-of-quantum-playground-tanish-rajpal.pdf" aria-label="View Qollab × IonQ Global Best of Quantum Playground certificate">
+              <img data-full="Posts/Post13-qollab-ionq-last-call/images/qollab-best-of-quantum-playground-certificate.png" width="3508" height="2480" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/ce5dc1895f01-360.webp 360w, assets/responsive/ce5dc1895f01-720.webp 720w, assets/responsive/ce5dc1895f01-1280.webp 1280w" src="assets/responsive/ce5dc1895f01-720.webp" loading="lazy" decoding="async" alt="Qollab × IonQ Global Best of Quantum Playground certificate">
+              View Qollab certificate <span aria-hidden="true">⤢</span>
+            </a>
+          </div>
+        </div>
+        <div class="row certificate-row" data-group="Competitions" data-question="What did he win at DuQuantum?" data-reveal>
+          <div>
+            <h3>Two awards · DuQuantum 2026</h3>
+            <div class="org">Team Popeyes · Duke University</div>
+            <p>Third place in the Google Quantum AI Challenge, Standard Track (team score: 1.2766 ± 0.0127), and MLH Best Use of Gemini for Ask the Circuit.</p>
+            <a class="pub-link" href="Posts/Post12-duquantum-duke-2026/index.html#awards">Read the story and see the award photo ↗</a>
+          </div>
+          <div class="certificate-preview">
+            <span class="meta">October 2026</span>
+            <a href="Posts/Post12-duquantum-duke-2026/duquantum-google-quantum-ai-certificate.pdf" aria-label="View DuQuantum Google Quantum AI Challenge · Standard Track · Third-place certificate">
+              <img data-full="Posts/Post12-duquantum-duke-2026/images/google-quantum-ai-certificate.png" width="1152" height="648" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/e7509dfa3f2e-360.webp 360w, assets/responsive/e7509dfa3f2e-720.webp 720w, assets/responsive/e7509dfa3f2e-1152.webp 1152w" src="assets/responsive/e7509dfa3f2e-720.webp" loading="lazy" decoding="async" alt="DuQuantum Google Quantum AI Challenge · Standard Track · Third-place certificate">
+              View Google Quantum AI certificate <span aria-hidden="true">⤢</span>
+            </a>
+          </div>
+        </div>
+        <div class="row" data-group="Competitions" data-question="How did he place at Q-SITE?" data-reveal>
+          <div>
+            <h3>Three podium finishes · Q-SITE Hacks 2026</h3>
+            <div class="org">Team Popeyes · University of Toronto · Qiskit Fall Fest 2026</div>
+            <p>Runner-up in the Quantum Coalition Open Challenge, Scientific Track; third place in the IBM Quantum Coding Challenge; and third place in the Overall Coding Challenge. Also placed fourth in the IonQ Championship, 0.44 points from third.</p>
+            <a class="pub-link" href="Posts/Post8-qsite-2026/index.html#awards">Explore the results ↗</a>
+          </div>
+          <span class="meta">September 2026</span>
+          <div class="certificate-preview certificate-trio">
+            <a href="Posts/Post8-qsite-2026/images/qsite-scientific-runner-up.jpg" aria-label="View Q-SITE · Quantum Coalition Scientific Track runner-up certificate">
+              <img data-full="Posts/Post8-qsite-2026/images/qsite-scientific-runner-up.jpg" width="1500" height="1200" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/9e9685fdd98e-360.webp 360w, assets/responsive/9e9685fdd98e-720.webp 720w, assets/responsive/9e9685fdd98e-1280.webp 1280w" src="assets/responsive/9e9685fdd98e-720.webp" loading="lazy" decoding="async" alt="Q-SITE · Quantum Coalition Scientific Track runner-up certificate">
+              Scientific Track · Runner-up <span aria-hidden="true">⤢</span>
+            </a>
+            <a href="Posts/Post8-qsite-2026/images/qsite-ibm-third-place.jpg" aria-label="View Q-SITE · IBM Quantum Coding Challenge third-place certificate">
+              <img data-full="Posts/Post8-qsite-2026/images/qsite-ibm-third-place.jpg" width="1500" height="1200" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/59e53ddfb2d7-360.webp 360w, assets/responsive/59e53ddfb2d7-720.webp 720w, assets/responsive/59e53ddfb2d7-1280.webp 1280w" src="assets/responsive/59e53ddfb2d7-720.webp" loading="lazy" decoding="async" alt="Q-SITE · IBM Quantum Coding Challenge third-place certificate">
+              IBM Quantum · Third place <span aria-hidden="true">⤢</span>
+            </a>
+            <a href="Posts/Post8-qsite-2026/images/qsite-overall-third-place.jpg" aria-label="View Q-SITE · Overall Coding Challenge third-place certificate">
+              <img data-full="Posts/Post8-qsite-2026/images/qsite-overall-third-place.jpg" width="1500" height="1200" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/4674f5e4a2df-360.webp 360w, assets/responsive/4674f5e4a2df-720.webp 720w, assets/responsive/4674f5e4a2df-1280.webp 1280w" src="assets/responsive/4674f5e4a2df-720.webp" loading="lazy" decoding="async" alt="Q-SITE · Overall Coding Challenge third-place certificate">
+              Overall · Third place <span aria-hidden="true">⤢</span>
+            </a>
+          </div>
+        </div>
+        <article class="credential-card certificate-row" data-group="Credentials" data-question="Which IBM credential did he earn?" data-reveal>
+          <div>
+            <p class="credential-kicker">IBM Quantum · Advanced credential</p>
+            <h3>Qiskit Global Summer School 2026 — Quantum Excellence</h3>
+            <p class="credential-description">Earned IBM Quantum's advanced summer-school credential through core coursework and graded labs spanning hardware-aware circuits, noise and benchmarking, error mitigation, and paths toward quantum advantage—including QAOA and molecular quantum chemistry.</p>
+            <div class="credential-actions">
+              <a class="credential-badge" href="https://www.credly.com/go/kE1Hc080" target="_blank" rel="noopener noreferrer" aria-label="Verify the IBM Qiskit Global Summer School 2026 Quantum Excellence credential on Credly">
+                <img data-full="qgss-2026-quantum-excellence.png" width="1060" height="1060" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/25fb0386961d-360.webp 360w, assets/responsive/25fb0386961d-720.webp 720w, assets/responsive/25fb0386961d-1060.webp 1060w" src="assets/responsive/25fb0386961d-720.webp" alt="IBM Qiskit Global Summer School 2026 Quantum Excellence badge" loading="lazy">
+              </a>
+              <a href="https://www.credly.com/go/kE1Hc080" target="_blank" rel="noopener noreferrer">Verify credential ↗</a>
+            </div>
+          </div>
+          <div class="certificate-preview">
+            <span class="meta">Issued August 21, 2026</span>
+            <a href="QGSS-2026-Quantum-Excellence-Certificate.pdf" aria-label="View Qiskit Global Summer School 2026 · Quantum Excellence certificate">
+              <img data-full="assets/qgss-certificate.png" width="1600" height="1237" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/26a969f92577-360.webp 360w, assets/responsive/26a969f92577-720.webp 720w, assets/responsive/26a969f92577-1280.webp 1280w" src="assets/responsive/26a969f92577-720.webp" loading="lazy" decoding="async" alt="Qiskit Global Summer School 2026 · Quantum Excellence certificate">
+              View certificate <span aria-hidden="true">⤢</span>
+            </a>
+          </div>
+        </article>
+        <div class="row" data-group="Leadership" data-question="Where was he a student ambassador?" data-reveal>
+          <div><h3>Student Ambassador</h3><div class="org">Information Networking Institute, Carnegie Mellon University</div></div>
+          <span class="meta">October 2025–present</span>
+        </div>
+        <div class="row certificate-row" data-group="Competitions" data-question="What was his Yale project?" data-reveal>
+          <div><h3>Third place · Yale YQuantum Hackathon</h3><div class="org">Quantum portfolio optimization project</div><a class="pub-link" href="Posts/Post1-yquantum-2026/index.html">Read about the challenge ↗</a></div>
+          <div class="certificate-preview">
+            <span class="meta">2026</span>
+            <a href="Posts/Post1-yquantum-2026/images/yquantum-third-place-certificate-enhanced.jpg" aria-label="View YQuantum · Investment Portfolio Challenge · Third-place certificate for Team Popeyes">
+              <img data-full="Posts/Post1-yquantum-2026/images/yquantum-third-place-certificate-enhanced.jpg" width="1983" height="1536" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/ae7d72a905d4-360.webp 360w, assets/responsive/ae7d72a905d4-720.webp 720w, assets/responsive/ae7d72a905d4-1280.webp 1280w" src="assets/responsive/ae7d72a905d4-720.webp" loading="lazy" decoding="async" alt="YQuantum · Investment Portfolio Challenge · Third-place certificate for Team Popeyes">
+              View YQuantum certificate <span aria-hidden="true">⤢</span>
+            </a>
+          </div>
+        </div>
+        <div class="row" data-group="Competitions" data-question="Where did he win Crypto Quest?" data-reveal>
+          <div><h3>First place · Crypto Quest Cybersecurity Competition</h3><div class="org">Tech-Fest Ambiora</div></div>
+          <span class="meta">2024</span>
+        </div>
+      </section>
+
+      <section class="content-section view" id="posts" hidden><header class="intro"><span class="eyebrow">The research notebook</span><h2>Notes from<br>the work.</h2><p class="lede">Research updates, campus visits, and conversations that shape what I’m learning.</p></header>
+<div class="toolbar"><div><label for="post-search">Search the notebook</label><input id="post-search" type="search" placeholder="Try Stanford or quantum chemistry…" autocomplete="off"></div><div><label for="post-category">Browse by topic</label><select id="post-category"><option value="">All topics</option><option value="Learning">Learning</option><option value="Projects">Projects</option><option value="Talks &amp; learning">Talks &amp; learning</option><option value="Visits">Visits</option></select></div><div><label for="post-location">Browse by place</label><select id="post-location"><option value="">All places</option></select></div></div>
+<p class="count sans" id="post-count" role="status" aria-live="polite">15 posts</p>
+<div class="post-list">
+<article class="post-card" data-location="Online" data-category="Talks &amp; learning">
+<div class="card-body" style="grid-column:1 / -1">
+<div class="meta"><time datetime="2026-11-26">November 26, 2026</time><span>Talks &amp; learning</span><span class="place">Online</span><span>1 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post14-qubithub-fall-fest/index.html">Can you trust an entangled pair you can’t check?</a></h3>
+<p>I brought an egg carton to QubitHUB’s Qiskit Fall Fest to explain what random tests can tell us about delivered entanglement.</p><div class="tags"><span class="tag">QubitHUB</span><span class="tag">Qiskit Fall Fest</span><span class="tag">Quantum networks</span></div>
+<a class="read sans" href="Posts/Post14-qubithub-fall-fest/index.html">Fall Fest talk <span aria-hidden="true">↗</span></a>
+</div></article>
+<article class="post-card" data-location="Location-independent" data-category="Projects">
+<a class="card-art" href="Posts/Post9-certifying-entanglement/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post9-certifying-entanglement/images/two-layer-certification.png" width="1589" height="840" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/5575dc21c3f8-360.webp 360w, assets/responsive/5575dc21c3f8-720.webp 720w, assets/responsive/5575dc21c3f8-1280.webp 1280w" src="assets/responsive/5575dc21c3f8-720.webp" alt="Diagram of a model-based delivery guard, random tests, a model-free certificate, and feedback to the guard" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-11-22">November 22, 2026</time><span>Projects</span><span class="place">Location-independent</span><span>5 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post9-certifying-entanglement/index.html">What can a quantum network promise about the entangled pairs it delivers?</a></h3><p>The arXiv preprint is available. This research note explains what a network can promise about an individual pair and what random tests can certify about the pairs users keep.</p><div class="tags"><span class="tag">Quantum networks</span><span class="tag">Entanglement</span><span class="tag">Research</span></div><a class="read sans" href="Posts/Post9-certifying-entanglement/index.html">Network study <span aria-hidden="true">↗</span></a></div></article>
+<article class="post-card" data-location="Online" data-category="Projects">
+<div class="card-body" style="grid-column:1 / -1">
+<div class="meta"><time datetime="2026-11-13">November 13, 2026</time><span>Projects</span><span class="place">Online</span><span>1 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post15-qec-decoder-hackathon/index.html">Second place at the Quantum Error Correction Decoder Hackathon</a></h3>
+<p>Abhinaya Nagalla and I built and benchmarked a decoder for an [[18,4,4]] qLDPC code in 12 hours. Team Popeyes finished second out of 91 teams.</p><div class="tags"><span class="tag">Quantum error correction</span><span class="tag">qLDPC</span><span class="tag">Hackathon</span></div>
+<a class="read sans" href="Posts/Post15-qec-decoder-hackathon/index.html">Decoder challenge <span aria-hidden="true">↗</span></a>
+</div></article>
+<article class="post-card" data-location="Online" data-category="Projects">
+<a class="card-art" href="Posts/Post13-qollab-ionq-last-call/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post13-qollab-ionq-last-call/images/the-last-call-gameplay.png" class="last-call-art" width="2560" height="1440" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/31304911a976-360.webp 360w, assets/responsive/31304911a976-720.webp 720w, assets/responsive/31304911a976-1280.webp 1280w" src="assets/responsive/31304911a976-720.webp" alt="The Last Call game showing two door-camera feeds, an interference dial, and evidence for identifying the caller" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-11-02">November 2, 2026</time><span>Projects</span><span class="place">Online</span><span>3 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post13-qollab-ionq-last-call/index.html">The Last Call wins Best of Quantum Playground</a></h3><p>An AR horror game about interference and which-path information, recognized with a global specialty award at Qollab × IonQ and first place at the CMU node.</p><div class="tags"><span class="tag">Qollab × IonQ</span><span class="tag">Quantum interference</span><span class="tag">AR</span><span class="tag">Quantum Playground</span></div><a class="read sans" href="Posts/Post13-qollab-ionq-last-call/index.html">The Last Call <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="Durham" data-category="Projects">
+<a class="card-art" href="Posts/Post12-duquantum-duke-2026/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post12-duquantum-duke-2026/images/team-popeyes-gemini-award.jpeg" class="duquantum-art" width="2045" height="1536" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/a084de2ce14a-360.webp 360w, assets/responsive/a084de2ce14a-720.webp 720w, assets/responsive/a084de2ce14a-1280.webp 1280w" src="assets/responsive/a084de2ce14a-720.webp" alt="Team Popeyes and fellow attendees at the DuQuantum awards presentation, with Best use of Gemini and Popeyes displayed on screen" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-10-30">October 30, 2026</time><span>Projects</span><span class="place">Durham</span><span>3 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post12-duquantum-duke-2026/index.html">Exact states, noisy hardware: two awards at DuQuantum</a></h3><p>Third place in the Google Quantum AI Challenge, MLH Best Use of Gemini, and a 5:30 a.m. lesson in trusting hardware measurements.</p><div class="tags"><span class="tag">DuQuantum</span><span class="tag">Google Quantum AI</span><span class="tag">Dicke states</span><span class="tag">Gemini</span></div><a class="read sans" href="Posts/Post12-duquantum-duke-2026/index.html">DuQuantum recap <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="Silicon Valley" data-category="Talks &amp; learning">
+<a class="card-art" href="Posts/Post11-stanford-defcon-tsai/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post11-stanford-defcon-tsai/images/stanford-defcon-attendees.jpeg" width="1600" height="1200" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/3f1ccdc9d2eb-360.webp 360w, assets/responsive/3f1ccdc9d2eb-720.webp 720w, assets/responsive/3f1ccdc9d2eb-1280.webp 1280w" src="assets/responsive/3f1ccdc9d2eb-720.webp" alt="Tanish Singh Rajpal with Supavit Pitaknarongphorn at the Stanford DEFCON photo wall" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-10-13">October 13, 2026</time><span>Talks &amp; learning</span><span class="place">Silicon Valley</span><span>1 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post11-stanford-defcon-tsai/index.html">A lesson in presence at Stanford DEFCON</a></h3><p>Hearing former President Tsai Ing-wen speak reminded me that I want to learn both the substance of an issue and how to hold a room while speaking about it.</p><div class="tags"><span class="tag">Stanford DEFCON</span><span class="tag">Leadership</span><span class="tag">Communication</span></div><a class="read sans" href="Posts/Post11-stanford-defcon-tsai/index.html">DEFCON notes <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="Silicon Valley" data-category="Talks &amp; learning">
+<a class="card-art" href="Posts/Post10-harry-zhou-qfarm/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post10-harry-zhou-qfarm/images/qfarm-zhou-seminar.png" class="seminar-art" width="3000" height="2250" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/0cf113f480c3-360.webp 360w, assets/responsive/0cf113f480c3-720.webp 720w, assets/responsive/0cf113f480c3-1280.webp 1280w" src="assets/responsive/0cf113f480c3-720.webp" alt="Speaker and audience at the Q-FARM seminar on ultra-high-rate quantum error correction" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-10-13">October 13, 2026</time><span>Talks &amp; learning</span><span class="place">Silicon Valley</span><span>2 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post10-harry-zhou-qfarm/index.html">Talking quantum error correction at Q-FARM</a></h3><p>Prof. Harry Zhou’s seminar connected high-rate quantum codes to hardware constraints, and I had the chance to share an early draft of my own work with him.</p><div class="tags"><span class="tag">Q-FARM</span><span class="tag">Quantum error correction</span><span class="tag">Stanford</span></div><a class="read sans" href="Posts/Post10-harry-zhou-qfarm/index.html">Q-FARM seminar <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="Toronto" data-category="Projects">
+<a class="card-art" href="Posts/Post8-qsite-2026/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post8-qsite-2026/images/phase-hunter-gameplay.png" width="1280" height="1056" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/82adfb1bbf54-360.webp 360w, assets/responsive/82adfb1bbf54-720.webp 720w, assets/responsive/82adfb1bbf54-1280.webp 1280w" src="assets/responsive/82adfb1bbf54-720.webp" alt="Phase Hunter game showing measurement points and a player-drawn phase boundary" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-09-29">September 29, 2026</time><span>Projects</span><span class="place">Toronto</span><span>3 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post8-qsite-2026/index.html">Phase Hunter and a week at Q-SITE Hacks 2026</a></h3><p>Three podium finishes, a close IonQ fourth place, and Phase Hunter: a playable experiment about quantum phases and noise.</p><div class="tags"><span class="tag">Q-SITE Hacks</span><span class="tag">Quantum computing</span><span class="tag">PennyLane</span></div><a class="read sans" href="Posts/Post8-qsite-2026/index.html">Q-SITE recap <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="Silicon Valley" data-category="Talks &amp; learning">
+<a class="card-art" href="Posts/Post7-autoqec-stanford/index.html" tabindex="-1" aria-hidden="true"><img width="1200" height="680" class="" src="Posts/Post7-autoqec-stanford/images/autoqec-loop.svg" alt="AutoQEC learning loop from proposed logical states through hardware simulation and QEC objective evaluation to gradient-based updates" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-09-09">September 9, 2026</time><span>Talks &amp; learning</span><span class="place">Silicon Valley</span><span>2 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post7-autoqec-stanford/index.html">Can a quantum memory protect itself? Notes on AutoQEC at Stanford</a></h3><p>What I learned from Zelong Yin’s Q-FARM talk on machine discovery of autonomous quantum error-correction schemes—and why the optimization objective matters.</p><div class="tags"><span class="tag">AutoQEC</span><span class="tag">Quantum error correction</span><span class="tag">Machine learning</span></div><a class="read sans" href="Posts/Post7-autoqec-stanford/index.html">AutoQEC notes <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="San Francisco" data-category="Visits">
+<a class="card-art" href="Posts/Post6-google-san-francisco/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post6-google-san-francisco/images/google-sf-group-original.jpeg" class="" width="768" height="1024" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/71b872646c5e-360.webp 360w, assets/responsive/71b872646c5e-720.webp 720w, assets/responsive/71b872646c5e-768.webp 768w" src="assets/responsive/71b872646c5e-720.webp" alt="Tanish Singh Rajpal and two companions beside the Google San Francisco sign with the Bay Bridge behind them" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-09">September 2026</time><span>Visits</span><span class="place">San Francisco</span><span>1 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post6-google-san-francisco/index.html">Inside Google San Francisco: learning to enjoy the interview</a></h3><p>An on-site visit with Amit Chahal, a remarkable view of Google’s San Francisco campus, and practical advice on CVs, interviews, and showing how you think.</p><div class="tags"><span class="tag">Google San Francisco</span><span class="tag">Career conversations</span><span class="tag">Interviews</span></div><a class="read sans" href="Posts/Post6-google-san-francisco/index.html">Google visit <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="Silicon Valley" data-category="Talks &amp; learning">
+<a class="card-art" href="Posts/Post5-ini-alumni-ai-judgment/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post5-ini-alumni-ai-judgment/images/arushi-grover-group-enhanced.jpg" class="" width="2048" height="1536" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/00ceaa4ba17a-360.webp 360w, assets/responsive/00ceaa4ba17a-720.webp 720w, assets/responsive/00ceaa4ba17a-1280.webp 1280w" src="assets/responsive/00ceaa4ba17a-720.webp" alt="Tanish Singh Rajpal with Arushi Grover and attendees after an INI alumni talk at CMU Silicon Valley" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-09">September 2026</time><span>Talks &amp; learning</span><span class="place">Silicon Valley</span><span>1 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post5-ini-alumni-ai-judgment/index.html">Be a builder. Develop judgment. Ask better questions.</a></h3><p>What stayed with me from Arushi Grover’s INI alumni talk: genuine relationships, strong judgment, and communicating effectively with AI systems.</p><div class="tags"><span class="tag">CMU Silicon Valley</span><span class="tag">Artificial intelligence</span><span class="tag">Learning</span></div><a class="read sans" href="Posts/Post5-ini-alumni-ai-judgment/index.html">Alumni advice <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="Silicon Valley" data-category="Visits">
+<a class="card-art" href="Posts/Post4-stanford-ai-bio/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post4-stanford-ai-bio/images/aixbio-stanford-medicine-enhanced.jpg" class="" width="1152" height="1536" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/95090368ec35-360.webp 360w, assets/responsive/95090368ec35-720.webp 720w, assets/responsive/95090368ec35-1152.webp 1152w" src="assets/responsive/95090368ec35-720.webp" alt="Stanford Medicine display wall at the AI × Bio seminar venue" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-09">September 2026</time><span>Visits</span><span class="place">Silicon Valley</span><span>2 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post4-stanford-ai-bio/index.html">At Stanford Medicine: understanding biology to point it somewhere new</a></h3><p>Reflections on an AI × Bio seminar with Naima Sharaf and Jason Sheltzer, and the connections between biological mechanisms, engineering, and AI.</p><div class="tags"><span class="tag">Stanford Medicine</span><span class="tag">AI × Bio</span><span class="tag">Drug discovery</span></div><a class="read sans" href="Posts/Post4-stanford-ai-bio/index.html">AI and biology <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="Silicon Valley" data-category="Visits">
+<a class="card-art" href="Posts/Post3-stanford-quantum-sensing/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post3-stanford-quantum-sensing/images/qfarm-workshop-arrival-enhanced.jpg" class="" width="1152" height="1536" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/1399e06663c8-360.webp 360w, assets/responsive/1399e06663c8-720.webp 720w, assets/responsive/1399e06663c8-1152.webp 1152w" src="assets/responsive/1399e06663c8-720.webp" alt="Stanford Q-FARM workshop badge and notebook held in front of the Stanford campus" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-09">September 2026</time><span>Visits</span><span class="place">Silicon Valley</span><span>1 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post3-stanford-quantum-sensing/index.html">A first visit to Stanford: quantum sensing and simulation</a></h3><p>Notes from the final afternoon of Stanford Q-FARM’s Quantum Computational Sensing workshop: two talks, a poster session, and new questions.</p><div class="tags"><span class="tag">Stanford</span><span class="tag">Quantum sensing</span><span class="tag">Quantum simulation</span></div><a class="read sans" href="Posts/Post3-stanford-quantum-sensing/index.html">Sensing workshop <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="Online" data-category="Learning">
+<a class="card-art" href="Posts/Post2-qiskit-quantum-excellence/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post2-qiskit-quantum-excellence/images/badge.png" class="badge" width="1060" height="1060" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/bba61d766cac-360.webp 360w, assets/responsive/bba61d766cac-720.webp 720w, assets/responsive/bba61d766cac-1060.webp 1060w" src="assets/responsive/bba61d766cac-720.webp" alt="IBM Qiskit Global Summer School 2026 Quantum Excellence, Advanced badge" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-09">September 2026</time><span>Learning</span><span class="place">Online</span><span>1 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post2-qiskit-quantum-excellence/index.html">Learning across the quantum stack</a></h3><p>Earning IBM Quantum’s Qiskit Global Summer School 2026 Quantum Excellence credential, and connecting the coursework to my research interests.</p><div class="tags"><span class="tag">Qiskit</span><span class="tag">IBM Quantum</span><span class="tag">Quantum chemistry</span></div><a class="read sans" href="Posts/Post2-qiskit-quantum-excellence/index.html">Summer school <span aria-hidden="true">↗</span></a></div></article><article class="post-card" data-location="New Haven" data-category="Projects">
+<a class="card-art" href="Posts/Post1-yquantum-2026/index.html" tabindex="-1" aria-hidden="true"><img data-full="Posts/Post1-yquantum-2026/images/yquantum-team-enhanced.jpg" class="" width="2048" height="1365" sizes="(max-width: 720px) 90vw, 440px" srcset="assets/responsive/04a106f6bb17-360.webp 360w, assets/responsive/04a106f6bb17-720.webp 720w, assets/responsive/04a106f6bb17-1280.webp 1280w" src="assets/responsive/04a106f6bb17-720.webp" alt="The Popeyes team at the YQuantum 2026 hackathon at Yale University" loading="lazy"></a>
+<div class="card-body"><div class="meta"><time datetime="2026-04-05">April 5, 2026</time><span>Projects</span><span class="place">New Haven</span><span>1 min read</span></div>
+<h3 class="post-title"><a href="Posts/Post1-yquantum-2026/index.html">From portfolios to quantum circuits at YQuantum</a></h3><p>Our team’s third-place project in the Capgemini and The Hartford challenge track: portfolio optimization using QAOA.</p><div class="tags"><span class="tag">QAOA</span><span class="tag">Quantum computing</span><span class="tag">Optimization</span></div><a class="read sans" href="Posts/Post1-yquantum-2026/index.html">YQuantum recap <span aria-hidden="true">↗</span></a></div></article></div><div class="empty" id="empty-results" hidden><p>No posts match your search.</p><button type="button" id="clear-search">Clear filters</button></div>
+<aside class="journal-note"><p>A place to share the work as it develops.<br>For research conversations, <a href="#contact">reach out</a>.</p></aside>
+</section><section class="content-section view" id="recruiters" hidden aria-labelledby="recruiters-title">
+        <h2 class="section-label" id="recruiters-title">For recruiters</h2>
+        <p>Download my résumé for an overview of my work, or my academic CV for the full research and publication record.</p>
+        <div class="document-grid" data-reveal>
+          <article class="document-card">
+            <h3>Industry résumé</h3>
+            <p>A one-page overview of my independent research, quantum computing projects, and technical skills.</p>
+            <div class="actions"><a class="button primary" href="Tanish_Rajpal_Resume.pdf?v=39a60c806e19" download>Download résumé <span aria-hidden="true">&nbsp;↓</span></a></div>
+            <a class="document-preview sans" href="Tanish_Rajpal_Resume.pdf?v=39a60c806e19" target="_blank" rel="noopener noreferrer">View résumé PDF ↗</a>
+          </article>
+          <article class="document-card">
+            <h3>Academic CV</h3>
+            <p>My full academic background, research experience, publications, teaching, and selected projects.</p>
+            <div class="actions"><a class="button" href="Tanish_Rajpal_CV.pdf?v=4f1fb7c5920d" download>Download academic CV <span aria-hidden="true">&nbsp;↓</span></a></div>
+            <a class="document-preview sans" href="Tanish_Rajpal_CV.pdf?v=4f1fb7c5920d" target="_blank" rel="noopener noreferrer">View academic CV PDF ↗</a>
+          </article>
+        </div>
+        <p class="document-note sans">PDF downloads · Updated December 18, 2026 · <a href="#reach">Send a message ↗</a></p>
+      </section>
+
+      <section class="content-section view" id="contact" hidden>
+        <h2 class="section-label">Contact</h2>
+        <div class="contact-card" data-reveal>
+          <div>
+            <h3>Let's talk about quantum information systems.</h3>
+            <p>I am applying to PhD programs for Fall 2027 and welcome conversations about reliable quantum networks, quantum error correction, and quantum algorithms for chemistry.</p>
+          </div>
+          <div class="actions">
+            <a class="button primary" href="#reach">Write a message</a>
+            <a class="button" href="mailto:trajpal@andrew.cmu.edu">Email directly</a>
+          </div>
+        </div>
+        <p class="sans" style="margin-top:18px;font-size:13px">
+          <a href="https://github.com/tanishsinghrajpal1029" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span aria-hidden="true"> · </span>
+          <a href="https://www.linkedin.com/in/tanish-singh-rajpal" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <span aria-hidden="true"> · </span>
+          <a href="Tanish_Rajpal_CV.pdf?v=4f1fb7c5920d" download>Academic CV ↓</a>
+          <span aria-hidden="true"> · </span>
+          <a href="Tanish_Rajpal_Resume.pdf?v=39a60c806e19" download>Résumé</a>
+        </p>
+      </section>
+
+      <section class="content-section view" id="reach" hidden><header class="reachout-hero" data-reveal>
+        <p class="eyebrow">Reach out</p>
+        <h2>Let's talk about <em>research.</em></h2>
+        <p class="hero-copy">I welcome thoughtful conversations about PhD research, quantum networking, reinforcement learning for quantum systems, and quantum algorithms.</p>
+      </header>
+
+      <section class="reachout-grid" aria-label="Contact Tanish Singh Rajpal">
+        <aside class="contact-panel" data-reveal>
+          <span class="status-pill">Open to research conversations</span>
+          <h3>Get in touch</h3>
+          <p>I am applying to PhD programs for Fall 2027 and welcome conversations with researchers and prospective advisors.</p>
+
+          <div class="contact-stack">
+            <div class="contact-item">
+              <span class="contact-icon" aria-hidden="true">@</span>
+              <a href="mailto:trajpal@andrew.cmu.edu" style="color:inherit;text-decoration:none">
+                <span class="contact-label">Email</span>
+                <span class="contact-value">trajpal@andrew.cmu.edu</span>
+              </a>
+              <button class="copy-email" type="button" aria-label="Copy email address" title="Copy email address">Copy</button>
+            </div>
+
+            <div class="contact-item">
+              <span class="contact-icon" aria-hidden="true">⌖</span>
+              <div>
+                <span class="contact-label">Academic home</span>
+                <span class="contact-value">CMU · Pittsburgh, Pennsylvania</span>
+              </div>
+              <span aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <p class="panel-label">Elsewhere</p>
+          <div class="social-grid">
+            <a class="social-link" href="https://github.com/tanishsinghrajpal1029" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="social-link" href="https://www.linkedin.com/in/tanish-singh-rajpal" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          </div>
+
+          <p class="panel-label">Research interests</p>
+          <div class="interest-list" aria-label="Research interests">
+            <span>Quantum networking</span>
+            <span>Reinforcement learning</span>
+            <span>Quantum error correction</span>
+            <span>Quantum algorithms</span>
+            <span>Post-quantum security</span>
+          </div>
+        </aside>
+
+        <div class="message-panel" data-reveal>
+          <h3>Send a message</h3>
+          <p>Tell me what you would like to discuss.</p>
+
+          <form class="form-grid" id="contact-form" action="https://formspree.io/f/xgaelgjg" method="post">
+            <input type="hidden" name="_subject" value="New message from tanishsinghrajpal.com">
+            <div class="honeypot" aria-hidden="true">
+              <label for="company-website">Leave this field empty</label>
+              <input id="company-website" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="name">Name *</label>
+              <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+            </div>
+
+            <div class="field">
+              <label for="email">Email *</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="field full">
+              <label for="category">What would you like to discuss?</label>
+              <select id="category" name="category">
+                <option>PhD research</option>
+                <option>Research collaboration</option>
+                <option>Academic event or speaking</option>
+                <option>General inquiry</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="subject">Subject *</label>
+              <input id="subject" name="subject" type="text" placeholder="A short description" required>
+            </div>
+
+            <div class="field full">
+              <label for="message">Message *</label>
+              <textarea id="message" name="message" placeholder="Share the context, question, or research idea…" required></textarea>
+            </div>
+
+            <button class="send-button" type="submit"><span aria-hidden="true">↗</span> <span class="send-label">Send message</span></button>
+            <p class="form-note">Your message will be delivered directly. Your email application will not open.</p>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            <div class="form-success" id="form-success" role="status" aria-live="polite" tabindex="-1" hidden>
+              <strong>Message sent.</strong>
+              <span>Thank you—I’ll get back to you as soon as I can.</span>
+              <a href="index.html">Return to homepage →</a>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      </section><footer><a href="#intro">© Tanish Singh Rajpal</a><a href="#projects">All projects</a><a href="#experience">Work history</a><a href="#recognition">Awards</a><a href="#contact">Contact options ↗</a><a href="privacy.html">Privacy policy</a></footer></main><script defer src="controls.js?v=unified1"></script><script defer src="assets/guide.js?v=hierarchy1"></script><script defer src="prism.js?v=hierarchy1"></script><script defer src="inside.js?v=hierarchy1"></script><script defer src="/assets/analytics.js?v=observatory5"></script></body></html>

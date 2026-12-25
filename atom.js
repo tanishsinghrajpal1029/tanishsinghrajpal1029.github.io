@@ -43,7 +43,7 @@
       kind: 'Research interest · reliable computation',
       title: 'Quantum error correction',
       description: 'I want to study how learning and inference can help protect quantum information. My notes explore error-correcting codes, noisy hardware, and autonomous correction.',
-      link: 'Posts/Post7-autoqec-stanford/index.html', label: 'Read my QEC notes ↗', color: '#91bdec'
+      link: '/Posts/Post7-autoqec-stanford/index.html', label: 'Read my QEC notes ↗', color: '#91bdec'
     }
   };
   function selectNode(node) {

@@ -197,11 +197,11 @@ function frame(now){
 const preview=document.createElement('div')
 preview.id='peek';preview.hidden=true;q('.railguide').prepend(preview)
 const snippets=[
- ['Posts/Post9-certifying-entanglement/images/two-layer-certification.png','Can we trust an entangled pair?','Network verification'],
+ ['/Posts/Post9-certifying-entanglement/images/two-layer-certification.png','Can we trust an entangled pair?','Network verification'],
  ['','How do molecular models preserve symmetry?','Hamiltonians'],
- ['assets/last-call.webp','One call. Two doors. A quantum horror game.','The Last Call'],
- ['assets/team.webp','Lab visits, hackathons and conversations','15 stories'],
- ['assets/portrait-mini.webp','From computer engineering to quantum networks','My story']]
+ ['/assets/last-call.webp','One call. Two doors. A quantum horror game.','The Last Call'],
+ ['/assets/team.webp','Lab visits, hackathons and conversations','15 stories'],
+ ['/assets/portrait-mini.webp','From computer engineering to quantum networks','My story']]
 function highlight(i){
  if(i===active)return
  preview.hidden=i<0

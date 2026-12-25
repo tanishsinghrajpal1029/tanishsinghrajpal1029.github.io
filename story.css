@@ -21,9 +21,9 @@ canvas{position:absolute;width:100%;height:100%;touch-action:pan-y;cursor:crossh
 .story section>*{pointer-events:auto}
 small,.chapter,.unused{font:11px/1.6 var(--font-sans);letter-spacing:.1em;text-transform:uppercase}
 small{color:var(--accent)}small:before{content:'✦';padding-right:11px}
-.story h1,.story h2{font:400 min(8.6vw,16vh)/.92 var(--font-sans);letter-spacing:-.07em;margin:27px 0 29px}
-.story em{font-weight:400;color:#c4d8ff}h2 .story em{color:var(--accent)}
-.story h2{font-size:min(6.15vw,11vh);line-height:.99;max-width:45vw}
+.story h1,.story :is(h2,h1:where([data-heading])){font:400 min(8.6vw,16vh)/.92 var(--font-sans);letter-spacing:-.07em;margin:27px 0 29px}
+.story em{font-weight:400;color:#c4d8ff}:is(h2,h1:where([data-heading])) .story em{color:var(--accent)}
+.story :is(h2,h1:where([data-heading])){font-size:min(6.15vw,11vh);line-height:.99;max-width:45vw}
 .story p{width:min(39vw,490px);font-size:clamp(17px,1.4vw,23px);letter-spacing:-.014em;margin:0 0 32px;color:var(--muted)}
 .link{font-size:15px;border-bottom:1px solid var(--accent);padding:8px 0}.link span{margin-left:18px;color:var(--accent)}
 .chapter{position:fixed;bottom:12%;left:6%;z-index:3;gap:12px}
@@ -40,7 +40,7 @@ nav{font-size:12px;gap:14px}.logo{font-size:21px}
 #panel{bottom:0;width:88%;padding-top:4px;gap:8px}#panel button,#caption{font-size:11px}
 .story{padding-top:calc(40svh + 53px)}
 .story section{min-height:60svh;justify-content:start;padding:27px 6% 105px}
-.story h1,.story h2{font-size:min(13vw,8vh);margin:15px 0 18px;max-width:100%}.story h2{font-size:min(11vw,7.5vh)}
+.story h1,.story :is(h2,h1:where([data-heading])){font-size:min(13vw,8vh);margin:15px 0 18px;max-width:100%}.story :is(h2,h1:where([data-heading])){font-size:min(11vw,7.5vh)}
 .story p{width:100%;max-width:520px;font-size:16px;margin-bottom:12px}small{font-size:10px}
 .unused,.chapter{display:none}article{width:100%}
 }

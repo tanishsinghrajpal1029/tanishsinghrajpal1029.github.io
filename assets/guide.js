@@ -2,7 +2,27 @@
   const script = document.currentScript;
   if (!script || document.querySelector('.site-guide')) return;
   const root = new URL('../', script.src);
-  const asset = path => new URL(path, root).href;
+  const routes = {
+  "intro": "/",
+  "about": "/about/",
+  "research": "/research/",
+  "chemistry-research": "/research/chemistry/",
+  "security-research": "/research/security/",
+  "publications": "/publications/",
+  "projects": "/projects/",
+  "experience": "/experience/",
+  "recognition": "/recognition/",
+  "posts": "/writing/",
+  "recruiters": "/resume/",
+  "contact": "/contact/",
+  "reach": "/contact/message/",
+  "map": "/interactive-atom/",
+  "carton": "/carton-experiment/",
+  "work": "/#work",
+  "research-atom": "/interactive-atom/#research-atom",
+  "entanglement-research": "/research/"
+};
+  const asset = path => new URL(path.startsWith("index.html#") && routes[path.slice(11)] || path, root).href;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
   stylesheet.href = asset('assets/spectrum-guide.css?v=answers1');
@@ -127,7 +147,7 @@
       const itemTitles = [...section.querySelectorAll('article.entry h3, .row h3, article.publication .citation')]
         .map(heading => compact(heading.textContent));
       entries.push({
-        title: section.querySelector('h2')?.textContent || id,
+        title: section.querySelector('h1,h2')?.textContent || id,
         summary: excerpt(itemTitles.length ? itemTitles.join(' · ') : section.querySelector('.lede, p')?.textContent || section.textContent),
         search: section.textContent,
         href: asset(`index.html#${id}`),
@@ -1947,7 +1967,7 @@
   // Clicking Home again while already at #intro does not fire hashchange.
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
-    if(event.target.closest?.('a[href="#intro"]'))collapseOnHome()
+    if(event.target.closest?.('a[data-route="intro"]'))collapseOnHome()
   })
   // Back/forward cache can restore a page from before a reset.
   addEventListener('pageshow',e=>{

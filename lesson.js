@@ -94,7 +94,7 @@ function evidence(){
  <div class="choices"><button id="every">“Every pair is good.”</button><button id="average">“We have evidence about the average.”</button><button id="none">“We learned nothing.”</button></div>
  ${answer<0?'':`<p class="response" role="status">${['A faulty pair could still be sitting in the untested group. The tests can’t give each remaining pair a clean bill of health.','Exactly. A private random sample gives us evidence about the group, even though we never measured the pairs being delivered.','A random test is more likely to expose a batch with many faults. That tells us something about the group, even when we can’t identify each faulty pair.'][answer]}</p>
  <p class="note">In my work with Prof. Michael Mattarock, trusted measurements and fresh, hidden choices let us calculate a lower bound on average fidelity, a measure of how close the kept pairs are to the intended state. A per-pair promise requires additional assumptions about the source. The egg calculation alone gives no quantum fidelity bound.</p>
- <div class="next"><a href="#entanglement-research">Explore the IonQ study ↗</a><a class="secondary" href="Posts/Post9-certifying-entanglement/index.html">Read the research note ↗</a><button id="restart" class="secondary">Start over</button></div>`}`
+ <div class="next"><a href="#entanglement-research">Explore the IonQ study ↗</a><a class="secondary" href="/Posts/Post9-certifying-entanglement/index.html">Read the research note ↗</a><button id="restart" class="secondary">Start over</button></div>`}`
 }
 function go(i){step=i;render();scrollTo({top:0,behavior:'instant'})}
 function render(){

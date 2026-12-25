@@ -58,7 +58,7 @@
   function count() {
     if (excluded()) return;
     const post = location.pathname.match(/^\/Posts\/(Post(?:[1-9]|1[0-5])-[a-z0-9-]+)\//);
-    const hash = location.hash.slice(1);
+    const hash = location.hash.slice(1) || document.body.dataset.section;
     const page = post ? post[1] : location.pathname.startsWith('/Posts/') ? 'posts' :
       location.pathname === '/contact.html' ? 'contact' : allowed.has(hash) ? hash : 'home';
     let entry = true, from = '', visit;

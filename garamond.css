@@ -11,8 +11,8 @@ body.page:has(.view:is(#about,#research,#posts,[id]):not([hidden])) main.wrap .s
  font:500 clamp(40px,4.9vw,74px)/1.04 var(--display);letter-spacing:-.022em
 }
 @media(max-width:840px){body.page:has(.view:is(#about,#research,#posts,[id]):not([hidden])) main.wrap .spectrum-band .page-name{font-size:clamp(32px,9.35vw,48px)}}
-body :is(main,.article-main) :is(h1,h2,h3):not(.subheading,.section-label),
-body.page #intro .strip-head h2,
+body :is(main,.article-main) :is(h1,:is(h2,h1:where([data-heading])),h3):not(.subheading,.section-label),
+body.page #intro .strip-head :is(h2,h1:where([data-heading])),
 body.page #posts .post-card h3,
 body.page #recognition .row h3,
 body.page #contact .contact-card h3,
@@ -20,9 +20,9 @@ body.page #publications .citation em,
 body.page #projects .row h3,
 body.page #research .research-copy h3,
 body.page.reading .article-main .article-header h1,
-body.page.reading .article-main .prose :is(h2,h3),
-body.page.privacy :is(h1,h2),
-body #lesson h1,body #lesson h2{
+body.page.reading .article-main .prose :is(:is(h2,h1:where([data-heading])),h3),
+body.page.privacy :is(h1,:is(h2,h1:where([data-heading]))),
+body #lesson h1,body #lesson :is(h2,h1:where([data-heading])){
  font-family:var(--display)!important;font-weight:500!important;letter-spacing:-.02em!important;line-height:1.1!important
 }
 body.page.reading .article-main .article-header h1{font-size:clamp(38px,4.8vw,65px);text-wrap:balance}

@@ -28,7 +28,7 @@ body.page .site-guide .site-guide__form button,body.page .site-guide .site-guide
 .beam-links a[aria-current]:after{content:'←';font-size:12px}
 .quiet .spark,.quiet .atom-trace{animation-play-state:paused}
 .edition .view.content-section{padding:32px 0 45px}
-.edition .section-label,#posts>.intro h2,#posts>.intro .eyebrow,.profile-feature .photo-index{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden;margin:0;padding:0}
+.edition .section-label,#posts>.intro :is(h2,h1:where([data-heading])),#posts>.intro .eyebrow,.profile-feature .photo-index{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden;margin:0;padding:0}
 .related,.picker,.subjects{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .related a,.picker button,.subjects a,.lucky,.return,.explore-diagram,.try{border-radius:50px;border:1px solid var(--line);padding:10px 17px;font:14px var(--font-sans);background:#ffffff04;transition:background .18s,color .18s,border-color .18s}
 .wrap .related a,.picker button,.wrap .subjects a{color:#c9d0e2}
@@ -220,7 +220,7 @@ body:not(.landing) .wrap .contact-item a{overflow-wrap:anywhere;min-width:0}
 .section-find::backdrop{background:#0102119e;backdrop-filter:blur(10px)}
 .section-find .tagline-mini:before{background:var(--accent);box-shadow:0 0 13px var(--accent)}
 .section-find .find-close{position:absolute;right:14px;top:10px;font-size:26px;line-height:1;padding:8px;color:#c8cede}
-.section-find h2{font:500 clamp(26px,4vw,34px)/1.09 var(--font-sans);letter-spacing:-.05em;margin:22px 0;text-wrap:balance}
+.section-find :is(h2,h1:where([data-heading])){font:500 clamp(26px,4vw,34px)/1.09 var(--font-sans);letter-spacing:-.05em;margin:22px 0;text-wrap:balance}
 .section-find p{font:17px/1.55 var(--font-sans);color:#c8cede}
 .section-find footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-top:24px;padding:0;border:0}
 .section-find footer button{font:14px var(--font-sans);padding:8px 0}

@@ -16,12 +16,13 @@ for(const path of files.filter(p=>p.endsWith('.css')||p.endsWith('.html'))){
   }
 }
 const engine=process.argv[2] || 'chromium'
-const input={pages,widths:[...widths].sort((a,b)=>a-b)}
+const paths=JSON.parse(readFileSync('controls.js','utf8').split('const paths = ')[1].split('\n//')[0])
+const input={paths,pages,widths:[...widths].sort((a,b)=>a-b)}
 const origin='http://127.0.0.1:8845'
 const url=origin+'/.github/layout/frame.html'
 
 // This function runs inside each browser. Keep it independent of Node.
-async function scan({pages,widths}){
+async function scan({paths,pages,widths}){
     const frame=document.querySelector('iframe')
     let doc, route, width, count=0
     const issues=new Map()
@@ -48,13 +49,13 @@ async function scan({pages,widths}){
       size(369)
       // The legacy links refresh immediately. Waiting on the discarded
       // document's fonts.ready can hang Firefox indefinitely.
-      const redirects={'contact.html':'#reach','Posts/index.html':'#posts'}
+      const redirects={'contact.html':paths.reach,'Posts/index.html':paths.posts}
       await new Promise((resolve,reject)=>{
         const timer=setTimeout(()=>reject(Error('Timed out loading '+path)),30000)
         frame.onload=()=>{
           if(redirects[path]){
             if(frame.contentDocument.querySelector('meta[http-equiv="refresh" i]'))return
-            if(frame.contentWindow.location.hash!==redirects[path]){
+            if(frame.contentWindow.location.pathname!==redirects[path]){
               clearTimeout(timer)
               return reject(Error('Wrong redirect for '+path))
             }
@@ -73,12 +74,9 @@ async function scan({pages,widths}){
       if(!doc.body.innerText.trim()) throw Error('Empty page '+path)
     }
     async function navigate(id){
-      route='#'+id
-      const win=frame.contentWindow
-      if(win.location.hash!==route) await new Promise(resolve=>{
-        win.addEventListener('hashchange',resolve,{once:true})
-        win.location.hash=id
-      })
+      if(!paths[id])throw Error('Missing URL for '+id)
+      await load(paths[id].slice(1)+'index.html')
+      route=paths[id]
       const target=doc.getElementById(id)
       if(!target?.getClientRects().length) throw Error('Route did not open '+route)
       return target.closest('.view')
@@ -109,7 +107,7 @@ async function scan({pages,widths}){
       if(doc.documentElement.scrollWidth>width+1) issue('horizontal overflow')
       if(width<=720 && doc.querySelector('.top nav #menu')){
         for(const id of ['about','research']){
-          const link=doc.querySelector('.top nav > a[href$="#'+id+'"]')
+          const link=doc.querySelector('.top nav > a[data-route="'+id+'"]')
           if(!link?.getBoundingClientRect().width)issue('missing mobile link '+id)
         }
       }
@@ -230,26 +228,27 @@ async function run(){
       await page.locator('.site-guide__close').click()
       const routes=await page.locator('.view:not(#intro),.research-card').evaluateAll(nodes=>nodes.map(n=>n.id))
       for(const id of routes){
-        await page.evaluate(id=>{location.hash=id},id)
+        await page.goto(origin+paths[id])
+        if(await page.locator('.scene-art canvas').count())throw Error('Scene rendered before click on '+id)
         await page.locator('#'+id).waitFor({state:'visible'})
         if(id==='map'||id==='carton')await page.locator('#'+id+'[data-activity="ready"]').waitFor()
         await page.locator('.reveal-scene[aria-expanded="false"]').click()
         await page.locator('.scene-art canvas').waitFor({state:'visible'})
       }
       for(const path of deferred){
-        if(requested.filter(p=>p===path).length!==1)throw Error('Expected one request for '+path)
+        if(requested.filter(p=>p===path).length!==(path==='/scenes.js'?routes.length:1))throw Error('Expected one request for '+path)
       }
       await page.locator('.motion-key').click()
       await page.locator('.motion-key').click()
-      await page.locator('.top nav a[href="#posts"]').click()
+      await page.locator('.top nav a[data-route="posts"]').click()
       await page.locator('#posts .post-title a[href*="Post14-"]').click()
-      await page.waitForURL('**/Posts/Post14-*/index.html')
+      await page.waitForURL('**/Posts/Post14-*/')
       await page.locator('.reveal-scene').click()
       await page.locator('.scene-art canvas').waitFor({state:'visible'})
       await page.locator('a[href*="../Post9-"]').first().click()
       await page.waitForURL('**/Posts/Post9-*/index.html')
       await page.goBack()
-      await page.waitForURL('**/Posts/Post14-*/index.html')
+      await page.waitForURL('**/Posts/Post14-*/')
       await page.goForward()
       await page.waitForURL('**/Posts/Post9-*/index.html')
       await page.locator('.back').click()
