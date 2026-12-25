@@ -43,33 +43,42 @@ async function scan({pages,widths}){
       // Flush the parent layout before measuring the child viewport.
       if(frame.offsetWidth!==x || frame.contentWindow.innerWidth!==x) throw Error('Viewport did not resize to '+x)
     }
-    async function bounded(promise,label){
-      let timer
-      try {
-        return await Promise.race([promise,new Promise((_,reject)=>{
-          timer=setTimeout(()=>reject(Error('Navigation stalled at '+label)),8000)
-        })])
-      } finally { clearTimeout(timer) }
-    }
     async function load(path){
       route=path
       size(369)
-      await bounded(new Promise(resolve=>{frame.onload=resolve;frame.src='/'+path+'?test=1'}),path)
+      // The legacy links refresh immediately. Waiting on the discarded
+      // document's fonts.ready can hang Firefox indefinitely.
+      const redirects={'contact.html':'#reach','Posts/index.html':'#posts'}
+      await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('Timed out loading '+path)),30000)
+        frame.onload=()=>{
+          if(redirects[path]){
+            if(frame.contentDocument.querySelector('meta[http-equiv="refresh" i]'))return
+            if(frame.contentWindow.location.hash!==redirects[path]){
+              clearTimeout(timer)
+              return reject(Error('Wrong redirect for '+path))
+            }
+          }
+          clearTimeout(timer)
+          resolve()
+        }
+        frame.src='/'+path+'?test=1'
+      })
       doc=frame.contentDocument
       const style=doc.createElement('style')
       style.textContent='*{transition:none!important;animation:none!important;scroll-behavior:auto!important}'
       doc.head.append(style)
-      await bounded(doc.fonts.ready,path+' fonts')
+      await doc.fonts.ready
       if(doc.querySelector('audio') || [...doc.querySelectorAll('link[href],script[src]')].some(n=>/\.mp3(?:\?|$)/i.test(n.href||n.src))) throw Error('Unexpected audio on '+path)
       if(!doc.body.innerText.trim()) throw Error('Empty page '+path)
     }
     async function navigate(id){
       route='#'+id
       const win=frame.contentWindow
-      if(win.location.hash!==route) await bounded(new Promise(resolve=>{
+      if(win.location.hash!==route) await new Promise(resolve=>{
         win.addEventListener('hashchange',resolve,{once:true})
         win.location.hash=id
-      }),route)
+      })
       const target=doc.getElementById(id)
       if(!target?.getClientRects().length) throw Error('Route did not open '+route)
       return target.closest('.view')
@@ -291,47 +300,20 @@ async function run(){
   const builder=new Builder().forBrowser(engine)
   if(engine==='firefox'){
     const firefox=await import('selenium-webdriver/firefox.js')
-    builder.setFirefoxOptions(new firefox.Options().addArguments('-headless')
-      .setPreference('network.proxy.type',1)
-      .setPreference('network.proxy.http','127.0.0.1').setPreference('network.proxy.http_port',1)
-      .setPreference('network.proxy.ssl','127.0.0.1').setPreference('network.proxy.ssl_port',1)
-      .setPreference('network.proxy.no_proxies_on','localhost,127.0.0.1'))
+    builder.setFirefoxOptions(new firefox.Options().addArguments('-headless'))
   }
   const driver=await builder.build()
   try {
     const caps=await driver.getCapabilities()
     console.log(caps.getBrowserName(),caps.getBrowserVersion())
-    await driver.manage().setTimeouts({script:engine==='firefox'?45000:420000,pageLoad:30000})
-    // Bound Firefox's layout history and time each batch separately.
-    // Each width still runs every route, article and diagram check.
-    const totals={count:0,errors:[]}
-    const batchSize=engine==='firefox'?16:input.widths.length
-    for(let start=0;start<input.widths.length;start+=batchSize){
-      const batch=input.widths.slice(start,start+batchSize)
-      console.log('Checking widths',batch.join(', '))
-      let result
-      for(let attempt=1;attempt<=3;attempt++){
-        await driver.get(url)
-        try {
-          result=await driver.executeAsyncScript(`
-            const done=arguments[arguments.length-1];
-            (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
-          `,{pages:input.pages,widths:batch})
-          if(engine==='firefox'&&result.failure?.startsWith('Error: Navigation stalled')&&attempt<3){
-            console.warn(result.failure)
-            continue
-          }
-          break
-        } catch(err) {
-          if(engine!=='firefox'||err.name!=='ScriptTimeoutError'||attempt===3) throw err
-          console.warn('Firefox script timed out. Reloading and repeating the entire batch.')
-        }
-      }
-      if(result.failure) throw Error(result.failure)
-      totals.count+=result.count
-      totals.errors.push(...result.errors)
-    }
-    return totals
+    await driver.manage().setTimeouts({script:420000,pageLoad:30000})
+    await driver.get(url)
+    const result=await driver.executeAsyncScript(`
+      const done=arguments[arguments.length-1];
+      (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
+    `,input)
+    if(result.failure) throw Error(result.failure)
+    return result
   } finally {await driver.quit()}
 }
 
