@@ -43,25 +43,33 @@ async function scan({pages,widths}){
       // Flush the parent layout before measuring the child viewport.
       if(frame.offsetWidth!==x || frame.contentWindow.innerWidth!==x) throw Error('Viewport did not resize to '+x)
     }
+    async function bounded(promise,label){
+      let timer
+      try {
+        return await Promise.race([promise,new Promise((_,reject)=>{
+          timer=setTimeout(()=>reject(Error('Navigation stalled at '+label)),8000)
+        })])
+      } finally { clearTimeout(timer) }
+    }
     async function load(path){
       route=path
       size(369)
-      await new Promise(resolve=>{frame.onload=resolve;frame.src='/'+path+'?test=1'})
+      await bounded(new Promise(resolve=>{frame.onload=resolve;frame.src='/'+path+'?test=1'}),path)
       doc=frame.contentDocument
       const style=doc.createElement('style')
       style.textContent='*{transition:none!important;animation:none!important;scroll-behavior:auto!important}'
       doc.head.append(style)
-      await doc.fonts.ready
+      await bounded(doc.fonts.ready,path+' fonts')
       if(doc.querySelector('audio') || [...doc.querySelectorAll('link[href],script[src]')].some(n=>/\.mp3(?:\?|$)/i.test(n.href||n.src))) throw Error('Unexpected audio on '+path)
       if(!doc.body.innerText.trim()) throw Error('Empty page '+path)
     }
     async function navigate(id){
       route='#'+id
       const win=frame.contentWindow
-      if(win.location.hash!==route) await new Promise(resolve=>{
+      if(win.location.hash!==route) await bounded(new Promise(resolve=>{
         win.addEventListener('hashchange',resolve,{once:true})
         win.location.hash=id
-      })
+      }),route)
       const target=doc.getElementById(id)
       if(!target?.getClientRects().length) throw Error('Route did not open '+route)
       return target.closest('.view')
@@ -283,7 +291,11 @@ async function run(){
   const builder=new Builder().forBrowser(engine)
   if(engine==='firefox'){
     const firefox=await import('selenium-webdriver/firefox.js')
-    builder.setFirefoxOptions(new firefox.Options().addArguments('-headless'))
+    builder.setFirefoxOptions(new firefox.Options().addArguments('-headless')
+      .setPreference('network.proxy.type',1)
+      .setPreference('network.proxy.http','127.0.0.1').setPreference('network.proxy.http_port',1)
+      .setPreference('network.proxy.ssl','127.0.0.1').setPreference('network.proxy.ssl_port',1)
+      .setPreference('network.proxy.no_proxies_on','localhost,127.0.0.1'))
   }
   const driver=await builder.build()
   try {
@@ -305,6 +317,10 @@ async function run(){
             const done=arguments[arguments.length-1];
             (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
           `,{pages:input.pages,widths:batch})
+          if(engine==='firefox'&&result.failure?.startsWith('Error: Navigation stalled')&&attempt<3){
+            console.warn(result.failure)
+            continue
+          }
           break
         } catch(err) {
           if(engine!=='firefox'||err.name!=='ScriptTimeoutError'||attempt===3) throw err
