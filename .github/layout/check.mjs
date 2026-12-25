@@ -290,13 +290,23 @@ async function run(){
     const caps=await driver.getCapabilities()
     console.log(caps.getBrowserName(),caps.getBrowserVersion())
     await driver.manage().setTimeouts({script:420000,pageLoad:30000})
-    await driver.get(url)
-    const result=await driver.executeAsyncScript(`
-      const done=arguments[arguments.length-1];
-      (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
-    `,input)
-    if(result.failure) throw Error(result.failure)
-    return result
+    // Bound Firefox's layout history and time each batch separately.
+    // Each width still runs every route, article and diagram check.
+    const totals={count:0,errors:[]}
+    const batchSize=engine==='firefox'?16:input.widths.length
+    for(let start=0;start<input.widths.length;start+=batchSize){
+      const batch=input.widths.slice(start,start+batchSize)
+      console.log('Checking widths',batch.join(', '))
+      await driver.get(url)
+      const result=await driver.executeAsyncScript(`
+        const done=arguments[arguments.length-1];
+        (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
+      `,{pages:input.pages,widths:batch})
+      if(result.failure) throw Error(result.failure)
+      totals.count+=result.count
+      totals.errors.push(...result.errors)
+    }
+    return totals
   } finally {await driver.quit()}
 }
 
