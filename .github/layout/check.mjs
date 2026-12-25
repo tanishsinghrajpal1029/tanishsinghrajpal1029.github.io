@@ -289,7 +289,7 @@ async function run(){
   try {
     const caps=await driver.getCapabilities()
     console.log(caps.getBrowserName(),caps.getBrowserVersion())
-    await driver.manage().setTimeouts({script:420000,pageLoad:30000})
+    await driver.manage().setTimeouts({script:engine==='firefox'?45000:420000,pageLoad:30000})
     // Bound Firefox's layout history and time each batch separately.
     // Each width still runs every route, article and diagram check.
     const totals={count:0,errors:[]}
@@ -297,11 +297,20 @@ async function run(){
     for(let start=0;start<input.widths.length;start+=batchSize){
       const batch=input.widths.slice(start,start+batchSize)
       console.log('Checking widths',batch.join(', '))
-      await driver.get(url)
-      const result=await driver.executeAsyncScript(`
-        const done=arguments[arguments.length-1];
-        (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
-      `,{pages:input.pages,widths:batch})
+      let result
+      for(let attempt=1;attempt<=3;attempt++){
+        await driver.get(url)
+        try {
+          result=await driver.executeAsyncScript(`
+            const done=arguments[arguments.length-1];
+            (${scan})(arguments[0]).then(done,err=>done({failure:String(err)+' '+err.stack}))
+          `,{pages:input.pages,widths:batch})
+          break
+        } catch(err) {
+          if(engine!=='firefox'||err.name!=='ScriptTimeoutError'||attempt===3) throw err
+          console.warn('Firefox script timed out. Reloading and repeating the entire batch.')
+        }
+      }
       if(result.failure) throw Error(result.failure)
       totals.count+=result.count
       totals.errors.push(...result.errors)
