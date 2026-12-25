@@ -242,7 +242,7 @@ async function run(){
       await page.locator('.motion-key').click()
       await page.locator('.motion-key').click()
       await page.locator('.top nav a[href="#posts"]').click()
-      await page.locator('#posts h2 a[href*="Post14-"]').click()
+      await page.locator('#posts .post-title a[href*="Post14-"]').click()
       await page.waitForURL('**/Posts/Post14-*/index.html')
       await page.locator('.reveal-scene').click()
       await page.locator('.scene-art canvas').waitFor({state:'visible'})

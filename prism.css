@@ -104,7 +104,7 @@ body.landing{overflow-x:clip}
 @media(hover:none){.railguide:has(#peek:not([hidden]))>button{display:block}#peek{display:none}}
 /* Shared hierarchy for the portfolio and article reader. */
 .edition .section-label,.article-main h1,.edition .intro h2,.edition .reachout-hero h2,#lesson h1{font-weight:600;letter-spacing:-.055em;line-height:1.06}
-.edition h3,.edition .post-card h2,.article-main h2,.article-main h3{font-weight:500;letter-spacing:-.035em;line-height:1.16}
+.edition h3,.edition .post-card h3,.article-main h2,.article-main h3{font-weight:500;letter-spacing:-.035em;line-height:1.16}
 .about-copy p,.prose p,.prose li{font-size:clamp(17px,1.3vw,19px);line-height:1.62;letter-spacing:-.01em}
 .wrap .about-copy p{font-size:clamp(17px,1.3vw,19px);line-height:1.62;margin:0 0 1.2em}
 .about-layout{align-items:start}

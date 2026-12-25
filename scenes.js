@@ -79,7 +79,7 @@ export function setupScenes({q,all,band,paths,reduce,article,motion,state,games,
    case 'posts':{
     const cards=all('.post-card'),cats=[...new Set(cards.map(p=>p.dataset.category))]
     items=cards.map((p,i)=>{
-     const a=q('h2 a',p),x=32+26.85*i,y=95+sin(i*1.3)*40+(i%2?21:-21)
+     const a=q('.post-title a',p),x=32+26.85*i,y=95+sin(i*1.3)*40+(i%2?21:-21)
      if(!p.hidden)button(i,'Open post '+(i+1),x,y,27,50,()=>a.click(),a.textContent)
      return {x,y,color:colors[cats.indexOf(p.dataset.category)],hidden:p.hidden}
     })

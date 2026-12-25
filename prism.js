@@ -244,9 +244,9 @@ let bag=[]
 function surprise(){
  if(!bag.length)bag=archive.slice()
  const item=bag.splice(Math.floor(random()*bag.length),1)[0]
- dialog.querySelector('h2').textContent=item.querySelector('h2').textContent
+ dialog.querySelector('h2').textContent=item.querySelector('.post-title').textContent
  dialog.querySelector('p').textContent=item.querySelector('p').textContent
- q('#visit').href=item.querySelector('h2 a').href
+ q('#visit').href=item.querySelector('.post-title a').href
  if(!dialog.open)dialog.showModal()
 }
 q('#random').onclick=q('.glass').onclick=q('#another').onclick=surprise

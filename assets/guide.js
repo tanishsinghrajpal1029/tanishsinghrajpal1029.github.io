@@ -154,7 +154,7 @@
     });
     const postEntries = [];
     posts.querySelectorAll('.post-card').forEach(card => {
-      const link = card.querySelector('h2 a');
+      const link = card.querySelector('.post-title a');
       if (!link) return;
       postEntries.push({
         title: compact(link.textContent),
@@ -1256,7 +1256,7 @@
       add('What does he model in chemistry?',{command:'Chemistry'})
       add('What is his thesis about?',{command:'Security'})
     }else if(key==='posts'){
-      const cards=visible('#posts .post-card:not([hidden]) h2 a')
+      const cards=visible('#posts .post-card:not([hidden]) .post-title a')
       const stories=cards.map(a=>catalog.find(e=>e.kind==='post'&&new URL(e.href).pathname===new URL(a.href,location.href).pathname))
       for(const story of stories){
         const count=questions.length
@@ -1334,7 +1334,7 @@
   function pageScope(){
     const key=section.key
     const filter=document.querySelector('#'+key+' .picker [aria-pressed="true"]')?.textContent||''
-    const posts=key==='posts'?[...document.querySelectorAll('#posts .post-card:not([hidden]) h2 a')].map(a=>a.pathname).join(','):''
+    const posts=key==='posts'?[...document.querySelectorAll('#posts .post-card:not([hidden]) .post-title a')].map(a=>a.pathname).join(','):''
     return [location.href,filter,posts].join('|')
   }
   let displayedScope=''

@@ -59,9 +59,9 @@ body.page .site-guide .site-guide__form button,body.page .site-guide .site-guide
 #projects .row .meta{display:block;text-align:left;margin-top:20px}
 .edition .view .row,.publication,.post-card{transition:background .3s}
 .post-card:hover,.publication:hover{background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--accent) 5%,transparent))}
-.wrap .post-card h2 a{color:var(--ink)}
-.wrap .post-card:hover h2 a{color:var(--accent)}
-.wrap .post-card h2 a:hover{text-decoration:none}
+.wrap .post-card h3 a{color:var(--ink)}
+.wrap .post-card:hover h3 a{color:var(--accent)}
+.wrap .post-card h3 a:hover{text-decoration:none}
 #posts>.intro p{margin-top:0}
 #post-count{display:inline-block;margin:0 22px 20px 0}
 .lucky{color:var(--accent);margin-bottom:18px}
@@ -118,7 +118,7 @@ body:not(.landing) .wrap.edition .view[id],body:not(.landing) .wrap.edition .res
 .article-main .spectrum-band{position:relative}
 #map .overview{padding-top:32px}
 #posts .post-card:not(:has(.card-art)){grid-template-columns:1fr}
-#posts .post-card:hover h2 a{color:var(--accent)}
+#posts .post-card:hover h3 a{color:var(--accent)}
 body:not(.landing) .wrap .contact-item a{overflow-wrap:anywhere;min-width:0}
 @media(max-width:670px){
  .spectrum-band{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:4px;align-items:center;padding-block:12px}

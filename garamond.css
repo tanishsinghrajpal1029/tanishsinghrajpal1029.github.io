@@ -13,7 +13,7 @@ body.page:has(.view:is(#about,#research,#posts,[id]):not([hidden])) main.wrap .s
 @media(max-width:840px){body.page:has(.view:is(#about,#research,#posts,[id]):not([hidden])) main.wrap .spectrum-band .page-name{font-size:clamp(32px,9.35vw,48px)}}
 body :is(main,.article-main) :is(h1,h2,h3):not(.subheading,.section-label),
 body.page #intro .strip-head h2,
-body.page #posts .post-card h2,
+body.page #posts .post-card h3,
 body.page #recognition .row h3,
 body.page #contact .contact-card h3,
 body.page #publications .citation em,
@@ -26,7 +26,7 @@ body #lesson h1,body #lesson h2{
  font-family:var(--display)!important;font-weight:500!important;letter-spacing:-.02em!important;line-height:1.1!important
 }
 body.page.reading .article-main .article-header h1{font-size:clamp(38px,4.8vw,65px);text-wrap:balance}
-body.page #posts .post-card h2{font-size:clamp(32px,3.4vw,54px)}
+body.page #posts .post-card h3{font-size:clamp(32px,3.4vw,54px)}
 body.page #publications .citation em{font-style:normal}
 body.page #intro .stage .nameplate h1{letter-spacing:-.026em!important;line-height:1!important;font-weight:520!important}
 body.page :is(.research-visual,.atom-diagram,.atom-detail,.lab .steps,.toolbar,.picker,.spectrum-band .scene-art) :is(text,h3,h4,button){font-family:var(--ui)!important}

@@ -44,7 +44,7 @@ function loadScene(){
  if(loadingScene)return
  const tip=q('.scene-tip',band)
  tip.textContent='Loading visualization…'
- loadingScene=import('./scenes.js?v=2').then(({setupScenes})=>{
+ loadingScene=import('./scenes.js?v=3').then(({setupScenes})=>{
   loadingScene=null
   if(scene.hidden)return
   scheduleScene=setupScenes({q,all,band,paths,reduce,article,motion,state,games,jump})
@@ -370,12 +370,12 @@ function sectionFor(key,title){
   const result=[]
   const add=(title,body,label,open)=>result.push({title,body,label,open})
   const story=n=>{
-   const a=q('.post-card h2 a[href^="Posts/Post'+n+'-"]')
+   const a=q('.post-card .post-title a[href^="Posts/Post'+n+'-"]')
    if(a)add(clean(a),excerpt(q('p',a.closest('.post-card'))),'Open story',()=>a.click())
   }
   const rows=selector=>all('#'+key+' '+selector)
   if(key==='posts'){
-   all('.post-card h2 a').forEach(a=>add(clean(a),excerpt(q('p',a.closest('.post-card'))),'Open story',()=>a.click()))
+   all('.post-card .post-title a').forEach(a=>add(clean(a),excerpt(q('p',a.closest('.post-card'))),'Open story',()=>a.click()))
   }else if(key==='reader'){
    const items=all('.prose p')
    // Text anchors survive added paragraphs and layout changes.
