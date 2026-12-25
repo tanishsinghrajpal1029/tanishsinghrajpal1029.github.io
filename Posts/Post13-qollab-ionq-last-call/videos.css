@@ -1,0 +1,25 @@
+#qollab-videos{scroll-margin-top:100px;margin-bottom:25px}
+#qollab-videos .clips{display:grid;grid-template-columns:3.16fr 1fr;gap:20px}
+#qollab-videos .clip{display:block;color:var(--ink);text-decoration:none;min-width:0;font:600 17px/1.28 var(--font-sans)}
+#qollab-videos .poster{display:block;position:relative;overflow:hidden;border-radius:14px;background:#101d1b;aspect-ratio:16/9}
+#qollab-videos .short .poster{aspect-ratio:9/16}
+#qollab-videos img{display:block;width:100%;height:100%;object-fit:cover;margin:0;border-radius:0}
+#qollab-videos .poster::before,#qollab-videos .poster::after{position:absolute;content:"";top:50%;left:50%;transform:translate(-50%,-50%);z-index:1}
+#qollab-videos .poster::before{width:52px;height:52px;border-radius:50%;background:#fff9eaee;box-shadow:0 3px 18px #0005}
+#qollab-videos .poster::after{border-left:16px solid #10352c;border-block:10px solid transparent;margin-left:2px}
+#qollab-videos .clip:is(:hover,:focus-visible) .poster::before{background:#f6d18b}
+#qollab-videos .clip:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
+#qollab-videos small{display:block;color:var(--accent);font:650 11px/1.5 var(--font-sans);letter-spacing:.12em;text-transform:uppercase;margin:13px 0 4px}
+#qollab-player{padding:12px;border:0;border-radius:16px;background:#0d2923;color:white;width:min(920px,94vw,140dvh);max-height:96dvh}
+#qollab-player.short{width:min(94vw,46dvh)}
+#qollab-player::backdrop{background:#041812dd}
+#qollab-player iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0}
+#qollab-player.short iframe{aspect-ratio:9/16}
+#qollab-player div{display:flex;align-items:center;justify-content:space-between;gap:8px;font:15px/1.3 var(--font-sans)}
+#qollab-player button,#qollab-player a{background:none;color:white;border:0;font:inherit;cursor:pointer;padding:10px 4px;min-height:44px}
+@media(max-width:650px){
+ #qollab-videos .clips{grid-template-columns:1fr;gap:22px}
+ #qollab-videos .short{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:20px;border-top:1px solid var(--line);padding-top:20px}
+ #qollab-videos .short small{margin-top:0}
+ #qollab-videos .short .poster::before{width:44px;height:44px}
+}
